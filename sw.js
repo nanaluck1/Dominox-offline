@@ -1,21 +1,21 @@
 /* DominoX Offline — service worker
    Ganti VERSION setiap kali file aplikasi diperbarui, supaya HP mengunduh versi baru.
    VERSION ini juga satu-satunya sumber nomor versi: ditampilkan di menu "Tentang". */
-const VERSION = 'dxo-2.9.1';
+const VERSION = 'dxo-2.9.2';
 /* Cache pembaca skor (folder ocr/, ±15 MB) dipisah supaya TIDAK terhapus saat VERSION naik. */
 const OCR_CACHE = 'dxo-ocr';
 
 /* Wajib: kalau gagal, pemasangan dibatalkan. Hanya halaman utama. */
 const REQUIRED = ['./index.html'];
 /* Opsional: dicoba satu per satu; file yang belum ada tidak menggagalkan pemasangan. */
-const OPTIONAL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './ocr-worker.js'];
+const OPTIONAL = ['./', './manifest.webmanifest', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-v2.png', './apple-touch-icon-v2.png', './ocr-worker.js'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap';
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSION);
-    await c.addAll(REQUIRED);
-    await Promise.allSettled(OPTIONAL.map((u) => c.add(u)));
+    await c.addAll(REQUIRED.map((u) => new Request(u, { cache: 'reload' })));
+    await Promise.allSettled(OPTIONAL.map((u) => c.add(new Request(u, { cache: 'reload' }))));
     /* huruf: dicoba, tidak wajib */
     try { const r = await fetch(FONT_CSS); if (r.ok) await c.put(FONT_CSS, r); } catch (err) {}
   })());
