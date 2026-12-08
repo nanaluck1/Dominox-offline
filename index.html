@@ -195,6 +195,16 @@ body.tvmode .brandfoot{display:none}
 #tv .tvsp{display:flex;gap:.8vmin;align-items:center}#tv .tvsp img{height:7vmin;max-width:22vmin;object-fit:contain;background:#fff;border-radius:.6vmin;padding:.3vmin .6vmin}
 .kse{display:grid;grid-template-columns:62px 1fr 22px 1fr;gap:6px;align-items:center}.kse select{min-height:42px;padding:6px 8px;font-size:14px}
 @media(max-width:420px){.kse{grid-template-columns:1fr 1fr}.kse b{grid-column:1/-1}.kse span{display:none}}
+.stc .gh{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px}.stc .gh h3{margin:0}
+.stc .sr{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.stc .sr.q{border-left:4px solid var(--gd);background:#fffaf0}
+.stc .rk{width:32px;height:32px;border-radius:50%;background:var(--bg);border:1px solid var(--ln);color:var(--mut);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:0 0 auto}
+.stc .sr.q .rk{background:#f7e8c6;border-color:var(--gd);color:var(--mrd)}.stc .sr.g1 .rk{background:var(--gd);color:#3a0a0f}
+.stc .si{flex:1;min-width:0}.stc .si>b{display:block;font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stc .ss{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.35}.stc .ss .pos{color:var(--ok);font-weight:800}.stc .ss .neg{color:#a11b24;font-weight:800}
+.stc .sp{text-align:right;flex:0 0 auto;min-width:46px}.stc .sp b{display:block;font-family:var(--cond);font-size:32px;font-weight:900;color:var(--mr);line-height:1}.stc .sp small{font-size:10.5px;color:var(--mut);font-weight:600}
+.stc .fm{display:flex;gap:3px;justify-content:flex-end;margin-top:5px}.stc .fm i{width:8px;height:8px;border-radius:50%;background:var(--ln2)}.stc .fm i.m{background:var(--ok)}.stc .fm i.s{background:#b7791f}.stc .fm i.k{background:#a11b24}
+.stc .dv{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:#9b762b;letter-spacing:.5px;text-transform:uppercase;margin:6px 2px 12px}.stc .dv:before,.stc .dv:after{content:'';flex:1;border-top:1.5px dashed var(--gd)}
 </style>
 </head>
 <body>
@@ -582,12 +592,22 @@ function vJadwal(t){if(t.format==='ko'){if(!t.ko)return '<div class="card empty"
  return h;}
 
 function stTable(t,g,showQual){var rows=standings(t,g),Q=isG(t)?(t.qual||2):0;
- return '<div class="tw"><table class="tbl"><thead><tr><th>#</th><th class="l">Pasangan</th><th>M</th><th>Mn</th><th>S</th><th>K</th><th>SM</th><th>SK</th><th>+/-</th><th>Poin</th></tr></thead><tbody>'+
+ return '<div class="tw"><table class="tbl"><thead><tr><th>#</th><th class="l">Pasangan</th><th>Main</th><th>M</th><th>S</th><th>K</th><th>SM</th><th>SK</th><th>Selisih</th><th>Poin</th></tr></thead><tbody>'+
  rows.map(function(r,i){return '<tr class="'+(showQual&&i<Q?'q':'')+'"><td>'+(i+1)+'</td><td class="l"><b>'+esc(r.name)+'</b>'+(clubOf(t,r.id)?'<small class="club">'+esc(clubOf(t,r.id))+'</small>':'')+'</td><td>'+r.M+'</td><td>'+r.W+'</td><td>'+r.D+'</td><td>'+r.L+'</td><td>'+r.SM+'</td><td>'+r.SK+'</td><td>'+(r.diff>0?'+':'')+r.diff+'</td><td class="p">'+r.pts+'</td></tr>';}).join('')+'</tbody></table></div>';}
+/* hasil per pertemuan (m/s/k) urut jadwal, untuk titik form */
+function formOf(t,g){var gm=(t.matches||[]).filter(function(m){return m.stage==='group'&&(t.format==='league'||m.group===g);}),f={};
+ meetings(t,gm).forEach(function(x){if(!x.done)return;var a=x.res==='a'?'m':x.res==='d'?'s':'k',b=x.res==='b'?'m':x.res==='d'?'s':'k';(f[x.a]=f[x.a]||[]).push(a);(f[x.b]=f[x.b]||[]).push(b);});return f;}
+function sgn(n){return (n>0?'+':n<0?'−':'')+Math.abs(n);}
+function stCards(t,g){var rows=standings(t,g),Q=isG(t)?(t.qual||2):0,fm=formOf(t,g),nm={m:'Menang',s:'Seri',k:'Kalah'};
+ return '<div class="stc">'+rows.map(function(r,i){var q=i<Q,c=clubOf(t,r.id),f=(fm[r.id]||[]).slice(-5);
+  return (Q&&i===Q&&i<rows.length?'<div class="dv">batas lolos</div>':'')+'<div class="sr'+(q?' q':'')+(q&&i===0?' g1':'')+'"><div class="rk">'+(i+1)+'</div><div class="si"><b>'+esc(r.name)+'</b>'+(c?'<small class="club">'+esc(c)+'</small>':'')+
+   '<div class="ss">Main '+r.M+' · M '+r.W+' · S '+r.D+' · K '+r.L+' · Selisih <span class="'+(r.diff>0?'pos':r.diff<0?'neg':'')+'">'+sgn(r.diff)+'</span></div></div>'+
+   '<div class="sp"><b>'+r.pts+'</b><small>poin</small>'+(f.length?'<div class="fm" title="Hasil terakhir">'+f.map(function(x){return '<i class="'+x+'" title="'+nm[x]+'"></i>';}).join('')+'</div>':'')+'</div></div>';}).join('')+'</div>';}
 function vKlasemen(t){if(t.format==='ko')return '<div class="card empty"><b>Format gugur langsung</b>Tidak ada klasemen. Lihat hasil & juara di 🥇 Bagan KO.<div style="margin-top:12px"><button onclick="DX.go(\'ko\')">Buka Bagan KO</button></div></div>';var gs=groupsOf(t);if(!(t.matches||[]).length)return '<div class="card empty"><b>Klasemen belum ada</b>Buat jadwal dulu.</div>';
  var h='<div class="card"><div class="row"><h2 class="grow" style="margin:0">📊 Klasemen</h2><button class="sm sec" onclick="DX.shareSt()">📤 Gambar</button><button class="sm ghost" onclick="DX.copySt()">Salin WA</button></div>'+
-  '<p class="leg">M main · Mn menang · S seri · K kalah · SM skor memasukkan · SK skor kemasukan. Urutan: Poin → +/- → SM → head-to-head.'+(t.cycle==='2s'?' 2 set: dihitung setelah kedua set selesai.':'')+(isG(t)?' Baris berwarna = zona lolos ('+(t.qual||2)+' teratas).':'')+'</p></div>';
- var lz=-1;gs.forEach(function(g){if(isZ(t)&&t.zg&&t.zg[g]!==lz){lz=t.zg[g];h+='<div class="sec-title">🗺️ '+esc(zName(t,lz))+'</div>';}h+='<div class="card">'+(isG(t)?'<h3 style="margin-top:0">Grup '+esc(g)+'</h3>':'')+stTable(t,g,true)+'</div>';});
+  '<div class="chips" style="margin-top:10px">'+[['kartu','🃏 Kartu'],['tabel','📋 Tabel lengkap']].map(function(x){return '<button data-kv="'+x[0]+'" class="'+((F.kv||'kartu')===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
+  '<p class="leg">M menang · S seri · K kalah · SM skor memasukkan · SK skor kemasukan · Selisih = SM − SK. Urutan: Poin → Selisih → SM → head-to-head.'+(t.cycle==='2s'?' 2 set: dihitung setelah kedua set selesai.':'')+((F.kv||'kartu')==='kartu'?' Titik: hasil terakhir (hijau menang, kuning seri, merah kalah).':'')+'</p></div>';
+ var lz=-1;gs.forEach(function(g){if(isZ(t)&&t.zg&&t.zg[g]!==lz){lz=t.zg[g];h+='<div class="sec-title">🗺️ '+esc(zName(t,lz))+'</div>';}var kt=(F.kv||'kartu')==='kartu';h+='<div class="card"'+(kt?' style="background:transparent;border:0;box-shadow:none;padding:0 0 4px"':'')+'>'+(isG(t)?'<div class="stc"><div class="gh"><h3>Grup '+esc(g)+'</h3><span class="pill gold">'+(t.qual||2)+' teratas lolos</span></div></div>':'')+(kt?stCards(t,g):stTable(t,g,true))+'</div>';});
  if(t.format==='league'&&groupStageDone(t)){var r=standings(t,'A');h+='<div class="card"><h2>🏆 Juara</h2><div class="champ">'+r.slice(0,3).map(function(x,i){return '<div class="'+(i===0?'g1':'')+'">'+['🥇 Juara 1','🥈 Juara 2','🥉 Juara 3'][i]+' — '+esc(x.name)+'</div>';}).join('')+'</div></div>';}
  return h;}
 
@@ -735,6 +755,7 @@ function bind(){
  [].forEach.call(document.querySelectorAll('[data-fs]'),function(b){b.onclick=function(){F.st=b.dataset.fs;render();};});
  [].forEach.call(document.querySelectorAll('[data-sid]'),function(b){b.onclick=function(){F.sid=b.dataset.sid;render();};});
  [].forEach.call(document.querySelectorAll('[data-rm]'),function(b){b.onclick=function(){F.rm=b.dataset.rm;render();};});
+ [].forEach.call(document.querySelectorAll('[data-kv]'),function(b){b.onclick=function(){F.kv=b.dataset.kv;render();};});
  [].forEach.call(document.querySelectorAll('[data-pv]'),function(b){b.onclick=function(){F.pv=b.dataset.pv;render();};});
  [].forEach.call(document.querySelectorAll('[data-hf]'),function(b){b.onclick=function(){F.hf=b.dataset.hf;render();};});
  [].forEach.call(document.querySelectorAll('[data-bf]'),function(b){b.onclick=function(){F.bf=b.dataset.bf;render();};});
@@ -853,7 +874,7 @@ var DX=window.DX={
    if(mode==='replace')db=d;else d.tours.forEach(function(t){var i=db.tours.findIndex(function(x){return x.id===t.id;});if(i>=0)db.tours[i]=t;else db.tours.push(t);});
    if(!cur())db.cur=db.tours[0]?db.tours[0].id:null;save();toast('✓ Data dipulihkan');render();}catch(e){alert('Gagal memulihkan: '+e.message);}};rd.readAsText(file);};f.click();},
  copySt:function(){var t=cur();if(t.format==='ko'){copy(koText(t));return;}var gs=groupsOf(t),L=['*'+t.name+'*'+(t.date?' · '+t.date:''),'📊 KLASEMEN'+(isG(t)?' GRUP':''),''];
-  gs.forEach(function(g){if(isG(t))L.push('*'+gLabel(t,g)+'*');standings(t,g).forEach(function(r,i){L.push((i+1)+'. '+r.name+' — '+r.pts+' poin ('+r.W+'-'+r.D+'-'+r.L+', '+(r.diff>0?'+':'')+r.diff+')');});L.push('');});
+  gs.forEach(function(g){if(isG(t))L.push('*'+gLabel(t,g)+'*');standings(t,g).forEach(function(r,i){L.push((i+1)+'. '+r.name+' — *'+r.pts+' poin* (Main '+r.M+' · M'+r.W+' S'+r.D+' K'+r.L+' · Selisih '+(r.diff>0?'+':'')+r.diff+')');});L.push('');});
   if(t.ko){var R=resolveKO(t);if(R.champ){L.push('🏆 Juara 1: '+pname(t,R.champ),'🥈 Juara 2: '+pname(t,R.runner));if(R.thirdW)L.push('🥉 Juara 3: '+pname(t,R.thirdW));}}
   copy(L.join('\n').trim());},
  copySched:function(){var t=cur(),L=['*'+t.name+'*','📝 Pertandingan belum main',''];var any=0;
@@ -881,18 +902,26 @@ function canvasBase(t,title,H){var W=1080,c=document.createElement('canvas');c.w
  x.fillStyle=TC('#f3d9a8');x.font='26px sans-serif';x.fillText([title,t.date,t.venue].filter(Boolean).join(' · '),W/2,162);
  return {c:c,x:x,W:W};}
 function fit(x,s,cx,y,max){var f=x.font,sz=parseInt(f.match(/(\d+)px/)[1],10);while(x.measureText(s).width>max&&sz>14){sz-=2;x.font=f.replace(/\d+px/,sz+'px');}x.fillText(s,cx,y);x.font=f;}
-function drawSt(t){var gs=groupsOf(t),data=gs.map(function(g){return {g:g,rows:standings(t,g)};}),rowH=50,H=210;
- data.forEach(function(d){H+=(isG(t)?60:0)+56+d.rows.length*rowH+24;});H+=70;spLoad(t);var spH=(t.sponsors||[]).length&&spReady(t)?150:0;H+=spH;
- var B=canvasBase(t,'KLASEMEN',H),x=B.x,W=B.W,y=200,Q=isG(t)?(t.qual||2):0;
- var cols=[[40,'#','c'],[90,'PASANGAN','l'],[560,'M','c'],[620,'MN','c'],[680,'S','c'],[740,'K','c'],[810,'SM','c'],[880,'SK','c'],[935,'+/-','c'],[1005,'POIN','c']];
- data.forEach(function(d){if(isG(t)){x.textAlign='left';x.fillStyle=TC('#f3d27a');x.font='bold 34px sans-serif';x.fillText(gLabel(t,d.g).toUpperCase(),40,y+40);y+=60;}
-  x.fillStyle=TC('#d4a437');x.fillRect(24,y,W-48,50);x.fillStyle=TC('#3a0a0f');x.font='bold 22px sans-serif';
-  cols.forEach(function(c){x.textAlign=c[2]==='l'?'left':'center';x.fillText(c[1],c[0],y+33);});y+=56;
-  d.rows.forEach(function(r,i){x.fillStyle=i<Q?'rgba(243,210,122,.22)':(i%2?'rgba(255,255,255,.06)':'rgba(255,255,255,.12)');x.fillRect(24,y,W-48,rowH-4);
-   x.fillStyle='#fff';x.font='bold 24px sans-serif';var v=[i+1,r.name,r.M,r.W,r.D,r.L,r.SM,r.SK,(r.diff>0?'+':'')+r.diff,r.pts];
-   cols.forEach(function(c,k){x.textAlign=c[2]==='l'?'left':'center';if(k===1){x.font='bold 24px sans-serif';var s=String(v[1]);while(x.measureText(s).width>440&&s.length>3)s=s.slice(0,-2);if(s!==String(v[1]))s+='…';x.fillText(s,c[0],y+31);}
-    else{x.font=k===9?'bold 28px sans-serif':'24px sans-serif';x.fillStyle=k===9?TC('#f3d27a'):'#fff';x.fillText(String(v[k]),c[0],y+31);x.fillStyle='#fff';}});y+=rowH;});y+=24;});
- x.textAlign='center';x.fillStyle=TC('#f3d9a8');x.font='20px sans-serif';x.fillText('Urutan: Poin → +/- → SM → head-to-head'+(t.cycle==='2s'?' · format 2 set':''),W/2,H-40);if(spH)drawSponsors(x,t,W/2,H-190,W-120,105);drawBrand(x,W-36,H-30,40,'right',.7);
+function drawSt(t){var gs=groupsOf(t),Q=isG(t)?(t.qual||2):0,data=gs.map(function(g){return {g:g,rows:standings(t,g)};}),rowH=96,gap=10,H=210;
+ data.forEach(function(d){H+=(isG(t)?66:0)+d.rows.length*(rowH+gap)+(Q&&Q<d.rows.length?44:0)+20;});H+=110;spLoad(t);var spH=(t.sponsors||[]).length&&spReady(t)?150:0;H+=spH;
+ var B=canvasBase(t,'KLASEMEN',H),x=B.x,W=B.W,y=200,L=24,R=W-24;
+ function rr(x0,y0,w,h,r){x.beginPath();x.roundRect?x.roundRect(x0,y0,w,h,r):x.rect(x0,y0,w,h);}
+ data.forEach(function(d){if(isG(t)){x.textAlign='left';x.fillStyle=TC('#f3d27a');x.font='900 40px "Barlow Condensed","Arial Narrow",sans-serif';x.fillText(gLabel(t,d.g).toUpperCase(),L+4,y+44);
+   x.textAlign='right';x.font='700 20px Inter,sans-serif';x.fillStyle=TC('#f3d9a8');x.fillText(Q+' TERATAS LOLOS',R,y+42);y+=66;}
+  d.rows.forEach(function(r,i){var q=i<Q;
+   if(Q&&i===Q){x.strokeStyle=TC('#d9a52b');x.lineWidth=2;x.setLineDash([10,8]);x.beginPath();x.moveTo(L+20,y+18);x.lineTo(W/2-90,y+18);x.moveTo(W/2+90,y+18);x.lineTo(R-20,y+18);x.stroke();x.setLineDash([]);
+    x.textAlign='center';x.fillStyle=TC('#f3d27a');x.font='800 18px Inter,sans-serif';x.fillText('BATAS LOLOS',W/2,y+25);y+=44;}
+   x.fillStyle=q?'rgba(243,210,122,.18)':'rgba(255,248,236,.08)';rr(L,y,R-L,rowH,14);x.fill();
+   if(q){x.fillStyle=TC('#d9a52b');x.fillRect(L,y+10,6,rowH-20);}
+   var cx=L+56,cy=y+rowH/2;x.beginPath();x.arc(cx,cy,24,0,7);x.fillStyle=q&&i===0?TC('#d9a52b'):q?TC('#f3d27a'):'rgba(255,248,236,.16)';x.fill();
+   x.textAlign='center';x.fillStyle=q?TC('#3a0a0f'):'#fff';x.font='800 24px Inter,sans-serif';x.fillText(String(i+1),cx,cy+9);
+   var nx=L+100,cl=clubOf(t,r.id);x.textAlign='left';x.fillStyle='#fff';x.font='800 30px Inter,sans-serif';fit2(x,r.name,nx,y+(cl?36:44),620);
+   if(cl){x.fillStyle=TC('#f3d27a');x.font='700 16px Inter,sans-serif';fit2(x,cl.toUpperCase(),nx,y+58,620);}
+   x.fillStyle=TC('#f3d9a8');x.font='500 20px Inter,sans-serif';x.fillText('Main '+r.M+' · M '+r.W+' · S '+r.D+' · K '+r.L+' · Selisih '+sgn(r.diff),nx,y+(cl?84:78));
+   x.textAlign='right';x.fillStyle=TC('#ffe08a');x.font='900 56px "Barlow Condensed","Arial Narrow",sans-serif';x.fillText(String(r.pts),R-26,y+60);
+   x.fillStyle=TC('#f3d9a8');x.font='600 16px Inter,sans-serif';x.fillText('POIN',R-26,y+82);
+   y+=rowH+gap;});y+=20;});
+ x.textAlign='center';x.fillStyle=TC('#f3d9a8');x.font='20px sans-serif';x.fillText('M menang · S seri · K kalah · Urutan: Poin → Selisih → SM → head-to-head'+(t.cycle==='2s'?' · 2 set':''),W/2,H-78);if(spH)drawSponsors(x,t,W/2,H-225,W-120,105);drawBrand(x,W-36,H-30,40,'right',.7);
  return B.c;}
 
 /* ---------------- Gambar bagan model braket ---------------- */
@@ -1373,7 +1402,7 @@ function tvSlides(t){var S=[];if(!t)return [{title:'DominoX',html:'<div class="t
  /* klasemen */
  if(t.format!=='ko'&&(t.matches||[]).length){var Q=isG(t)?(t.qual||2):0;
   groupsOf(t).forEach(function(g){var rows=standings(t,g),pages=tvChunks(rows,10);pages.forEach(function(pg,pi){
-   S.push({title:'📊 Klasemen'+(isG(t)?' '+gLabel(t,g):'')+(pages.length>1?' ('+(pi+1)+'/'+pages.length+')':''),html:'<table class="tv-st"><thead><tr><th>#</th><th class="l">Pasangan</th><th>M</th><th>Mn</th><th>S</th><th>K</th><th>SM</th><th>SK</th><th>+/-</th><th>Poin</th></tr></thead><tbody>'+
+   S.push({title:'📊 Klasemen'+(isG(t)?' '+gLabel(t,g):'')+(pages.length>1?' ('+(pi+1)+'/'+pages.length+')':''),html:'<table class="tv-st"><thead><tr><th>#</th><th class="l">Pasangan</th><th>Main</th><th>M</th><th>S</th><th>K</th><th>SM</th><th>SK</th><th>Selisih</th><th>Poin</th></tr></thead><tbody>'+
     pg.map(function(r){var i=rows.indexOf(r);return '<tr class="'+(i<Q?'q':'')+'"><td>'+(i+1)+'</td><td class="l">'+esc(r.name)+'</td><td>'+r.M+'</td><td>'+r.W+'</td><td>'+r.D+'</td><td>'+r.L+'</td><td>'+r.SM+'</td><td>'+r.SK+'</td><td>'+(r.diff>0?'+':'')+r.diff+'</td><td class="p">'+r.pts+'</td></tr>';}).join('')+'</tbody></table>'});});});}
  /* bagan */
  koList(t).forEach(function(o){if(o.K.size<=32)S.push({title:'🥇 Bagan'+(o.label?' '+o.label:''),html:'<div class="tv-br"><img src="'+drawBracket(t,o.K,o.label).toDataURL('image/jpeg',.85)+'" alt=""></div>'});});
@@ -1580,7 +1609,7 @@ function reportHTML(t){var e=esc,K=kas(t),gs=groupsOf(t),W=winners(t),h='';
  h+='<header><div><div class="org">'+e(t.org||'')+'</div><h1>'+e(t.name)+'</h1><div class="meta">'+e([fmtDate(t.date),t.venue,FMT[t.format]+(t.format==='ko'?'':' · '+CYC[t.cycle]),t.parts.length+' pasangan'].filter(Boolean).join(' · '))+'</div></div><div class="logo">'+brandHTML(46)+'</div></header>';
  h+='<h2>🏆 Juara</h2>'+(W.length?tbl(['Peringkat','Pasangan','Pemain','Klub'],W.map(function(w){var p=P(t,w.id)||{};return ['Juara '+w.rank,e(pname(t,w.id)),e([p.p1,p.p2].filter(Boolean).join(' & ')),e(p.club||'')];})):'<p>Juara belum ditentukan.</p>');
  if(isZ(t)&&(t.kos||[]).length)h+='<p><b>Juara zona:</b> '+(t.kos||[]).map(function(K2,z){var R=K2?resolveKO(t,K2):null;return e(zName(t,z))+': '+(R&&R.champ?e(pname(t,R.champ)):'—');}).join(' · ')+'</p>';
- if((t.matches||[]).length&&t.format!=='ko'){h+='<h2>📊 Klasemen</h2>';gs.forEach(function(g){var rows=standings(t,g);h+=(isG(t)?'<h3>'+e(gLabel(t,g))+'</h3>':'')+tbl(['#','Pasangan','Klub','M','Mn','S','K','SM','SK','+/-','Poin'],rows.map(function(r,i){return [i+1,e(r.name),e(clubOf(t,r.id)),r.M,r.W,r.D,r.L,r.SM,r.SK,(r.diff>0?'+':'')+r.diff,'<b>'+r.pts+'</b>'];}));});
+ if((t.matches||[]).length&&t.format!=='ko'){h+='<h2>📊 Klasemen</h2>';gs.forEach(function(g){var rows=standings(t,g);h+=(isG(t)?'<h3>'+e(gLabel(t,g))+'</h3>':'')+tbl(['#','Pasangan','Klub','Main','M','S','K','SM','SK','Selisih','Poin'],rows.map(function(r,i){return [i+1,e(r.name),e(clubOf(t,r.id)),r.M,r.W,r.D,r.L,r.SM,r.SK,(r.diff>0?'+':'')+r.diff,'<b>'+r.pts+'</b>'];}));});
   h+='<h2>📝 Hasil pertandingan</h2>'+tbl(['R','Grup','Pasangan A','Skor','Pasangan B'],(t.matches||[]).map(function(m){var sc=m.st==='done'?m.sa+' – '+m.sb:m.st==='pending'?'—':m.st==='wo2'?'WO ganda':'WO ('+e(pname(t,m.st==='woa'?m.a:m.b))+' absen)';return [m.round+(m.set?' · S'+m.set:''),e(m.group),e(pname(t,m.a)),sc,e(pname(t,m.b))];}));}
  koList(t).forEach(function(o){h+='<h2>🥇 Bagan '+e(o.label||'KO')+'</h2><img class="br" src="'+drawBracket(t,o.K,o.label).toDataURL('image/jpeg',.85)+'">';});
  h+='<h2>👥 Peserta</h2>'+tbl(['#','Pasangan','Pemain','Klub','Hadir','Bayar'],t.parts.map(function(p,i){return [i+1,e(pname(t,p.id)),e([p.p1,p.p2].filter(Boolean).join(' & ')),e(p.club||''),p.here?'✓':'',p.paid?('✓ '+(p.payM==='tf'?'TF':'Cash')+' '+rp(p.paidAmt!=null?p.paidAmt:feeOf(t,p))):(feeOf(t,p)?'Belum':'')];}));
@@ -1623,7 +1652,7 @@ function vRekap(){var seasons=db.seasons||[],sid=F.sid||'all',S=seasons.find(fun
   '<div class="chips" style="margin-top:6px">'+[['player','Pemain'],['pair','Pasangan'],['club','Klub']].map(function(x){return '<button data-rm="'+x[0]+'" class="'+(mode===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
   '<p class="leg">'+tours.length+' turnamen dihitung'+(S?' · poin: Juara1 '+pts[1]+', Juara2 '+pts[2]+', Juara3 '+pts[3]+', Semifinal '+pts['4']+', Perempat '+pts.qf+', Ikut '+pts.ikut:'')+'. Pencocokan berdasarkan nama (huruf besar/kecil & spasi diabaikan).</p>'+
   (S?'<div class="row"><button class="sm sec" onclick="DX.shareSeason()">📤 Gambar klasemen musim</button><button class="sm ghost adm" onclick="DX.seasonEdit(\''+esc(S.id)+'\')">✏️ Ubah musim</button></div>':'')+'</div>';
- h+='<div class="card"><div class="tw"><table class="tbl"><thead><tr><th>#</th><th class="l">'+(mode==='club'?'Klub':mode==='pair'?'Pasangan':'Pemain')+'</th><th>Tur</th><th>M</th><th>Mn</th><th>S</th><th>K</th><th>🥇</th><th>🥈</th><th>🥉</th><th>Poin</th></tr></thead><tbody>'+
+ h+='<div class="card"><div class="tw"><table class="tbl"><thead><tr><th>#</th><th class="l">'+(mode==='club'?'Klub':mode==='pair'?'Pasangan':'Pemain')+'</th><th>Tur</th><th>Main</th><th>M</th><th>S</th><th>K</th><th>🥇</th><th>🥈</th><th>🥉</th><th>Poin</th></tr></thead><tbody>'+
   (rows.length?rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td class="l"><b>'+esc(r.name)+'</b>'+(mode!=='club'&&r.club?'<small class="club">'+esc(r.club)+'</small>':'')+'</td><td>'+r.t+'</td><td>'+r.M+'</td><td>'+r.W+'</td><td>'+r.D+'</td><td>'+r.L+'</td><td>'+(r.g1||'')+'</td><td>'+(r.g2||'')+'</td><td>'+(r.g3||'')+'</td><td class="p">'+r.pts+'</td></tr>';}).join(''):'<tr><td colspan="11">Belum ada data.</td></tr>')+'</tbody></table></div></div>';
  return h;}
 DX.seasonEdit=function(id){var S=(db.seasons||[]).find(function(x){return x.id===id;})||{id:null,name:'',tours:[],pts:Object.assign({},PTS_DEF)},P2=S.pts;
@@ -1636,7 +1665,7 @@ DX.seasonEdit=function(id){var S=(db.seasons||[]).find(function(x){return x.id==
    [].forEach.call(b.querySelectorAll('[data-sp]'),function(x){S.pts[x.dataset.sp]=+x.value||0;});if(!S.id){S.id=uid();(db.seasons=db.seasons||[]).push(S);}F.sid=S.id;save();close();render();};});};
 DX.shareSeason=function(){var S=(db.seasons||[]).find(function(x){return x.id===F.sid;});if(!S)return;var mode=F.rm||'player',rows=seasonTable(db.tours.filter(function(t){return S.tours.indexOf(t.id)>=0;}),mode,S.pts).slice(0,30);
  var H=260+rows.length*50+80,c=canvasBase({org:'',name:S.name,date:'',venue:''},'KLASEMEN MUSIM · '+(mode==='club'?'KLUB':mode==='pair'?'PASANGAN':'PEMAIN'),H),x=c.x,W=c.W,y=200;
- var cols=[[50,'#','c'],[100,'NAMA','l'],[640,'TUR','c'],[720,'MN','c'],[800,'🥇','c'],[870,'🥈','c'],[940,'🥉','c'],[1020,'POIN','c']];
+ var cols=[[50,'#','c'],[100,'NAMA','l'],[640,'TUR','c'],[720,'M','c'],[800,'🥇','c'],[870,'🥈','c'],[940,'🥉','c'],[1020,'POIN','c']];
  x.fillStyle=TC('#d4a437');x.fillRect(24,y,W-48,48);x.fillStyle=TC('#3a0a0f');x.font='bold 22px sans-serif';cols.forEach(function(q){x.textAlign=q[2]==='l'?'left':'center';x.fillText(q[1],q[0],y+32);});y+=54;
  rows.forEach(function(r,i){x.fillStyle=i<3?'rgba(243,210,122,.2)':(i%2?'rgba(255,255,255,.06)':'rgba(255,255,255,.12)');x.fillRect(24,y,W-48,46);var v=[i+1,r.name,r.t,r.W,r.g1||'',r.g2||'',r.g3||'',r.pts];
   cols.forEach(function(q,k){x.textAlign=q[2]==='l'?'left':'center';x.font=(k===7?'bold 27px ':'bold 23px ')+'sans-serif';x.fillStyle=k===7?TC('#f3d27a'):'#fff';if(k===1)fit2(x,String(v[1]),q[0],y+31,500);else x.fillText(String(v[k]),q[0],y+31);});y+=50;});
