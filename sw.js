@@ -1,7 +1,7 @@
 /* DominoX Offline — service worker
    Ganti VERSION setiap kali file aplikasi diperbarui, supaya HP mengunduh versi baru.
    VERSION ini juga satu-satunya sumber nomor versi: ditampilkan di menu "Tentang". */
-const VERSION = 'dxo-2.9.8';
+const VERSION = 'dxo-2.10.0';
 /* Cache pembaca skor (folder ocr/, ±15 MB) dipisah supaya TIDAK terhapus saat VERSION naik. */
 const OCR_CACHE = 'dxo-ocr';
 
