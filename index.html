@@ -1227,21 +1227,45 @@ function domino(x,cx,cy,s,a,b){x.save();x.translate(cx,cy);x.fillStyle=TC('#fff8
  x.strokeStyle=TC('#781720');x.beginPath();x.moveTo(-w*.4,0);x.lineTo(w*.4,0);x.stroke();x.fillStyle=TC('#781720');
  var P={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
  [[a,-h/4],[b,h/4]].forEach(function(q){(P[q[0]]||[]).forEach(function(d){x.beginPath();x.arc(d[0]*w*.26,q[1]+d[1]*w*.26,s*.08,0,7);x.fill();});});x.restore();}
-function drawFlyer(t){IMG=imgPal({imgStyle:'marun'});var W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+/* QR di kanvas (flyer) */
+function drawQR(x,text,px,py,size){if(!window.dxQR||!text)return false;var q=dxQR(text,'M'),n=q.n,m=2,cell=size/(n+m*2);
+ x.fillStyle='#fff';x.fillRect(px,py,size,size);x.fillStyle='#000';for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.dark(r,c))x.fillRect(Math.floor(px+(c+m)*cell),Math.floor(py+(r+m)*cell),Math.ceil(cell),Math.ceil(cell));return true;}
+function lines(s){return String(s||'').split(/\n|;/).map(function(v){return v.trim();}).filter(Boolean);}
+function flyerPaint(x,W,H,t){var G=TC('#d9a52b'),GL=TC('#f3d27a'),GY=TC('#ffe08a'),CR=TC('#fff8ec');
  var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,TC('#8e1b27'));g.addColorStop(.55,TC('#5d1018'));g.addColorStop(1,TC('#2b070b'));x.fillStyle=g;x.fillRect(0,0,W,H);
- x.strokeStyle=TC('#d9a52b');x.lineWidth=6;x.strokeRect(28,28,W-56,H-56);x.lineWidth=2;x.strokeRect(42,42,W-84,H-84);
+ x.strokeStyle=G;x.lineWidth=6;x.strokeRect(28,28,W-56,H-56);x.lineWidth=2;x.strokeRect(42,42,W-84,H-84);
  domino(x,150,190,70,6,6);domino(x,W-150,190,70,5,3);
- x.textAlign='center';x.fillStyle=TC('#f3d27a');x.font='800 34px Inter,sans-serif';x.fillText((t.org||'TURNAMEN DOMINO').toUpperCase(),W/2,150);
+ x.textAlign='center';x.fillStyle=GL;x.font='800 34px Inter,sans-serif';x.fillText((t.org||'TURNAMEN DOMINO').toUpperCase(),W/2,150);
  x.fillStyle='#fff';x.font='900 92px "Barlow Condensed","Arial Narrow",sans-serif';var L=wrapText(x,t.name.toUpperCase(),W-340),y=250;L.slice(0,3).forEach(function(l){x.fillText(l,W/2,y);y+=92;});
- y+=10;x.fillStyle=TC('#d9a52b');x.fillRect(W/2-160,y,320,5);y+=60;
- var info=[['📅',fmtDate(t.date)],['📍',t.venue],['🏆',FMT[t.format]+(t.format==='ko'?'':' · '+CYC[t.cycle])],['👥',t.slots?('Kuota '+t.slots+' pasangan'):(t.parts.length?t.parts.length+' pasangan terdaftar':'')]].filter(function(r){return r[1];});
- x.font='600 36px Inter,sans-serif';info.forEach(function(r){x.fillStyle=TC('#fff8ec');x.fillText(r[0]+'  '+r[1],W/2,y);y+=58;});
- if(t.prize){y+=20;x.fillStyle='rgba(255,248,236,.1)';x.fillRect(90,y,W-180,10);var pl=String(t.prize).split(/\n|;/).map(function(s){return s.trim();}).filter(Boolean);
-  var bh=80+pl.length*52;x.fillStyle='rgba(255,248,236,.08)';x.strokeStyle=TC('#d9a52b');x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(90,y,W-180,bh,24):x.rect(90,y,W-180,bh);x.fill();x.stroke();
-  x.fillStyle=TC('#ffe08a');x.font='900 44px "Barlow Condensed","Arial Narrow",sans-serif';x.fillText('TOTAL HADIAH',W/2,y+56);x.font='700 36px Inter,sans-serif';x.fillStyle='#fff';pl.forEach(function(l,i){x.fillText(l,W/2,y+108+i*52);});y+=bh+30;}
- if(t.fee){x.fillStyle=TC('#f3d27a');x.font='800 40px Inter,sans-serif';x.fillText('Biaya pendaftaran: '+t.fee,W/2,y+30);y+=70;}
- if(t.note){x.fillStyle=TC('#f8e8d9');x.font='500 30px Inter,sans-serif';wrapText(x,t.note,W-200).slice(0,3).forEach(function(l){x.fillText(l,W/2,y+20);y+=42;});y+=10;}
- spLoad(t);if((t.sponsors||[]).length&&spReady(t))drawSponsors(x,t,W/2,H-350,W-200,100);drawBrand(x,W/2,H-214,46,'center',.8);x.fillStyle=TC('#d9a52b');x.fillRect(42,H-170,W-84,128);x.fillStyle=TC('#3a0a0f');x.font='800 30px Inter,sans-serif';x.fillText('PENDAFTARAN / INFO',W/2,H-130);x.font='900 44px Inter,sans-serif';x.fillText(t.contact||'Hubungi panitia',W/2,H-82);
+ y+=10;x.fillStyle=G;x.fillRect(W/2-160,y,320,5);y+=60;
+ var fee=t.fee||(+t.feeAmt?rp(t.feeAmt)+' / pasangan':'');
+ var info=[['📅',fmtDate(t.date)+(t.startTime?' · '+t.startTime+' WIB':'')],['📍',t.venue],['🏆',FMT[t.format]+(t.format==='ko'?'':' · '+CYC[t.cycle])+(t.pratama?' + Pratama':'')],['👥',t.slots?('Kuota '+t.slots+' pasangan'):'']].filter(function(r){return r[1];});
+ x.font='600 36px Inter,sans-serif';info.forEach(function(r){x.fillStyle=CR;fit(x,r[0]+'  '+r[1],W/2,y,W-160);y+=58;});
+ if(t.regEnd){y+=6;var de='PENDAFTARAN DITUTUP: '+fmtDate(t.regEnd).toUpperCase()+(t.regEndTime?' · '+t.regEndTime:'');x.font='800 30px Inter,sans-serif';var dw=Math.min(W-160,x.measureText(de).width+60);
+  x.fillStyle=G;x.beginPath();x.roundRect?x.roundRect(W/2-dw/2,y-12,dw,56,28):x.rect(W/2-dw/2,y-12,dw,56);x.fill();x.fillStyle=TC('#3a0a0f');fit(x,de,W/2,y+26,dw-40);y+=80;}
+ /* hadiah */
+ var pu=lines(t.prize),pp=lines(t.prizeP);
+ if(pu.length||pp.length){y+=10;var two=pu.length&&pp.length,bw=two?(W-180-24)/2:W-180,rows=Math.max(pu.length,pp.length),bh=84+rows*50;
+  [[pu,two?'HADIAH UTAMA':'TOTAL HADIAH',90],[pp,pu.length?'HADIAH PRATAMA':'HADIAH PRATAMA',two?90+bw+24:90]].forEach(function(z){if(!z[0].length)return;var bx=z[2];
+   x.fillStyle='rgba(255,248,236,.08)';x.strokeStyle=G;x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(bx,y,bw,bh,24):x.rect(bx,y,bw,bh);x.fill();x.stroke();
+   x.textAlign='center';x.fillStyle=GY;x.font='900 42px "Barlow Condensed","Arial Narrow",sans-serif';x.fillText(z[1],bx+bw/2,y+54);x.fillStyle='#fff';x.font=(two?'700 28px ':'700 36px ')+'Inter,sans-serif';z[0].forEach(function(l,i){fit(x,l,bx+bw/2,y+104+i*50,bw-30);});});
+  y+=bh+34;}
+ /* biaya & rekening */
+ var rk=[t.bank,t.accNo].filter(Boolean).join(' '),an=t.accName;
+ if(fee||rk){var bh2=(fee?60:0)+(rk?100:0)+30;x.fillStyle='rgba(255,248,236,.1)';x.beginPath();x.roundRect?x.roundRect(90,y,W-180,bh2,20):x.rect(90,y,W-180,bh2);x.fill();var yy=y+20;
+  if(fee){x.textAlign='center';x.fillStyle=GL;x.font='800 38px Inter,sans-serif';fit(x,'Biaya pendaftaran: '+fee,W/2,yy+40,W-220);yy+=60;}
+  if(rk){x.fillStyle=CR;x.font='600 26px Inter,sans-serif';x.fillText('Transfer ke rekening',W/2,yy+30);x.fillStyle='#fff';x.font='900 40px Inter,sans-serif';fit(x,rk+(an?' a.n. '+an:''),W/2,yy+78,W-220);yy+=100;}
+  y+=bh2+30;}
+ /* QR pendaftaran & lokasi */
+ var Q=[[t.regUrl,'SCAN UNTUK DAFTAR'],[t.mapUrl,'LOKASI (GOOGLE MAPS)']].filter(function(q){return q[0]&&window.dxQR;});
+ if(Q.length){var qs=230,gap=60,tw=Q.length*qs+(Q.length-1)*gap,qx=W/2-tw/2;Q.forEach(function(q,i){var px=qx+i*(qs+gap);
+   x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(px-14,y-14,qs+28,qs+70,18):x.rect(px-14,y-14,qs+28,qs+70);x.fill();drawQR(x,q[0],px,y,qs);
+   x.fillStyle=TC('#781720');x.textAlign='center';x.font='800 20px Inter,sans-serif';fit(x,q[1],px+qs/2,y+qs+38,qs+20);});y+=qs+90;}
+ if(t.note){x.textAlign='center';x.fillStyle=TC('#f8e8d9');x.font='500 30px Inter,sans-serif';wrapText(x,t.note,W-200).slice(0,3).forEach(function(l){x.fillText(l,W/2,y+20);y+=42;});y+=10;}
+ return y;}
+function drawFlyer(t){IMG=imgPal({imgStyle:'marun'});var W=1080,m=document.createElement('canvas');m.width=W;m.height=3200;var endY=flyerPaint(m.getContext('2d'),W,3200,t);
+ spLoad(t);var sp=(t.sponsors||[]).length&&spReady(t),H=Math.max(1350,Math.ceil(endY+(sp?140:20)+250)),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');flyerPaint(x,W,H,t);
+ x.textAlign='center';if(sp)drawSponsors(x,t,W/2,H-350,W-200,100);drawBrand(x,W/2,H-214,46,'center',.8);x.fillStyle=TC('#d9a52b');x.fillRect(42,H-170,W-84,128);x.fillStyle=TC('#3a0a0f');x.font='800 30px Inter,sans-serif';x.fillText('PENDAFTARAN / INFO',W/2,H-130);x.font='900 44px Inter,sans-serif';fit(x,t.contact||'Hubungi panitia',W/2,H-82,W-140);
  return c;}
 function winners(t){var R=t.ko?resolveKO(t):null;if(R&&R.champ)return [R.champ,R.runner,R.thirdW].map(function(id,i){return id?{id:id,rank:i+1}:null;}).filter(Boolean);
  if(t.format==='league'&&groupStageDone(t))return standings(t,'A').slice(0,3).map(function(r,i){return {id:r.id,rank:i+1};});return [];}
@@ -1270,15 +1294,20 @@ function printImages(list,landscape){var w=window.open('','_blank');if(!w){toast
 function shareMany(list,base){var files=[];var done=0;list.forEach(function(c,i){c.toBlob(function(b){files[i]=new File([b],base+'-'+(i+1)+'.jpg',{type:'image/jpeg'});if(++done<list.length)return;
   if(navigator.canShare&&navigator.canShare({files:files})){navigator.share({files:files}).catch(function(e){if(e&&e.name==='AbortError')return;files.forEach(function(f){dl(f,f.name);});});}else{files.forEach(function(f){dl(f,f.name);});toast('Gambar diunduh ke galeri/Download.');}},'image/jpeg',.92);});}
 DX.flyerSetup=function(){var t=cur();if(!t)return;
- dialog('<h3 style="margin:0 0 6px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.4 1.5-1.4H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r=".8"/><circle cx="10.5" cy="7.5" r=".8"/><circle cx="15.5" cy="8.5" r=".8"/></svg>Isi flyer & piagam</h3><label>Hadiah (satu baris per juara)</label><textarea id="fPrize" style="min-height:90px" placeholder="Juara 1: Rp1.000.000 + Trofi&#10;Juara 2: Rp500.000&#10;Juara 3: Rp250.000">'+esc(t.prize||'')+'</textarea>'+
-  '<div class="grid2"><div><label>Biaya daftar</label><input id="fFee" value="'+esc(t.fee||'')+'" placeholder="Rp50.000/pasangan"></div><div><label>Kuota pasangan</label><input id="fSlots" type="number" min="0" value="'+esc(t.slots||'')+'"></div></div>'+
+ dialog('<h3 style="margin:0 0 6px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.4 1.5-1.4H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r=".8"/><circle cx="10.5" cy="7.5" r=".8"/><circle cx="15.5" cy="8.5" r=".8"/></svg>Isi flyer & piagam</h3><label>Hadiah utama (satu baris per juara)</label><textarea id="fPrize" style="min-height:90px" placeholder="Juara 1: Rp1.000.000 + Trofi&#10;Juara 2: Rp500.000&#10;Juara 3: Rp250.000">'+esc(t.prize||'')+'</textarea>'+
+  '<label>Hadiah pratama (opsional)</label><textarea id="fPrizeP" style="min-height:70px" placeholder="Juara 1 Pratama: Rp300.000&#10;Juara 2 Pratama: Rp150.000">'+esc(t.prizeP||'')+'</textarea>'+
+  '<div class="grid2"><div><label>Biaya daftar</label><input id="fFee" value="'+esc(t.fee||'')+'" placeholder="'+(+t.feeAmt?esc(rp(t.feeAmt))+' / pasangan':'Rp50.000/pasangan')+'"></div><div><label>Kuota pasangan</label><input id="fSlots" type="number" min="0" value="'+esc(t.slots||'')+'"></div></div>'+
+  '<div class="grid2"><div><label>Batas pendaftaran</label><input id="fRegEnd" type="date" value="'+esc(t.regEnd||'')+'"></div><div><label>Jam</label><input id="fRegEndT" type="time" value="'+esc(t.regEndTime||'')+'"></div></div>'+
+  '<label>Rekening untuk transfer</label><div class="grid2"><input id="fBank" value="'+esc(t.bank||'')+'" placeholder="Bank (mis. BCA / DANA)"><input id="fAccNo" inputmode="numeric" value="'+esc(t.accNo||'')+'" placeholder="Nomor rekening"></div><input id="fAccName" value="'+esc(t.accName||'')+'" placeholder="Atas nama" style="margin-top:8px">'+
+  '<label>Link pendaftaran (jadi QR di flyer)</label><input id="fRegUrl" type="url" value="'+esc(t.regUrl||'')+'" placeholder="https://forms.gle/... atau wa.me/628...">'+
+  '<label>Link lokasi Google Maps (jadi QR di flyer)</label><input id="fMapUrl" type="url" value="'+esc(t.mapUrl||'')+'" placeholder="https://maps.app.goo.gl/...">'+
   '<label>Kontak pendaftaran</label><input id="fContact" value="'+esc(t.contact||'')+'" placeholder="WA 0812-xxxx (Nama)">'+
   '<label>Catatan flyer</label><input id="fNote" value="'+esc(t.note||'')+'" placeholder="Technical meeting 19.00 WIB">'+
   '<label>Judul piagam</label><input id="fCert" value="'+esc(t.certTitle||'PIAGAM PENGHARGAAN')+'">'+
   '<div class="grid2"><div><label>Penanda tangan kiri — jabatan</label><input id="fS1r" value="'+esc(t.sign1Role||'Ketua Panitia')+'"></div><div><label>Nama</label><input id="fS1" value="'+esc(t.sign1||'')+'"></div></div>'+
   '<div class="grid2"><div><label>Penanda tangan kanan — jabatan</label><input id="fS2r" value="'+esc(t.sign2Role||'')+'" placeholder="Ketua PORDI"></div><div><label>Nama</label><input id="fS2" value="'+esc(t.sign2||'')+'"></div></div>'+
   '<div class="row" style="margin-top:12px"><button class="ghost grow" data-c>Batal</button><button class="grow" data-s>Simpan</button></div>',function(b,close){b.querySelector('[data-c]').onclick=close;
-  b.querySelector('[data-s]').onclick=function(){t.prize=$('fPrize').value.trim();t.fee=$('fFee').value.trim();t.slots=+$('fSlots').value||null;t.contact=$('fContact').value.trim();t.note=$('fNote').value.trim();t.certTitle=$('fCert').value.trim()||'PIAGAM PENGHARGAAN';
+  b.querySelector('[data-s]').onclick=function(){var u=function(id){var v=$(id).value.trim();if(v&&!/^https?:\/\//i.test(v))v='https://'+v;return v;};t.prize=$('fPrize').value.trim();t.prizeP=$('fPrizeP').value.trim();t.regEnd=$('fRegEnd').value;t.regEndTime=$('fRegEndT').value;t.bank=$('fBank').value.trim();t.accNo=$('fAccNo').value.trim();t.accName=$('fAccName').value.trim();t.regUrl=u('fRegUrl');t.mapUrl=u('fMapUrl');t.fee=$('fFee').value.trim();t.slots=+$('fSlots').value||null;t.contact=$('fContact').value.trim();t.note=$('fNote').value.trim();t.certTitle=$('fCert').value.trim()||'PIAGAM PENGHARGAAN';
    t.sign1Role=$('fS1r').value.trim();t.sign1=$('fS1').value.trim();t.sign2Role=$('fS2r').value.trim();t.sign2=$('fS2').value.trim();save();close();toast('✓ Tersimpan');render();};});};
 DX.flyer=async function(how){var t=cur();if(!t)return;await spWait(t);var c=drawFlyer(t);if(how==='print')printImages([c],false);else shareImg(c,'flyer-'+slug(t.name));};
 DX.cert=function(how,each){var t=cur(),ws=winners(t);if(!ws.length){toast('Juara belum ditentukan.');return;}var list=[];
@@ -1359,7 +1388,7 @@ function mergeTour(L,R){var st={newRes:0,upd:0,parts:0,note:[]};
  var vid={};(L.viol=L.viol||[]).forEach(function(v){vid[v.id]=1;});(R.viol||[]).forEach(function(v){if(!vid[v.id])L.viol.push(v);});var eid={};(L.expenses=L.expenses||[]).forEach(function(e){eid[e.id]=1;});(R.expenses||[]).forEach(function(e){if(!eid[e.id])L.expenses.push(e);});
  var sid0={};(L.sponsors=L.sponsors||[]).forEach(function(x){sid0[x.id]=1;});(R.sponsors||[]).forEach(function(x){if(!sid0[x.id])L.sponsors.push(x);});
  if(R.lots){L.lots=L.lots||{};Object.keys(R.lots).forEach(function(g){if(!L.lots[g])L.lots[g]=R.lots[g];});}if(R.lotLog&&!(L.lotLog||[]).length)L.lotLog=R.lotLog;
- ['feeAmt','hereBy','startTime','roundMins','preset','drawShared','tmDone','skip','tmRules','ann','tableMode','tableBorrow','tableMap','tableMapManual'].forEach(function(k){if(L[k]==null&&R[k]!=null)L[k]=R[k];});if(!L.roundTimes&&R.roundTimes)L.roundTimes=R.roundTimes;
+ ['prizeP','regEnd','regEndTime','bank','accNo','accName','regUrl','mapUrl','feeAmt','hereBy','startTime','roundMins','preset','drawShared','tmDone','skip','tmRules','ann','tableMode','tableBorrow','tableMap','tableMapManual'].forEach(function(k){if(L[k]==null&&R[k]!=null)L[k]=R[k];});if(!L.roundTimes&&R.roundTimes)L.roundTimes=R.roundTimes;
  /* jadwal grup */
  var lm=L.matches||[],rm=R.matches||[];
  if(!lm.length&&rm.length){L.matches=rm;st.newRes+=rm.filter(isDone).length;R.parts.forEach(function(p){var q=L.parts.find(function(x){return x.id===p.id;});if(q)q.group=p.group;});}
