@@ -268,7 +268,7 @@ details.sx summary::-webkit-details-marker{display:none}details.sx summary::afte
 <script>
 (function(){
 'use strict';
-var KEY='dominox_offline_v1',BKEY='dominox_offline_lastbackup';
+var KEY='dominox_offline_v1',BKEY='dominox_offline_lastbackup',CKEY='dominox_offline_chg';
 var WEB=/^https?:$/.test(location.protocol); /* dibuka dari situs (bukan file manager / content:// / file://) */
 var $=function(i){return document.getElementById(i);};
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -280,7 +280,7 @@ var db;
 var UNDO=[],lastJSON=null;
 function load(){try{db=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){db=null;}
  if(!db||!Array.isArray(db.tours))db={v:1,tours:[],cur:null};lastJSON=JSON.stringify(db);UNDO=[];if(typeof undoBtn==='function')undoBtn();}
-function save(silent){var js=JSON.stringify(db);if(!silent&&lastJSON&&lastJSON!==js){UNDO.push({j:lastJSON,at:Date.now()});if(UNDO.length>30)UNDO.shift();}lastJSON=js;
+function save(silent){var js=JSON.stringify(db);if(lastJSON&&lastJSON!==js){try{if(!localStorage.getItem(CKEY))localStorage.setItem(CKEY,String(Date.now()));}catch(e){}}if(!silent&&lastJSON&&lastJSON!==js){UNDO.push({j:lastJSON,at:Date.now()});if(UNDO.length>30)UNDO.shift();}lastJSON=js;
  try{localStorage.setItem(KEY,js);}catch(e){alert('Gagal menyimpan ke perangkat: '+e.message+'\nSegera lakukan Backup.');}undoBtn();if(!silent&&typeof gdSchedule==='function')gdSchedule();}
 function undoBtn(){var b=document.getElementById('undoBtn');if(b)b.style.display=UNDO.length&&!isLocked()?'':'none';}
 function doUndo(){if(!UNDO.length||isLocked())return;var u=UNDO.pop();db=JSON.parse(u.j);lastJSON=u.j;try{localStorage.setItem(KEY,u.j);}catch(e){}undoBtn();
@@ -528,8 +528,13 @@ function switcher(){dialog('<h3 style="margin:0 0 10px">Pilih turnamen</h3>'+(db
  [].forEach.call(b.querySelectorAll('[data-t]'),function(x){x.onclick=function(){db.cur=x.dataset.t;save();F={group:'all',round:'all',st:'all',q:''};close();render();};});
  b.querySelector('[data-c]').onclick=close;b.querySelector('[data-n]').onclick=function(){close();DX.newTour();};});}
 function needTour(){return '<div class="card empty"><b>Belum ada turnamen dipilih</b>Buat turnamen dulu di menu 🏆 Turnamen.<div style="margin-top:12px"><button onclick="DX.go(\'home\')">Buka Turnamen</button></div></div>';}
-function backupWarn(){var last=+localStorage.getItem(BKEY)||0,days=(Date.now()-last)/864e5;
- if(!db.tours.length||days<1)return '';return '<div class="warn">💾 '+(last?'Backup terakhir '+Math.floor(days)+' hari lalu.':'Belum pernah backup.')+' Data hanya tersimpan di perangkat ini. <a href="#" onclick="DX.backup();return false">Backup sekarang</a></div>';}
+function backupWarn(){var last=+localStorage.getItem(BKEY)||0,days=(Date.now()-last)/864e5,chg=+localStorage.getItem(CKEY)||0,hrs=chg?(Date.now()-chg)/36e5:0;
+ if(!db.tours.length)return '';var t=cur(),fin=false;if(t&&chg){var R=t.ko?resolveKO(t):null;fin=!!(R&&R.champ)||(t.format==='league'&&groupStageDone(t)&&(t.matches||[]).length>0);}
+ var msg='';if(fin)msg='🏆 Turnamen selesai. Backup sekarang dan kirim filenya ke panitia (WhatsApp / Drive) supaya hasil aman.';
+ else if(chg&&hrs>=2)msg='💾 Ada perubahan '+(hrs<24?Math.floor(hrs)+' jam':Math.floor(hrs/24)+' hari')+' terakhir yang belum di-backup.';
+ else if(!last&&days>=1)msg='💾 Belum pernah backup. Data hanya tersimpan di perangkat ini.';
+ else if(last&&days>=1&&chg)msg='💾 Backup terakhir '+Math.floor(days)+' hari lalu. Data hanya tersimpan di perangkat ini.';
+ if(!msg)return '';return '<div class="warn">'+msg+' <a href="#" onclick="DX.backup();return false">Backup sekarang</a></div>';}
 
 function render(){head();var t=cur(),h='';
  if(V==='home')h=vHome(t);else if(V==='rekap')h=vRekap();else if(!t)h=needTour();
@@ -626,7 +631,7 @@ function vPeserta(t){var pv=F.pv||'list',nh=t.parts.filter(function(p){return p.
  if(pv==='viol')return tabs+'<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Catatan pelanggaran</h2>'+(violList(t)||'<p class="mut" style="margin-top:0">Belum ada. Catat lewat tombol WO di kartu partai, atau tombol Ubah di daftar peserta.</p>')+'</div>';
  return tabs+vPesertaList(t);}
 function waitCard(t){var W=t.wait||[];if(!W.length)return '';
- return '<div class="card"><h2>Cadangan / belum lunas ('+W.length+')</h2><p class="mut" style="margin-top:0">Tidak ikut undian. Masukkan lagi bila sudah lunas'+(hasSched(t)?' — karena jadwal sudah dibuat, gunakan Tambah peserta terlambat':' sebelum jadwal dibuat')+'.</p><div class="list">'+W.map(function(p){return '<div class="it"><div class="nm"><b>'+esc(p.name)+'</b><span class="mut">'+esc([players(p)!==p.name?players(p):'',p.club].filter(Boolean).join(' · ')||'—')+(p.paid?' · <b style="display:inline;color:var(--ok)">Lunas</b>':'')+'</span></div><button class="sm sec adm" onclick="DX.unwait(\''+esc(p.id)+'\')">Masukkan</button><button class="sm danger adm" onclick="DX.delWait(\''+esc(p.id)+'\')">✕</button></div>';}).join('')+'</div></div>';}
+ return '<div class="card"><h2>Cadangan / belum lunas ('+W.length+')</h2><p class="mut" style="margin-top:0">Belum lunas, tidak ikut undian. Tombol <b>Masukkan</b> memverifikasi pembayaran lalu mengisi grup yang masih kurang'+(hasSched(t)?' dan langsung menjadwalkan partainya':'')+'.</p><div class="list">'+W.map(function(p){return '<div class="it"><div class="nm"><b>'+esc(p.name)+'</b><span class="mut">'+esc([players(p)!==p.name?players(p):'',p.club].filter(Boolean).join(' · ')||'—')+(p.paid?' · <b style="display:inline;color:var(--ok)">Lunas</b>':'')+'</span></div><button class="sm sec adm" onclick="DX.unwait(\''+esc(p.id)+'\')">Masukkan</button><button class="sm danger adm" onclick="DX.delWait(\''+esc(p.id)+'\')">✕</button></div>';}).join('')+'</div></div>';}
 function vPesertaList(t){var locked=hasSched(t),gs=groupsOf(t);
  var h='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg>Peserta ('+t.parts.length+' pasangan)</h2>';
  if(!locked){h+='<label>Tambah satu pasangan</label><div class="grid2"><input id="pP1" placeholder="Pemain 1"><input id="pP2" placeholder="Pemain 2"></div>'+
@@ -1053,7 +1058,7 @@ var DX=window.DX={
   if(c.p)t.kop=null;else if(c.z!=null)t.kos[c.z]=null;else t.ko=null;save();render();},
  backup:function(){var data=JSON.stringify({app:'dominox-offline',v:1,at:new Date().toISOString(),db:db},null,1),name='dominox-offline-'+new Date().toISOString().slice(0,10)+'.json',blob=new Blob([data],{type:'application/json'});
   var file;try{file=new File([blob],name,{type:'application/json'});}catch(e){}
-  var done=function(){localStorage.setItem(BKEY,String(Date.now()));render();};
+  var done=function(){localStorage.setItem(BKEY,String(Date.now()));localStorage.removeItem(CKEY);render();};
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).then(function(){done();toast('✓ Backup dibagikan');}).catch(function(e){if(e&&e.name==='AbortError')return;dl(blob,name);done();});return;}
   dl(blob,name);done();toast('✓ File backup diunduh');},
  restorePick:function(){var f=$('rFile');f.value='';f.onchange=function(){var file=f.files[0];if(!file)return;var rd=new FileReader();rd.onload=async function(){try{await restoreObj(JSON.parse(rd.result));}catch(e){alert('Gagal memulihkan: '+e.message);}};rd.readAsText(file);};f.click();},
@@ -1361,7 +1366,7 @@ async function gdBackup(manual){if(GD.busy)return;GD.busy=true;try{
   if(manual)await gdToken(true);var folder=await gdFolder(),content=JSON.stringify({app:'dominox-offline',v:1,at:new Date().toISOString(),db:db}),day=(function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})(new Date());
   var mainId=await gdPut('dominox-offline-terbaru.json',content,folder,gdCfg('main'));gdCfg('main',mainId);
   var dk=gdCfg('dayname'),did=dk===day?gdCfg('day'):null;did=await gdPut('dominox-offline-'+day+'.json',content,folder,did);gdCfg('day',did);gdCfg('dayname',day);
-  gdCfg('last',Date.now());localStorage.setItem(BKEY,String(Date.now()));GD.dirty=false;if(manual)toast('☁️ Tersimpan di Google Drive · folder "'+GD.FOLDER+'"',4000);if(V==='lain')render();
+  gdCfg('last',Date.now());localStorage.setItem(BKEY,String(Date.now()));localStorage.removeItem(CKEY);GD.dirty=false;if(manual)toast('☁️ Tersimpan di Google Drive · folder "'+GD.FOLDER+'"',4000);if(V==='lain')render();
  }catch(e){if(manual)toast('⚠ '+(e.message||e),5000);GD.err=e.message;if(V==='lain')render();}finally{GD.busy=false;}}
 /* otomatis: 1 menit setelah ada perubahan, bila online & sudah tersambung */
 function gdSchedule(){if(gdCfg('auto')!=='1'||!gdCfg('client'))return;GD.dirty=true;clearTimeout(GD.timer);GD.timer=setTimeout(function(){if(navigator.onLine&&gdValid())gdBackup(false);},60000);}
@@ -1789,9 +1794,16 @@ async function payGate(t){var paid=t.parts.filter(function(p){return p.paid;}),u
  if(!un.length)return true;if(!paid.length&&!(+t.feeAmt>0))return true;
  if(!paid.length){toast('Belum ada pasangan yang diverifikasi lunas. Verifikasi di Peserta → Pembayaran.',5000);return false;}
  t.wait=(t.wait||[]).concat(un.map(function(p){p.group=null;return p;}));t.parts=paid;save(true);toast('Hanya '+paid.length+' pasangan lunas yang diundi · '+un.length+' ke cadangan',4500);return true;}
-DX.unwait=function(id){var t=cur();if(!t||guard())return;if(hasSched(t)){toast('Jadwal sudah dibuat. Pakai "+ Tambah peserta terlambat".',4500);return;}
- var p=(t.wait||[]).find(function(x){return x.id===id;});if(!p)return;t.wait=t.wait.filter(function(x){return x!==p;});p.group=null;t.parts.push(p);
- var drawn=t.parts.some(function(x){return x.group;});save();render();toast(p.name+' masuk lagi ke peserta'+(drawn?'. Ulangi undian grup supaya ikut terbagi.':''),4500);};
+DX.unwait=async function(id){var t=cur();if(!t||guard())return;var p=(t.wait||[]).find(function(x){return x.id===id;});if(!p)return;
+ if(t.format==='ko'&&hasSched(t)){toast('Bagan sudah dibuat: masukkan lewat ✏️ Atur pasangan di Bagan KO.',4500);return;}
+ if(t.ko||(t.kos||[]).some(Boolean)){toast('Bagan KO sudah dibuat, peserta tidak bisa ditambah lagi.',4500);return;}
+ if(!p.paid&&+t.feeAmt>0){var m=await new Promise(function(res){dialog('<h3 style="margin:0 0 6px">'+esc(p.name)+'</h3><p class="mut" style="margin-top:0">Hanya pasangan yang sudah lunas yang bisa masuk. Verifikasi pembayaran '+rp(feeOf(t,p))+' sekarang?</p><div class="row"><button class="grow" data-m="cash">💵 Lunas Cash</button><button class="grow" data-m="tf">🏦 Lunas Transfer</button></div><button class="ghost" style="width:100%;margin-top:8px" data-m="">Batal</button>',function(b,close){[].forEach.call(b.querySelectorAll('[data-m]'),function(x){x.onclick=function(){close();res(x.dataset.m);};});});});
+  if(!m)return;p.paid=true;p.payM=m;p.paidAt=Date.now();p.paidAmt=feeOf(t,p);}
+ t.wait=t.wait.filter(function(x){return x!==p;});
+ var lg=t.format==='league';
+ if(hasSched(t)){var g=lg?'A':slotFor(t,p);var add=lateInsert(t,p,g);save();render();toast('✓ '+p.name+' masuk '+(lg?'liga':gLabel(t,g))+' · '+add.length+' partai baru dijadwalkan',5000);return;}
+ if(!lg&&groupsOf(t).length){var g2=slotFor(t,p);p.group=g2;if(isZ(t)&&t.zg)p.zone=t.zg[g2];t.parts.push(p);save();render();toast('✓ '+p.name+' masuk '+gLabel(t,g2)+' (grup yang masih kurang)',4500);return;}
+ p.group=null;t.parts.push(p);save();render();toast('✓ '+p.name+' masuk ke peserta',3500);};
 DX.delWait=async function(id){var t=cur();if(!t||guard())return;var p=(t.wait||[]).find(function(x){return x.id===id;});if(!p||!(await confirmBox('Hapus '+p.name+' dari cadangan?','Hapus')))return;t.wait=t.wait.filter(function(x){return x!==p;});save();render();};
 /* gambar & teks hasil drawing */
 function drawGroupsList(t){var gs=t.format==='league'?['A']:groupsOf(t),L=[];gs.forEach(function(g){L.push({g:g,z:isZ(t)&&t.zg?t.zg[g]:null,ps:t.parts.filter(function(p){return t.format==='league'||p.group===g;}).sort(function(a,b){return (a.seed||999)-(b.seed||999);})});});return L;}
@@ -1835,13 +1847,17 @@ DX.addLate=function(){var t=cur();if(!t)return;if(t.format==='ko'){toast('Format
   '<div class="row" style="margin-top:12px"><button class="ghost grow" data-c>Batal</button><button class="grow" data-s>Tambah & jadwalkan</button></div>',function(b,close){b.querySelector('[data-c]').onclick=close;
   b.querySelector('[data-s]').onclick=function(){if(guard())return;var p1=$('lP1').value.trim(),p2=$('lP2').value.trim(),n=$('lName').value.trim()||[p1,p2].filter(Boolean).join(' / ');
    if(!n){toast('Isi nama pemain atau nama pasangan.');return;}if(t.parts.some(function(p){return p.name.toLowerCase()===n.toLowerCase();})){toast('Nama sudah ada.');return;}
-   var g=lg?'A':$('lG').value,opp=t.parts.filter(function(p){return (lg||p.group===g)&&!p.dq;}),p={id:uid(),name:n,p1:p1,p2:p2,club:$('lClub').value.trim(),seed:null,group:lg?null:g};
+   var g=lg?'A':$('lG').value,p={id:uid(),name:n,p1:p1,p2:p2,club:$('lClub').value.trim(),seed:null};
+   var add=lateInsert(t,p,g);save();close();toast('✓ '+n+' masuk '+(lg?'liga':gLabel(t,g))+' · '+add.length+' partai baru dijadwalkan',5000);render();};
+  setTimeout(function(){var x=$('lP1');if(x)x.focus();},60);});};
+function lateInsert(t,p,g){var lg=t.format==='league';if(lg)g='A';p.group=lg?null:g;var opp=t.parts.filter(function(x){return (lg||x.group===g)&&!x.dq;});
    if(isZ(t)&&t.zg)p.zone=t.zg[g];
    var gm=(t.matches||[]).filter(function(m){return m.stage==='group'&&(lg||m.group===g);}),r0=gm.reduce(function(a,m){return Math.max(a,m.round);},0),no=(t.matches||[]).reduce(function(a,m){return Math.max(a,m.no||0);},0)+1,add=[];
    var mk=function(a,c,r,set){var m={id:uid(),stage:'group',group:lg?'A':g,round:r,no:no++,a:a,b:c,sa:null,sb:null,st:'pending'};if(set)m.set=set;add.push(m);};
    opp.forEach(function(o,i){var r=r0+1+i;if(t.cycle==='2s'){mk(o.id,p.id,r,1);mk(o.id,p.id,r,2);}else mk(o.id,p.id,r);if(t.cycle==='2')mk(p.id,o.id,r0+1+opp.length+i);});
-   t.parts.push(p);t.matches=t.matches.concat(add);save();close();toast('✓ '+n+' masuk '+(lg?'liga':gLabel(t,g))+' · '+add.length+' partai baru dijadwalkan',5000);render();};
-  setTimeout(function(){var x=$('lP1');if(x)x.focus();},60);});};
+   t.parts.push(p);t.matches=t.matches.concat(add);return add;}
+function slotFor(t,p){var gs=groupsOf(t);if(!gs.length)return null;var cnt=function(g){return t.parts.filter(function(x){return x.group===g&&!x.dq;}).length;},ck=clubKey(p.club),same=function(g){return ck?t.parts.filter(function(x){return x.group===g&&clubKey(x.club)===ck;}).length:0;};
+ var L=gs.slice().sort(function(a,b){return cnt(a)-cnt(b)||same(a)-same(b)||Math.random()-.5;});return L[0];}
 
 /* ================= B. CHECK-IN ================= */
 function hereOn(t){return t.reqHere!==false&&(t.parts||[]).some(function(p){return p.here;});}
