@@ -1785,11 +1785,10 @@ DX.scan=function(){var t=cur();if(!t||guard())return;numberParts(t);var stream=n
 DX.stepSkip=function(k){var t=cur();if(!t||guard())return;(t.skip=t.skip||{})[k]=true;save();render();toast('Langkah dilewati. Bisa dikerjakan kapan saja dari menunya.');};
 DX.stepDone=function(k){var t=cur();if(!t||guard())return;if(k==='tm')t.tmDone=true;save();render();};
 /* peserta yang belum lunas boleh dipindah ke cadangan sebelum undian */
-async function payGate(t){var un=t.parts.filter(function(p){return !p.paid;});if(!(+t.feeAmt>0)||!un.length||un.length===t.parts.length)return true;
- var m=await new Promise(function(res){dialog('<h3 style="margin:0 0 8px">'+un.length+' pasangan belum lunas</h3><p class="mut" style="margin-top:0">'+esc(un.slice(0,8).map(function(p){return p.name;}).join(', '))+(un.length>8?' dan '+(un.length-8)+' lainnya':'')+'.</p><div style="display:grid;gap:8px"><button data-m="lunas">Undi hanya yang lunas ('+(t.parts.length-un.length)+')</button><button class="sec" data-m="semua">Ikutkan semua ('+t.parts.length+')</button><button class="ghost" data-m="">Batal</button></div><p class="leg">Yang belum lunas dipindah ke <b>Cadangan</b> di menu Peserta dan bisa dimasukkan lagi sebelum jadwal dibuat.</p>',
-  function(b,close){[].forEach.call(b.querySelectorAll('[data-m]'),function(x){x.onclick=function(){close();res(x.dataset.m);};});});});
- if(!m)return false;if(m==='lunas'){t.wait=(t.wait||[]).concat(un.map(function(p){p.group=null;p.zone=p.zone;return p;}));t.parts=t.parts.filter(function(p){return p.paid;});save(true);toast(un.length+' pasangan dipindah ke cadangan');}
- return true;}
+async function payGate(t){var paid=t.parts.filter(function(p){return p.paid;}),un=t.parts.filter(function(p){return !p.paid;});
+ if(!un.length)return true;if(!paid.length&&!(+t.feeAmt>0))return true;
+ if(!paid.length){toast('Belum ada pasangan yang diverifikasi lunas. Verifikasi di Peserta → Pembayaran.',5000);return false;}
+ t.wait=(t.wait||[]).concat(un.map(function(p){p.group=null;return p;}));t.parts=paid;save(true);toast('Hanya '+paid.length+' pasangan lunas yang diundi · '+un.length+' ke cadangan',4500);return true;}
 DX.unwait=function(id){var t=cur();if(!t||guard())return;if(hasSched(t)){toast('Jadwal sudah dibuat. Pakai "+ Tambah peserta terlambat".',4500);return;}
  var p=(t.wait||[]).find(function(x){return x.id===id;});if(!p)return;t.wait=t.wait.filter(function(x){return x!==p;});p.group=null;t.parts.push(p);
  var drawn=t.parts.some(function(x){return x.group;});save();render();toast(p.name+' masuk lagi ke peserta'+(drawn?'. Ulangi undian grup supaya ikut terbagi.':''),4500);};
@@ -1875,7 +1874,7 @@ DX.woAbsent=async function(){var t=cur(),L=absentMatches(t);if(!L.length){toast(
 /* ================= C. PEMBAYARAN ================= */
 function rp(n){n=Math.round(+n||0);return 'Rp'+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
 function feeOf(t,p){return p.fee!=null&&p.fee!==''?+p.fee:(+t.feeAmt||0);}
-function kas(t){var tot=0,cash=0,tf=0,paid=0;t.parts.forEach(function(p){var f=feeOf(t,p);tot+=f;if(p.paid){paid++;var a=p.paidAmt!=null?+p.paidAmt:f;if(p.payM==='tf')tf+=a;else cash+=a;}});
+function kas(t){var tot=0,cash=0,tf=0,paid=0;t.parts.forEach(function(p){var f=feeOf(t,p);tot+=f;if(p.paid){paid++;var a=f;if(p.payM==='tf')tf+=a;else cash+=a;}});
  var ex=(t.expenses||[]).reduce(function(s2,e){return s2+(+e.amt||0);},0);return {tot:tot,cash:cash,tf:tf,in:cash+tf,kurang:Math.max(0,tot-cash-tf),paid:paid,ex:ex,saldo:cash+tf-ex};}
 function vBayar(t){var K=kas(t),f=F.bf||'all';
  var h='<div class="card"><div class="row"><h2 class="grow" style="margin:0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Pembayaran</h2><span class="pill '+(K.paid===t.parts.length&&t.parts.length?'ok':'')+'">'+K.paid+'/'+t.parts.length+' lunas</span></div>'+
@@ -1890,13 +1889,16 @@ function vBayar(t){var K=kas(t),f=F.bf||'all';
   '<div class="grid2 adm" style="margin-top:8px"><input id="exD" placeholder="Hadiah, sewa, konsumsi…"><input id="exA" type="number" min="0" step="1000" placeholder="Jumlah (Rp)"></div><button class="sec adm" style="width:100%;margin-top:8px" onclick="DX.addEx()">+ Tambah pengeluaran</button>'+
   '<div class="kas" style="margin-top:10px"><div><small>Masuk</small><b>'+rp(K.in)+'</b></div><div><small>Keluar</small><b>'+rp(K.ex)+'</b></div><div style="grid-column:span 2"><small>Saldo kas</small><b class="'+(K.saldo<0?'neg':'')+'">'+rp(K.saldo)+'</b></div></div></div>';
  return h;}
-function payDialog(pid){var t=cur(),p=P(t,pid);
- dialog('<h3 style="margin:0 0 6px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>'+esc(p.name)+'</h3><div class="grid2"><div><label>Jumlah (Rp)</label><input id="pyA" type="number" min="0" step="1000" value="'+(p.paidAmt!=null?p.paidAmt:feeOf(t,p))+'"></div><div><label>Biaya khusus (kosong = '+rp(t.feeAmt||0)+')</label><input id="pyF" type="number" min="0" step="1000" value="'+(p.fee!=null?p.fee:'')+'"></div></div>'+
-  '<label>Catatan</label><input id="pyN" value="'+esc(p.payNote||'')+'" placeholder="mis. dibayar oleh ketua klub">'+
+function payDialog(pid){var t=cur(),p=P(t,pid),noFee=!(+t.feeAmt>0);
+ dialog('<h3 style="margin:0 0 6px">'+esc(p.name)+'</h3>'+
+  (noFee?'<label>Biaya daftar per pasangan (Rp) — berlaku untuk semua</label><input id="pyT" type="number" min="0" step="1000" placeholder="50000">':'<div class="kas" style="margin:4px 0 8px"><div style="grid-column:span 2"><small>Biaya pendaftaran</small><b id="pyV">'+rp(feeOf(t,p))+'</b></div></div>')+
+  '<details class="sx"><summary>Biaya khusus / catatan</summary><label>Biaya khusus pasangan ini (kosong = biaya normal)</label><input id="pyF" type="number" min="0" step="1000" value="'+(p.fee!=null?p.fee:'')+'"><label>Catatan</label><input id="pyN" value="'+esc(p.payNote||'')+'" placeholder="mis. dibayar oleh ketua klub"></details>'+
   '<div class="row" style="margin-top:12px"><button class="grow" data-m="cash">💵 Lunas Cash</button><button class="grow" data-m="tf">🏦 Lunas Transfer</button></div>'+
   '<div class="row" style="margin-top:8px">'+(p.paid?'<button class="danger grow" data-m="unpaid">Batalkan lunas</button>':'')+'<button class="ghost grow" data-c>Tutup</button></div>',function(b,close){b.querySelector('[data-c]').onclick=close;
-  [].forEach.call(b.querySelectorAll('[data-m]'),function(x){x.onclick=function(){if(guard())return;var f=$('pyF').value.trim();p.fee=f===''?null:+f;p.payNote=$('pyN').value.trim();
-   if(x.dataset.m==='unpaid'){p.paid=false;p.payM=null;p.paidAt=null;p.paidAmt=null;}else{p.paid=true;p.payM=x.dataset.m;p.paidAt=Date.now();p.paidAmt=+$('pyA').value||feeOf(t,p);}save();close();render();};});});}
+  [].forEach.call(b.querySelectorAll('[data-m]'),function(x){x.onclick=function(){if(guard())return;
+   if(noFee&&x.dataset.m!=='unpaid'){var tv=+$('pyT').value||0;if(!tv){toast('Isi dulu biaya daftar per pasangan.');return;}t.feeAmt=tv;}
+   var f=$('pyF').value.trim();p.fee=f===''?null:+f;p.payNote=$('pyN').value.trim();
+   if(x.dataset.m==='unpaid'){p.paid=false;p.payM=null;p.paidAt=null;p.paidAmt=null;}else{p.paid=true;p.payM=x.dataset.m;p.paidAt=Date.now();p.paidAmt=feeOf(t,p);}save();close();toast(x.dataset.m==='unpaid'?'Lunas dibatalkan':'✓ '+p.name+' lunas '+rp(feeOf(t,p)));render();};});});}
 DX.saveFee=function(){var t=cur();if(guard())return;t.feeAmt=+$('bFee').value||0;save();toast('✓ Biaya disimpan');render();};
 DX.addEx=function(){var t=cur();if(guard())return;var d=$('exD').value.trim(),a=+$('exA').value||0;if(!d||!a){toast('Isi keterangan & jumlah.');return;}(t.expenses=t.expenses||[]).push({id:uid(),desc:d,amt:a,at:Date.now()});save();render();};
 DX.copyUnpaid=function(){var t=cur(),L=t.parts.filter(function(p){return !p.paid;});if(!L.length){toast('Semua sudah lunas. 🎉');return;}
