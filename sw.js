@@ -1,14 +1,14 @@
 /* DominoX Offline — service worker
    Ganti VERSION setiap kali file aplikasi diperbarui, supaya HP mengunduh versi baru.
    VERSION ini juga satu-satunya sumber nomor versi: ditampilkan di menu "Tentang". */
-const VERSION = 'dxo-2.10.1';
+const VERSION = 'dxo-2.11.0';
 /* Cache pembaca skor (folder ocr/, ±15 MB) dipisah supaya TIDAK terhapus saat VERSION naik. */
 const OCR_CACHE = 'dxo-ocr';
 
 /* Wajib: kalau gagal, pemasangan dibatalkan. Hanya halaman utama. */
 const REQUIRED = ['./index.html'];
 /* Opsional: dicoba satu per satu; file yang belum ada tidak menggagalkan pemasangan. */
-const OPTIONAL = ['./', './manifest.webmanifest', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-v2.png', './apple-touch-icon-v2.png', './ocr-worker.js'];
+const OPTIONAL = ['./', './manifest.webmanifest', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-v2.png', './apple-touch-icon-v2.png', './ocr-worker.js', './qr.js'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap';
 
 self.addEventListener('install', (e) => {
