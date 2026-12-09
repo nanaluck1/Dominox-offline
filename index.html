@@ -208,6 +208,9 @@ details.sx{border-top:1px solid var(--ln);margin-top:12px}details.sx summary{lis
 details.sx summary::-webkit-details-marker{display:none}details.sx summary::after{content:'+';font-size:20px;font-weight:600;color:var(--gd)}details.sx[open] summary::after{content:'−'}details.sx>:last-child{margin-bottom:6px}
 .ic{width:1.1em;height:1.1em;vertical-align:-.2em;margin-right:.35em;flex:0 0 auto}h2 .ic,h3 .ic{color:var(--gd)}
 .lotw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}.lotw b{color:var(--mr)}.lotw button{margin-left:auto}.lotok{margin:10px 2px 0}.lotok a{font-weight:700}
+.tbh b{white-space:nowrap}.tb .tbg{display:inline-block;margin-top:3px}.tbg{font-style:normal;font-size:10.5px;font-weight:800;color:#6b4b1f;background:#f7e8c6;border:1px solid var(--gd);border-radius:999px;padding:1px 7px}
+.tmap{display:flex;gap:10px;align-items:center;background:#fffaf0;border:1px dashed var(--ln2);border-radius:12px;padding:9px 12px;margin-top:10px}.tmap>div{flex:1;min-width:0}.tmap b{display:block;font-size:13px;color:var(--mr)}.tmap span{display:block;font-size:12.5px;color:var(--ink)}.tmap small{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+.tmgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tmgrid div{display:flex;align-items:center;gap:8px}.tmgrid span{font-weight:800;font-size:13px;white-space:nowrap;color:var(--mr)}.tmgrid select{min-height:40px;padding:6px 8px;font-size:14px}
 .steps{list-style:none;margin:10px 0 0;padding:0}.steps li{display:flex;align-items:center;gap:12px;padding:8px 0}.steps li+li{border-top:1px dashed #eadfc9}
 .steps .dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--ln2);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:var(--mut);background:var(--panel);flex:0 0 auto}
 .steps li.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}.steps li.now .dot{background:var(--gd);border-color:var(--gd);color:#3a0a0f}
@@ -583,6 +586,7 @@ function vHome(t){var h=backupWarn();
   '</details>'+
   '<details class="sx"><summary>Meja & waktu</summary>'+
   '<div class="grid2"><div><label>Jumlah meja</label><input id="sTables" type="number" min="0" max="60" value="'+(t.tables||0)+'"></div><div><label>Panggil otomatis</label><select id="sAuto"><option value="1"'+(t.autoCall?' selected':'')+'>Ya, saat meja kosong</option><option value="0"'+(t.autoCall?'':' selected')+'>Tidak (manual)</option></select></div></div>'+
+  (isG(t)?'<button class="ghost adm" type="button" style="width:100%;margin-top:10px" onclick="DX.tableSetup()">Pembagian meja fase grup: '+(t.tableMode==='bebas'?'bebas':'tetap per grup')+'</button>':'')+
   '<button class="ghost" type="button" style="width:100%;margin-top:8px" onclick="DX.roundTimes()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Jam mulai & jam per ronde'+(t.startTime?' ('+esc(t.startTime)+')':'')+'</button>'+
   '<label>Batas waktu per partai (menit, 0 = tanpa batas)</label><input id="sLimit" type="number" min="0" max="180" value="'+(t.timeLimit||0)+'">'+
   '</details>'+
@@ -783,7 +787,31 @@ function nextFor(t,tb){var q=queue(t),used={};
  /* set 2 lanjut di meja yang sama */
  var s2=q.find(function(x){if(x.m.set!==2)return false;return (t.matches||[]).some(function(o){return o.set===1&&o.group===x.m.group&&o.tb===tb&&isDone(o)&&((o.a===x.a&&o.b===x.b)||(o.a===x.b&&o.b===x.a));});});
  if(s2)return s2;
- for(var i=0;i<q.length;i++){var x=q[i];if(used[x.a]||used[x.b])continue;return x;}return null;}
+ if(!q.length)return null;
+ var G=q.filter(function(x){return x.m.stage==='group';});
+ if(!G.length)return q[0]; /* babak gugur: meja bebas */
+ var map=tableMap(t),mg=map&&map[tb];
+ if(mg){var mine=G.filter(function(x){return x.m.group===mg;});if(mine.length)return mine[0];
+  if(t.tableBorrow===false)return q.find(function(x){return x.m.stage!=='group';})||null;}
+ /* meja bebas / meja pinjaman: utamakan grup yang paling sedikit sedang main, lalu yang paling banyak sisa partai */
+ var live={},rest={};liveList(t).forEach(function(x){if(x.m.stage==='group')live[x.m.group]=(live[x.m.group]||0)+1;});
+ (t.matches||[]).forEach(function(m){if(m.stage==='group'&&!isDone(m))rest[m.group]=(rest[m.group]||0)+1;});
+ var occ=occupied(t),own={},qc={};if(map)Object.keys(map).forEach(function(k){if(+k!==tb&&!occ[k])own[map[k]]=(own[map[k]]||0)+1;});
+ G.forEach(function(x){qc[x.m.group]=(qc[x.m.group]||0)+1;});
+ /* partai yang sebentar lagi diambil meja grupnya sendiri tidak diambil meja pinjaman */
+ var best=null,bs=null;G.forEach(function(x,i){var g=x.m.group;if(map&&(qc[g]||0)<=(own[g]||0))return;
+  var sc=(live[g]||0)-(rest[g]||0)*0.001;if(best===null||sc<bs-1e-9){bs=sc;best=x;}});
+ return best||q.find(function(x){return x.m.stage!=='group';})||null;}
+/* pembagian meja tetap per grup selama fase grup. null = meja bebas */
+function tableMap(t){var T=t.tables|0;if(!T||!isG(t)||t.tableMode==='bebas')return null;
+ var gm=(t.matches||[]).filter(function(m){return m.stage==='group';});if(!gm.length)return null;
+ var gs=groupsOf(t);if(!gs.length||T<gs.length)return null;
+ if(t.tableMapManual&&t.tableMap){var o={};Object.keys(t.tableMap).forEach(function(k){if(+k<=T&&gs.indexOf(t.tableMap[k])>=0)o[k]=t.tableMap[k];});return o;}
+ var need={},giv={};gs.forEach(function(g){var n=t.parts.filter(function(p){return p.group===g&&!p.dq;}).length;need[g]=Math.max(1,Math.floor(n/2));giv[g]=1;});
+ var left=T-gs.length;while(left>0){var pick=null;gs.forEach(function(g){if(giv[g]>=need[g])return;if(!pick||giv[g]/need[g]<giv[pick]/need[pick])pick=g;});if(!pick)break;giv[pick]++;left--;}
+ var o={},k=1;gs.forEach(function(g){for(var i=0;i<giv[g];i++)o[k++]=g;});return o;}
+function tableMapText(t,map){var by={};Object.keys(map).forEach(function(k){(by[map[k]]=by[map[k]]||[]).push(+k);});
+ return Object.keys(by).sort().map(function(g){var a=by[g].sort(function(x,y){return x-y;});var r=a.length>1&&a[a.length-1]-a[0]===a.length-1?a[0]+'–'+a[a.length-1]:a.join(', ');return gLabel(t,g)+': Meja '+r;});}
 function callMatch(t,x,tb){x.m.live=true;x.m.tb=tb;x.m.calledAt=Date.now();x.m.startedAt=Date.now();x.m.timeUp=false;}
 function occupied(t){var o={};liveList(t).forEach(function(x){o[x.m.tb]=x;});return o;}
 function since(ts){if(!ts)return '';var m=Math.floor((Date.now()-ts)/60000);return m<1?'baru dipanggil':m+' mnt';}
@@ -792,17 +820,33 @@ function speak(s){try{if(!('speechSynthesis' in window)){toast('Suara tidak didu
  var v=(speechSynthesis.getVoices()||[]).find(function(v){return /^id/i.test(v.lang);});if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){toast('Suara gagal: '+e.message);}}
 function tablePanel(t){var T=t.tables|0;
  if(!T)return '<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Meja & Panggilan</h2><p class="mut" style="margin-top:0">Atur jumlah meja supaya partai bisa dipanggil ke meja secara otomatis.</p><div class="row"><input id="qT" type="number" min="1" max="60" placeholder="Jumlah meja" class="grow" style="width:auto"><button onclick="DX.setTables()">Simpan</button></div></div>';
- var occ=occupied(t),q=queue(t),empty=0,h='';
+ var occ=occupied(t),q=queue(t),empty=0,h='',TM=tableMap(t);
  for(var k=1;k<=T;k++){var x=occ[k];if(!x)empty++;
-  h+=x?'<div class="tb on"><div class="tbh"><b>Meja '+k+'</b><span class="tmr" data-timer="'+(x.m.startedAt||x.m.calledAt||0)+'" data-lim="'+((t.timeLimit|0)*60)+'">'+tmrText(x.m.startedAt||x.m.calledAt,(t.timeLimit|0)*60).t+'</span></div><div class="tbn">'+pHTML(t,x.a)+'<i>vs</i>'+pHTML(t,x.b)+'</div><div class="mut" style="font-size:11.5px">'+esc(x.label)+'</div>'+
+  var mg0=TM&&TM[k];
+  var gp=mg0?'<i class="tbg">'+esc(isZ(t)?gLabel(t,mg0):'Grup '+mg0)+'</i>':'';
+  h+=x?'<div class="tb on"><div class="tbh"><b>Meja '+k+'</b><span class="tmr" data-timer="'+(x.m.startedAt||x.m.calledAt||0)+'" data-lim="'+((t.timeLimit|0)*60)+'">'+tmrText(x.m.startedAt||x.m.calledAt,(t.timeLimit|0)*60).t+'</span></div>'+gp+'<div class="tbn">'+pHTML(t,x.a)+'<i>vs</i>'+pHTML(t,x.b)+'</div><div class="mut" style="font-size:11.5px">'+esc(x.label)+'</div>'+
    '<button class="sm" style="width:100%;margin-top:8px" data-tsc="'+esc(x.m.id)+'" data-tko="'+x.ko+'">✍️ Isi skor</button><div class="row tbi" style="margin-top:6px"><button class="sm sec" data-tsp="'+k+'" title="Umumkan"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button class="sm sec" data-trs="'+k+'" title="Mulai ulang waktu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></button><button class="sm ghost" data-trl="'+k+'" title="Lepas dari meja">✕</button></div></div>'
-  :'<div class="tb"><div class="tbh"><b>Meja '+k+'</b><span>kosong</span></div><button class="sm sec" style="width:100%;margin-top:8px" data-tcall="'+k+'" '+(q.length?'':'disabled')+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>Panggil berikutnya</button></div>';}
+  :'<div class="tb"><div class="tbh"><b>Meja '+k+'</b><span>kosong</span></div>'+gp+'<button class="sm sec" style="width:100%;margin-top:8px" data-tcall="'+k+'" '+(q.length?'':'disabled')+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>Panggil berikutnya</button></div>';}
  var head='<div class="card"><div class="row"><h2 class="grow" style="margin:0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Meja ('+(T-empty)+'/'+T+' main)</h2><button class="sm" onclick="DX.callAll()" '+(empty&&q.length?'':'disabled')+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>Isi semua meja</button><button class="sm ghost" onclick="DX.copyCalls()">Salin WA</button></div>'+
-  '<div class="tbs">'+h+'</div>';
+  tmLine(t,TM)+'<div class="tbs">'+h+'</div>';
  var nx=q.slice(0,5);head+='<h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l7 6-7 6zM13 6l7 6-7 6z"/></svg>Antrian berikutnya</h3>'+(nx.length?'<div class="list">'+nx.map(function(x,i){return '<div class="it"><span class="pill">'+(i+1)+'</span><div class="nm"><b>'+esc(pname(t,x.a))+' vs '+esc(pname(t,x.b))+'</b><span class="mut">'+esc(x.label)+'</span></div></div>';}).join('')+'</div>':'<p class="mut">'+(playables(t).length?'Menunggu partai yang sedang main selesai.':'Semua partai sudah selesai. 🎉')+'</p>')+
   (hereOn(t)?(function(){var nh=t.parts.filter(function(p){return !p.here;}).length;return nh?'<p class="leg">✅ Check-in aktif: '+nh+' pasangan belum hadir, partainya belum dipanggil. <a href="#" onclick="DX.goTab(\'peserta\',\'hadir\');return false">Buka check-in</a></p>':'';})():'')+
   estLine(t,T)+'<p class="leg">'+(t.autoCall?'Panggil otomatis: AKTIF — meja kosong langsung diisi partai berikutnya setelah skor disimpan.':'Panggil otomatis: mati (atur di Beranda → Pengaturan).')+(t.cycle==='2s'?' Set 2 dipanggil ke meja yang sama.':'')+'</p></div>';
  return head;}
+function tmLine(t,TM){var gm=(t.matches||[]).filter(function(m){return m.stage==='group'&&!isDone(m);});if(!isG(t)||!gm.length)return '';
+ var ed='<button class="sm ghost adm" onclick="DX.tableSetup()">Atur</button>';
+ if(TM)return '<div class="tmap"><div><b>Meja per grup</b><span>'+tableMapText(t,TM).map(esc).join(' · ')+'</span>'+(t.tableBorrow===false?'':'<small>Meja grup yang sudah selesai membantu grup lain.</small>')+'</div>'+ed+'</div>';
+ return '<div class="tmap"><div><b>Meja bebas</b><span>'+(t.tableMode==='bebas'?'Dipilih di pengaturan.':'Meja ('+(t.tables|0)+') lebih sedikit dari jumlah grup ('+groupsOf(t).length+').')+' Panggilan disebar bergiliran ke semua grup.</span></div>'+ed+'</div>';}
+function tableSetupFn(){var t=cur();if(!t||guard())return;var T=t.tables|0,gs=groupsOf(t),cur0=tableMap(t)||{};
+ dialog('<h3 style="margin:0 0 6px">Pembagian meja fase grup</h3><label>Cara pembagian</label><select id="tmMode"><option value="grup"'+(t.tableMode!=='bebas'?' selected':'')+'>Tetap per grup (bila meja cukup)</option><option value="bebas"'+(t.tableMode==='bebas'?' selected':'')+'>Bebas, disebar ke semua grup</option></select>'+
+  '<label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:12px"><input id="tmBorrow" type="checkbox" style="width:22px;min-height:22px" '+(t.tableBorrow===false?'':'checked')+'> Meja grup yang sudah selesai boleh membantu grup lain</label>'+
+  (T>=gs.length?'<label>Meja untuk tiap grup '+(t.tableMapManual?'(diatur manual)':'(otomatis)')+'</label><div class="tmgrid">'+Array.from({length:T},function(_,i){var k=i+1;return '<div><span>Meja '+k+'</span><select data-tm="'+k+'"><option value="">Bebas</option>'+gs.map(function(g){return '<option value="'+esc(g)+'"'+(cur0[k]===g?' selected':'')+'>'+esc(isZ(t)?gLabel(t,g):'Grup '+g)+'</option>';}).join('')+'</select></div>';}).join('')+'</div>':'<p class="mut">Meja ('+T+') lebih sedikit dari jumlah grup ('+gs.length+'), jadi meja dipakai bebas dan disebar bergiliran.</p>')+
+  '<div class="row" style="margin-top:12px">'+(t.tableMapManual?'<button class="ghost" data-auto>Kembali otomatis</button>':'')+'<button class="ghost grow" data-c>Batal</button><button class="grow" data-s>Simpan</button></div>',function(b,close){b.querySelector('[data-c]').onclick=close;
+  var au=b.querySelector('[data-auto]');if(au)au.onclick=function(){t.tableMapManual=false;t.tableMap=null;save();close();render();toast('Pembagian meja kembali otomatis');};
+  b.querySelector('[data-s]').onclick=function(){t.tableMode=$('tmMode').value;t.tableBorrow=$('tmBorrow').checked;var sel=b.querySelectorAll('[data-tm]');
+   if(sel.length){var m={},auto=tableMap(Object.assign({},t,{tableMapManual:false}))||{},diff=false;[].forEach.call(sel,function(x){if(x.value)m[x.dataset.tm]=x.value;if((auto[x.dataset.tm]||'')!==x.value)diff=true;});
+    if(diff){t.tableMap=m;t.tableMapManual=true;}else{t.tableMap=null;t.tableMapManual=false;}}
+   save();close();render();toast('✓ Pembagian meja disimpan');};});}
 function scoreDialog(id,ko){var t=cur(),x=playables(t).find(function(y){return y.m.id===id;});if(!x)return;
  var mm=Object.assign({},x.m);mm._res=null;
  dialog('<h3 style="margin:0 0 8px">Meja '+x.m.tb+'</h3>'+matchCard(t,mm,x.label,x.a,x.b,!!ko).replace('data-mid="',(ko?'data-ko="'+ko+'" ':'')+'data-mid="')+'<button class="ghost" style="width:100%" data-c>Tutup</button>',function(b,close){
@@ -924,10 +968,13 @@ function editPart(pid){var t=cur(),p=P(t,pid),extra=(hasSched(t)?'<p class="leg"
 var DX=window.DX={
  go:setView,
  setTables:function(){var t=cur(),n=Math.min(60,Math.max(0,+(($('qT')||{}).value)||0));if(!n){toast('Isi jumlah meja.');return;}t.tables=n;if(t.autoCall==null)t.autoCall=true;save();toast('✓ '+n+' meja · panggil otomatis aktif');render();},
- callAll:function(){var t=cur(),occ=occupied(t),called=[];for(var k=1;k<=(t.tables|0);k++){if(occ[k])continue;var x=nextFor(t,k);if(!x)break;callMatch(t,x,k);called.push(x);occ[k]=x;}
+ callAll:function(){var t=cur(),occ=occupied(t),called=[],TM=tableMap(t),ks=[];for(var k0=1;k0<=(t.tables|0);k0++)ks.push(k0);
+  /* meja milik grup diisi dulu, baru meja pinjaman */
+  if(TM){var qg={};queue(t).forEach(function(x){if(x.m.stage==='group')qg[x.m.group]=1;});ks.sort(function(a,b){return (qg[TM[b]]?1:0)-(qg[TM[a]]?1:0)||a-b;});}
+  for(var ki=0;ki<ks.length;ki++){var k=ks[ki];if(occ[k])continue;var x=nextFor(t,k);if(!x)continue;callMatch(t,x,k);called.push(x);occ[k]=x;}
   if(!called.length){toast('Tidak ada partai yang bisa dipanggil.');return;}save();render();toast('📢 '+called.length+' partai dipanggil');
   if(t.speakCall!==false)speak(called.map(function(x){return callText(t,x);}).join(' '));},
- copyCalls:function(){var t=cur(),occ=occupied(t),L=['*'+t.name+'*','📢 *PANGGILAN MEJA*',''];
+ copyCalls:function(){var t=cur(),occ=occupied(t),L=['*'+t.name+'*','📢 *PANGGILAN MEJA*',''],TM0=tableMap(t);if(TM0){L.push('🗂️ *Pembagian meja fase grup*');tableMapText(t,TM0).forEach(function(x){L.push('• '+x);});L.push('');}
   for(var k=1;k<=(t.tables|0);k++){var x=occ[k];if(x)L.push('Meja '+k+': '+pname(t,x.a)+' vs '+pname(t,x.b)+' ('+x.label+')');}
   var q=queue(t).slice(0,5);if(q.length){L.push('','⏭️ Bersiap:');q.forEach(function(x){L.push('• '+pname(t,x.a)+' vs '+pname(t,x.b));});}
   copy(L.join('\n'));},
@@ -1289,7 +1336,7 @@ function mergeTour(L,R){var st={newRes:0,upd:0,parts:0,note:[]};
  var vid={};(L.viol=L.viol||[]).forEach(function(v){vid[v.id]=1;});(R.viol||[]).forEach(function(v){if(!vid[v.id])L.viol.push(v);});var eid={};(L.expenses=L.expenses||[]).forEach(function(e){eid[e.id]=1;});(R.expenses||[]).forEach(function(e){if(!eid[e.id])L.expenses.push(e);});
  var sid0={};(L.sponsors=L.sponsors||[]).forEach(function(x){sid0[x.id]=1;});(R.sponsors||[]).forEach(function(x){if(!sid0[x.id])L.sponsors.push(x);});
  if(R.lots){L.lots=L.lots||{};Object.keys(R.lots).forEach(function(g){if(!L.lots[g])L.lots[g]=R.lots[g];});}if(R.lotLog&&!(L.lotLog||[]).length)L.lotLog=R.lotLog;
- ['feeAmt','hereBy','startTime','roundMins','preset'].forEach(function(k){if(L[k]==null&&R[k]!=null)L[k]=R[k];});if(!L.roundTimes&&R.roundTimes)L.roundTimes=R.roundTimes;
+ ['feeAmt','hereBy','startTime','roundMins','preset','tableMode','tableBorrow','tableMap','tableMapManual'].forEach(function(k){if(L[k]==null&&R[k]!=null)L[k]=R[k];});if(!L.roundTimes&&R.roundTimes)L.roundTimes=R.roundTimes;
  /* jadwal grup */
  var lm=L.matches||[],rm=R.matches||[];
  if(!lm.length&&rm.length){L.matches=rm;st.newRes+=rm.filter(isDone).length;R.parts.forEach(function(p){var q=L.parts.find(function(x){return x.id===p.id;});if(q)q.group=p.group;});}
@@ -1578,6 +1625,7 @@ DX.drawLots=async function(g,k){var t=cur();if(!t||guard())return;var x=(standin
  (t.lotLog=t.lotLog||[]).push({g:g,ids:sh,at:Date.now()});save();render();
  dialog('<h3 style="margin:0 0 8px">Hasil undian</h3><ol style="margin:0 0 12px;padding-left:22px;font-size:17px;font-weight:800">'+sh.map(function(id){return '<li style="margin:6px 0">'+esc(pname(t,id))+'</li>';}).join('')+'</ol><p class="mut" style="margin-top:0">Urutan ini dipakai di klasemen dan saat membuat bagan KO.</p><button style="width:100%" data-c>OK</button>',function(b,close){b.querySelector('[data-c]').onclick=close;});};
 
+DX.tableSetup=tableSetupFn;
 /* ================= Peserta terlambat ================= */
 DX.addLate=function(){var t=cur();if(!t)return;if(t.format==='ko'){toast('Format gugur langsung: gunakan ✏️ Atur pasangan di Bagan KO.',4500);return;}
  if(t.ko||(t.kos||[]).some(Boolean)){toast('Bagan KO sudah dibuat, peserta tidak bisa ditambah lagi.',4500);return;}
@@ -1867,7 +1915,7 @@ DX.pinSetup=function(){var has=pinSet();
  askPin('Masukkan PIN lama',async function(v){if(await pinHash(v)!==localStorage.getItem('dxo_pin')){toast('PIN salah.');return;}
   dialog('<h3 style="margin:0 0 10px">PIN admin</h3><div style="display:grid;gap:8px"><button data-a="ch">Ganti PIN</button><button class="danger" data-a="rm">Hapus PIN</button><button class="ghost" data-a="">Batal</button></div>',function(b,close){[].forEach.call(b.querySelectorAll('[data-a]'),function(x){x.onclick=function(){close();if(x.dataset.a==='ch')doSet();else if(x.dataset.a==='rm'){localStorage.removeItem('dxo_pin');UNLOCKED=false;lockUI();render();toast('PIN dihapus.');}};});});});};
 /* tombol pengubah data dikunci saat mode lihat */
-['drawLots','addLate','koEdit','woAbsent','roundTimes','sponsors','presets','seasonEdit','gdRestore','gdSetup','newTour','saveSet','delTour','addPart','bulk','draw','makeSched','resetSched','makeKOD','makeKO','resetKO','restorePick','recvTour','importFile','setTables','callAll','flyerSetup'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(guard())return;return f.apply(this,arguments);};});
+['tableSetup','drawLots','addLate','koEdit','woAbsent','roundTimes','sponsors','presets','seasonEdit','gdRestore','gdSetup','newTour','saveSet','delTour','addPart','bulk','draw','makeSched','resetSched','makeKOD','makeKO','resetKO','restorePick','recvTour','importFile','setTables','callAll','flyerSetup'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(guard())return;return f.apply(this,arguments);};});
 var _saveScore=saveScore;saveScore=function(){if(guard())return;return _saveScore.apply(this,arguments);};
 $('lockBtn').onclick=function(){DX.lockTap();};$('undoBtn').onclick=doUndo;
 
