@@ -295,7 +295,7 @@ var UNDO=[],lastJSON=null;
 function load(){try{db=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){db=null;}
  if(!db||!Array.isArray(db.tours))db={v:1,tours:[],cur:null};lastJSON=JSON.stringify(db);UNDO=[];if(typeof undoBtn==='function')undoBtn();}
 function save(silent){var js=JSON.stringify(db);if(lastJSON&&lastJSON!==js){try{if(!localStorage.getItem(CKEY))localStorage.setItem(CKEY,String(Date.now()));}catch(e){}}if(!silent&&lastJSON&&lastJSON!==js){UNDO.push({j:lastJSON,at:Date.now()});if(UNDO.length>30)UNDO.shift();}lastJSON=js;
- try{localStorage.setItem(KEY,js);}catch(e){alert('Gagal menyimpan ke perangkat: '+e.message+'\nSegera lakukan Backup.');}undoBtn();if(!silent&&typeof gdSchedule==='function')gdSchedule();}
+ try{localStorage.setItem(KEY,js);}catch(e){alert('Gagal menyimpan ke perangkat: '+e.message+'\nSegera lakukan Backup.');}undoBtn();if(!silent&&typeof gdSchedule==='function')gdSchedule();if(typeof syKick==='function'&&db&&db.tours&&db.tours.some(function(x){return x.sync;}))syKick();}
 function undoBtn(){var b=document.getElementById('undoBtn');if(b)b.style.display=UNDO.length&&!isLocked()?'':'none';}
 function doUndo(){if(!UNDO.length||isLocked())return;var u=UNDO.pop();db=JSON.parse(u.j);lastJSON=u.j;try{localStorage.setItem(KEY,u.j);}catch(e){}undoBtn();
  var y=window.scrollY;render();window.scrollTo(0,y);toast('↩ Perubahan terakhir dibatalkan'+(UNDO.length?' · masih bisa '+UNDO.length+'× lagi':''),3200);}
@@ -507,10 +507,10 @@ function zTables(t,z){var TM=tableMap(t),gs=zGroups(t,z),L=[];for(var k=1;k<=(t.
 function zProg(t,z){var gs=zGroups(t,z),gm=(t.matches||[]).filter(function(m){return m.stage==='group'&&gs.indexOf(m.group)>=0;}),K=(t.kos||[])[z],R=K?resolveKO(t,K):null;
  return {done:gm.filter(isDone).length,tot:gm.length,ko:!!K,champ:R&&R.champ,runner:R&&R.runner,sync:((t.zsync||{})[z])||0};}
 function zoneBanner(t){var z=myZ(t);if(z==null)return '';var Pz=zProg(t,z);
- return '<div class="ldp" style="margin-bottom:12px"><div class="row"><b class="grow">🗺️ Admin '+esc(zName(t,z))+'</b><span class="pill">'+Pz.done+'/'+Pz.tot+' partai grup</span></div><p class="mut" style="margin:4px 0 8px">Perangkat ini hanya mengurus '+esc(zName(t,z))+' sampai juara zona. Kirim hasil ke admin utama secara berkala.</p><div class="row"><button class="grow" onclick="DX.sendTour()">📤 Kirim hasil ke admin utama</button><button class="ghost" onclick="DX.zoneExit()">Keluar</button></div></div>';}
+ return '<div class="ldp" style="margin-bottom:12px"><div class="row"><b class="grow">🗺️ Admin '+esc(zName(t,z))+'</b><span class="pill">'+Pz.done+'/'+Pz.tot+' partai grup</span></div><p class="mut" style="margin:4px 0 8px">Perangkat ini hanya mengurus '+esc(zName(t,z))+' sampai juara zona.'+(syOn(t)?'':' Kirim hasil ke admin utama secara berkala.')+'</p>'+(syOn(t)?'<div data-systat style="font-weight:800;margin-bottom:8px">'+syStatHTML(t)+'</div>':'')+'<div class="row"><button class="'+(syOn(t)?'ghost':'')+' grow" onclick="DX.sendTour()">📤 Kirim file hasil'+(syOn(t)?' (cadangan)':' ke admin utama')+'</button><button class="ghost" onclick="DX.zoneExit()">Keluar</button></div></div>';}
 function zoneCard(t){if(!isZ(t)||myZ(t)!=null||!(t.matches||[]).length)return '';var Z=zCount(t);
- return '<div class="card"><h2>Kirim ke admin zona</h2><p class="mut" style="margin-top:0">Kirim turnamen ke HP tiap admin zona. HP itu otomatis terkunci ke zonanya. Hasil dari admin zona diterima lewat <b>Terima dari file</b> dan langsung digabung.</p><div class="list">'+Array.from({length:Z},function(_,z){var Pz=zProg(t,z);
-  return '<div class="it"><div class="nm"><b>'+esc(zName(t,z))+(Pz.champ?' ✓':'')+'</b><span class="mut">Grup '+Pz.done+'/'+Pz.tot+(Pz.ko&&!Pz.champ?' · KO berjalan':'')+(Pz.champ?' · Juara: '+esc(pname(t,Pz.champ)):'')+' · '+(Pz.sync?'terima '+new Date(Pz.sync).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'belum ada kiriman')+'</span></div><button class="sm sec adm" onclick="DX.sendZone('+z+')">Kirim</button></div>';}).join('')+'</div><button class="ghost" style="width:100%;margin-top:8px" onclick="DX.recvTour()">📥 Terima hasil zona</button></div>';}
+ return '<div class="card"><h2>Kirim ke admin zona</h2><p class="mut" style="margin-top:0">Kirim turnamen ke HP tiap admin zona. HP itu otomatis terkunci ke zonanya.'+(syOn(t)?' Hasil zona masuk otomatis lewat sinkron online.':' Bila ada sinyal, sinkron online menyala otomatis saat Kirim ditekan; tanpa sinyal, hasil diterima lewat <b>Terima hasil zona</b>.')+'</p>'+(syOn(t)?'<div data-systat class="ldp" style="margin-bottom:8px">'+syStatHTML(t)+'</div>':'')+'<div class="list">'+Array.from({length:Z},function(_,z){var Pz=zProg(t,z);
+  return '<div class="it"><div class="nm"><b>'+esc(zName(t,z))+(Pz.champ?' ✓':'')+'</b><span class="mut">Grup '+Pz.done+'/'+Pz.tot+(Pz.ko&&!Pz.champ?' · KO berjalan':'')+(Pz.champ?' · Juara: '+esc(pname(t,Pz.champ)):'')+' · '+(Pz.sync?'update '+new Date(Pz.sync).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'belum ada kiriman')+'</span></div><button class="sm sec adm" onclick="DX.sendZone('+z+')">Kirim</button></div>';}).join('')+'</div><button class="ghost" style="width:100%;margin-top:8px" onclick="DX.recvTour()">📥 Terima hasil zona</button></div>';}
 function zoneDeny(k){var t=cur();if(myZ(t)==null)return false;
  var deny={draw:1,makeSched:1,resetSched:1,splitZ:1,addPart:1,bulk:1,importFile:1,liveDraw:1,saveSet:1,delTour:1,tableSetup:1,setTables:1,unwait:1,unwaitAll:1,addLate:1,koRebuild:1,flyerSetup:1,sponsors:1,presets:1,makeKOD:1,woAbsent:1};
  if((k==='makeKO'||k==='resetKO'||k==='koEdit')&&koKey(t)==='final')deny[k]=1;
@@ -583,7 +583,7 @@ function vZoneHome(t){var z=myZ(t),gs=zGroups(t,z),Pz=zProg(t,z),h=zoneBanner(t)
  h+='<div class="card"><h2>'+esc(t.name)+'</h2><p class="mut" style="margin-top:0">'+esc(zName(t,z))+' · '+gs.length+' grup · '+t.parts.filter(function(p){return p.zone===z;}).length+' pasangan</p><div class="list">'+gs.map(function(g){var gm=(t.matches||[]).filter(function(m){return m.stage==='group'&&m.group===g;});return '<div class="it"><div class="nm"><b>Grup '+esc(g)+'</b><span class="mut">'+gm.filter(isDone).length+'/'+gm.length+' partai</span></div></div>';}).join('')+'</div>'+
   '<p style="margin:10px 0 0"><b>Bagan zona:</b> '+(Pz.champ?'selesai · Juara '+esc(pname(t,Pz.champ)):Pz.ko?'berjalan ('+koProgK(t,(t.kos||[])[z])+' partai)':'belum dibuat')+'</p>'+
   '<div class="row" style="margin-top:12px"><button class="grow" onclick="DX.go(\'jadwal\')">Input skor</button><button class="sec grow" onclick="DX.go(\'klasemen\')">Klasemen</button><button class="sec grow" onclick="DX.go(\'ko\')">Bagan</button></div>'+
-  '<button class="ghost" style="width:100%;margin-top:8px" onclick="DX.recvTour()">📥 Terima pembaruan dari admin utama</button></div>';
+  (syOn(t)?'':'<button class="ghost" style="width:100%;margin-top:8px" onclick="DX.recvTour()">📥 Terima pembaruan dari admin utama</button>')+'</div>';
  return h;}
 function koProgK(t,K){var n=0,d=0;if(!K)return '0/0';var R=resolveKO(t,K);R.rounds.forEach(function(a){a.forEach(function(x){if(x.empty||(x.res&&x.res.bye))return;n++;if(x.res)d++;});});if(R.third){n++;if(R.third.res)d++;}return d+'/'+n;}
 
@@ -827,8 +827,8 @@ function vKO(t){if(t.format==='ko'&&!t.ko)return '<div class="card empty"><b>Bag
  return h+staleBox(t,t.ko,'')+koSection(t,t.ko,'',t.format!=='ko');}
 
 function vLain(t){var all=vLainAll(t),w=all.split('<div class="card"><h2>'),top=w.shift(),G={bagikan:[],data:[],atur:[]},
-  ORD=['Bagikan ke grup WA','Technical','ID card','Flyer','Laporan','Layar TV','Rekap','Backup','Kirim','Terima','Google Drive','Wasit','Tema','PIN','Pembaca skor','Mode offline','Tentang'];
- w.forEach(function(c){var tt=c.slice(0,c.indexOf('</h2>')).replace(/<[^>]+>/g,''),k=/Bagikan ke grup|Flyer|Laporan|Layar TV|Rekap|Technical|ID card/.test(tt)?'bagikan':/Backup|Kirim|Terima|Google Drive/.test(tt)?'data':'atur';
+  ORD=['Bagikan ke grup WA','Technical','ID card','Flyer','Laporan','Layar TV','Rekap','Backup','Sinkron online','Kirim','Terima','Google Drive','Wasit','Tema','PIN','Pembaca skor','Mode offline','Tentang'];
+ w.forEach(function(c){var tt=c.slice(0,c.indexOf('</h2>')).replace(/<[^>]+>/g,''),k=/Bagikan ke grup|Flyer|Laporan|Layar TV|Rekap|Technical|ID card/.test(tt)?'bagikan':/Backup|Kirim|Terima|Google Drive|Sinkron/.test(tt)?'data':'atur';
   var o=ORD.findIndex(function(x){return tt.indexOf(x)>=0;});G[k].push({o:o<0?99:o,h:'<div class="card"><h2>'+c});});
  var ls=F.ls||'bagikan',TABS=[['bagikan','Bagikan & cetak'],['data','Data & backup'],['atur','Pengaturan']];
  return top+'<div class="seg seg3" role="tablist">'+TABS.map(function(x){return '<button role="tab" aria-selected="'+(ls===x[0])+'" class="'+(ls===x[0]?'on':'')+'" data-ls="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'+
@@ -838,6 +838,7 @@ function vLainAll(t){var h=backupWarn();
   '<button class="ghost adm" style="width:100%;margin-top:8px" onclick="DX.sponsors()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l4-4 4 3 3-3 4 1 3 3M7 14l3 3M10 13l3 3M13 12l3 3"/></svg>Logo sponsor ('+((t.sponsors||[]).length)+')</button><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l9 4V6L7 10z"/><path d="M19 9v6"/></svg>Flyer</h3><div class="row"><button class="sec grow" onclick="DX.flyer()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 20h14"/></svg>Bagikan</button><button class="ghost grow" onclick="DX.flyer(\'print\')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6h-3"/><rect x="7" y="14" width="10" height="7"/></svg>Cetak/PDF</button></div>'+
   '<h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5 2-5h4l-2.5 8"/></svg>Piagam juara</h3>'+(ws.length?'<p class="mut" style="margin:0 0 8px">'+ws.map(function(w){return ['🥇','🥈','🥉'][w.rank-1]+' '+esc(pname(t,w.id));}).join(' · ')+'</p><div class="row"><button class="sec grow" onclick="DX.cert()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 20h14"/></svg>Per pasangan</button><button class="sec grow" onclick="DX.cert(0,1)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 20h14"/></svg>Per pemain</button></div><div class="row" style="margin-top:8px"><button class="ghost grow" onclick="DX.cert(\'print\')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6h-3"/><rect x="7" y="14" width="10" height="7"/></svg>Cetak per pasangan</button><button class="ghost grow" onclick="DX.cert(\'print\',1)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6h-3"/><rect x="7" y="14" width="10" height="7"/></svg>Cetak per pemain</button></div>':'<p class="mut" style="margin:0">Muncul setelah juara ditentukan (final selesai / liga selesai).</p>')+'</div>';}
  if(t)h+=zoneCard(t);
+ h+=syCard(t);
  if(t)h+=refCard(t);
  if(t)h+='<div class="card"><h2>ID card & kupon makan</h2><p class="mut" style="margin-top:0">ID card bernomor + QR untuk registrasi ulang (scan), dan kupon makan siap gunting. Cetak A4 / PDF.</p><div class="row"><button class="grow" onclick="DX.idCards()">Cetak ID card & kupon</button><button class="sec grow adm" onclick="DX.scan()">Scan registrasi</button></div></div>';
  if(t)h+='<div class="card"><h2>Technical meeting</h2><p class="mut" style="margin-top:0">Materi siap cetak/PDF: info acara, format & poin, penentuan peringkat, aturan & sanksi, jadwal, pembagian meja, hasil drawing, daftar hadir TM.</p><div class="row"><button class="grow" onclick="DX.tmDoc()">Cetak / PDF</button><button class="sec grow" onclick="DX.tmDoc(\'file\')">Unduh .html</button></div><button class="ghost adm" style="width:100%;margin-top:8px" onclick="DX.tmRules()">Atur aturan tambahan'+(t.tmRules?' ✓':'')+'</button></div>';
@@ -1499,7 +1500,111 @@ DX.sendTour=function(){var t=cur();if(!t)return;var fz=myZ(t),data=JSON.stringif
  try{file=new File([blob],name,{type:'application/json'});}catch(e){}
  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:t.name,text:'Data turnamen '+t.name+' (DominoX Offline). Buka DominoX → Lainnya → Terima dari file.'}).then(function(){toast('✓ Terkirim');}).catch(function(e){if(e&&e.name==='AbortError')return;dl(blob,name);toast('File diunduh. Kirim lewat WA/Bluetooth dari folder Download.',4500);});return;}
  dl(blob,name);toast('File diunduh. Kirim lewat WA/Bluetooth dari folder Download.',4500);};
-DX.sendZone=function(z){var t=cur();if(!t)return;var data=JSON.stringify({app:'dominox-offline',type:'tour',v:1,at:new Date().toISOString(),zone:z,role:'zone',tour:t}),name='dominox-'+slug(t.name)+'-untuk-'+slug(zName(t,z))+'.json',blob=new Blob([data],{type:'application/json'}),file;
+/* ---------------- Sinkron online real-time (Supabase) — otomatis untuk format zona ---------------- */
+var SB_URL='https://zocclokxegjkkxfarkfl.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpvY2Nsb2t4ZWdqa2t4ZmFya2ZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjIzNDcsImV4cCI6MjExMDU5ODM0N30.ptsXckMnOs_iM2xBHOHaxwiJZO3f1OTefFMOwYnB-nA';
+var SY={ws:null,wsOk:false,joined:{},ref:1,hb:null,kick:null,busy:false,again:false,lastOk:0,err:'',pend:0,sig:{},tvwin:location.hash==='#tv',backoff:1000};
+function devId(){var d=localStorage.getItem('dxo_dev');if(!d){d='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);try{localStorage.setItem('dxo_dev',d);}catch(e){}}return d;}
+function syOn(t){return !!(t&&t.sync&&t.sync.room&&!localStorage.getItem('dxo_syoff_'+t.sync.room));}
+function syTours(){return (db&&db.tours||[]).filter(syOn);}
+async function rpc(fn,args){var c=new AbortController(),tm=setTimeout(function(){c.abort();},20000);
+ try{var r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args),signal:c.signal});var tx=await r.text();
+  if(!r.ok){var m='';try{m=JSON.parse(tx).message;}catch(e){}throw new Error(m||('HTTP '+r.status));}return tx?JSON.parse(tx):null;}finally{clearTimeout(tm);}}
+function h32(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'.'+s.length;}
+function syMeta(t){var o={};Object.keys(t).forEach(function(k){if(['matches','ko','kop','kos','parts','wait','sync'].indexOf(k)<0)o[k]=t[k];});return o;}
+function syItems(t){var o={};(t.matches||[]).forEach(function(m){o['m:'+m.id]=m;});o['MI']=(t.matches||[]).map(function(m){return m.id;});
+ o['K:ko']=t.ko||null;o['K:kop']=t.kop||null;var Z=isZ(t)?zCount(t):0;for(var z=0;z<Math.max(Z,(t.kos||[]).length);z++)o['K:kos:'+z]=(t.kos||[])[z]||null;
+ o['P']=t.parts||[];o['W']=t.wait||[];o['T']=syMeta(t);return o;}
+function sigLoad(room){if(!SY.sig[room]){try{SY.sig[room]=JSON.parse(localStorage.getItem('dxo_sig_'+room)||'{}');}catch(e){SY.sig[room]={};}}return SY.sig[room];}
+function sigSave(room){try{localStorage.setItem('dxo_sig_'+room,JSON.stringify(SY.sig[room]||{}));}catch(e){}}
+function sigInit(t){var room=t.sync.room,it=syItems(t),S={};Object.keys(it).forEach(function(k){S[k]=h32(JSON.stringify(it[k]));});SY.sig[room]=S;sigSave(room);}
+function syLast(room,v){if(v!=null){try{localStorage.setItem('dxo_last_'+room,String(v));}catch(e){}return v;}return +localStorage.getItem('dxo_last_'+room)||0;}
+function syDiff(t){var S=sigLoad(t.sync.room),it=syItems(t),ch={};Object.keys(it).forEach(function(k){var h=h32(JSON.stringify(it[k]));if(S[k]!==h)ch[k]=h;});return {it:it,ch:ch};}
+function syPending(){var n=0;syTours().forEach(function(t){n+=Object.keys(syDiff(t).ch).length;});return n;}
+function kMax(K){var w=0;if(!K)return 0;K.rounds.forEach(function(r){r.forEach(function(m){w=Math.max(w,mWhen(m));});});if(K.third)w=Math.max(w,mWhen(K.third));return w;}
+async function syPush(t){var room=t.sync.room,D=syDiff(t),keys=Object.keys(D.ch);if(!keys.length)return 0;
+ var ms=[],rest={},n=0;keys.forEach(function(k){if(k.indexOf('m:')===0)ms.push(k);else rest[k]=1;});
+ var batches=[];for(var i=0;i<ms.length;i+=300)batches.push(ms.slice(i,i+300));if(!batches.length)batches.push([]);
+ for(var b=0;b<batches.length;b++){var pl={v:1,fz:myZ(t)},sent=batches[b].slice();pl.m=batches[b].map(function(k){return D.it[k];});
+  if(b===batches.length-1){Object.keys(rest).forEach(function(k){if(k==='MI')pl.mi=D.it.MI;else if(k==='P')pl.p=D.it.P;else if(k==='W')pl.w=D.it.W;else if(k==='T')pl.t=D.it.T;else{pl.k=pl.k||{};pl.k[k]=D.it[k];}sent.push(k);});}
+  if(!pl.m.length)delete pl.m;var id=await rpc('dxo_push',{p_room:room,p_dev:devId(),p_payload:pl});
+  var S=sigLoad(room);sent.forEach(function(k){S[k]=D.ch[k];});sigSave(room);n++;wsSend(room,id);
+  var A=localStorage.getItem('dxo_adm_'+room);if(A){var cnt=(+localStorage.getItem('dxo_snapc_'+room)||0)+1;if(cnt>=40){cnt=0;rpc('dxo_snap',{p_room:room,p_admin:A,p_snap:t,p_event:id}).catch(function(){});}try{localStorage.setItem('dxo_snapc_'+room,String(cnt));}catch(e){}}}
+ return n;}
+function syApply(t,pl){var room=t.sync.room,S=sigLoad(room),cur=syItems(t),un=function(k){return cur[k]!==undefined&&h32(JSON.stringify(cur[k]))!==S[k];},hit=0;
+ (pl.m||[]).forEach(function(m){var k='m:'+m.id,L=(t.matches||[]).find(function(x){return x.id===m.id;});
+  if(L&&un(k)&&mWhen(L)>mWhen(m))return;if(L){Object.keys(L).forEach(function(q){delete L[q];});Object.assign(L,m);}else{t.matches=t.matches||[];t.matches.push(m);}S[k]=h32(JSON.stringify(m));hit++;});
+ if(pl.mi){var keep={};pl.mi.forEach(function(id){keep[id]=1;});var before=(t.matches||[]).length;t.matches=(t.matches||[]).filter(function(m){return keep[m.id]||un('m:'+m.id);});
+  var ord={};pl.mi.forEach(function(id,i){ord[id]=i;});t.matches.sort(function(a,b){return (ord[a.id]==null?1e9:ord[a.id])-(ord[b.id]==null?1e9:ord[b.id]);});S['MI']=h32(JSON.stringify(t.matches.map(function(m){return m.id;})));if(before!==t.matches.length)hit++;}
+ if(pl.k)Object.keys(pl.k).forEach(function(k){var v=pl.k[k],L=k==='K:ko'?t.ko:k==='K:kop'?t.kop:(t.kos||[])[+k.split(':')[2]];
+  if(L&&v&&un(k)&&kMax(L)>kMax(v))return;if(k==='K:ko')t.ko=v;else if(k==='K:kop')t.kop=v;else{t.kos=t.kos||[];t.kos[+k.split(':')[2]]=v;}S[k]=h32(JSON.stringify(v));hit++;});
+ if(pl.p){if(un('P')){var have={};pl.p.forEach(function(x){have[x.id]=1;});var extra=(t.parts||[]).filter(function(x){return !have[x.id];});t.parts=pl.p.concat(extra);}else t.parts=pl.p;S['P']=h32(JSON.stringify(pl.p));hit++;}
+ if(pl.w&&!un('W')){t.wait=pl.w;S['W']=h32(JSON.stringify(pl.w));hit++;}
+ if(pl.t&&!un('T')){var sy=t.sync;Object.keys(syMeta(t)).forEach(function(k){if(!(k in pl.t))delete t[k];});Object.assign(t,pl.t);t.sync=sy;S['T']=h32(JSON.stringify(syMeta(t)));hit++;}
+ if(pl.fz!=null&&myZ(t)==null){t.zsync=t.zsync||{};t.zsync[pl.fz]=Date.now();}
+ return hit;}
+async function syPull(t){var room=t.sync.room,last=syLast(room),got=0;
+ for(var guard0=0;guard0<50;guard0++){var rows=await rpc('dxo_pull',{p_room:room,p_after:last,p_limit:300});if(!rows||!rows.length)break;
+  rows.forEach(function(r){if(r.dev!==devId())got+=syApply(t,r.payload);last=r.id;});syLast(room,last);if(rows.length<300)break;}
+ if(got)sigSave(room);return got;}
+async function syRun(){if(SY.busy){SY.again=true;return;}if(SY.tvwin)return;var T=syTours();if(!T.length){wsClose();return;}
+ if(!navigator.onLine){SY.err='offline';syBadge();return;}SY.busy=true;var changed=0;
+ try{for(var i=0;i<T.length;i++){var t=T[i];await syPush(t);changed+=await syPull(t);}SY.lastOk=Date.now();SY.err='';}
+ catch(e){SY.err=e.message||String(e);}
+ finally{SY.busy=false;}
+ if(changed){save(true);var ae=document.activeElement;if(!document.querySelector('.dlg')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){var y=window.scrollY;if(TV.on)tvDraw(true);else render();window.scrollTo(0,y);}}
+ wsEnsure();syBadge();if(SY.again){SY.again=false;syKick(300);}}
+function syKick(ms){if(SY.tvwin)return;clearTimeout(SY.kick);SY.kick=setTimeout(syRun,ms==null?700:ms);}
+setInterval(function(){if(syTours().length)syRun();},6000);
+window.addEventListener('online',function(){syKick(200);});
+function syBadge(){var t=cur();[].forEach.call(document.querySelectorAll('[data-systat]'),function(el){el.innerHTML=syStatHTML(t);});}
+function syStatHTML(t){if(!syOn(t))return '';var p=0;try{p=Object.keys(syDiff(t).ch).length;}catch(e){}
+ if(!navigator.onLine||SY.err==='offline')return '⏳ Tidak ada sinyal'+(p?' · '+p+' perubahan menunggu':'')+' — tersimpan di HP';
+ if(SY.err)return '⚠ Sinkron gagal: '+esc(SY.err)+(p?' · '+p+' menunggu':'');
+ var s=SY.lastOk?Math.max(0,Math.round((Date.now()-SY.lastOk)/1000)):null;return '🔄 Tersinkron otomatis'+(s!=null?' · '+(s<5?'baru saja':s+' dtk lalu'):'')+(SY.wsOk?' · live':'')+(p?' · '+p+' menunggu':'');}
+setInterval(syBadge,5000);
+/* websocket Supabase Realtime (broadcast) hanya sebagai "bel" agar perangkat lain segera menarik data */
+function wsEnsure(){if(SY.tvwin)return;var T=syTours();if(!T.length){wsClose();return;}
+ if(!SY.ws){try{var ws=new WebSocket(SB_URL.replace('https','wss')+'/realtime/v1/websocket?apikey='+SB_KEY+'&vsn=1.0.0');SY.ws=ws;SY.joined={};
+  ws.onopen=function(){SY.wsOk=true;SY.backoff=1000;SY.hb=setInterval(function(){wsRaw({topic:'phoenix',event:'heartbeat',payload:{},ref:String(SY.ref++)});},25000);wsEnsure();};
+  ws.onmessage=function(ev){try{var m=JSON.parse(ev.data);if(m.event==='broadcast'&&m.payload&&m.payload.payload&&m.payload.payload.d!==devId())syKick(150);}catch(e){}};
+  ws.onclose=function(){clearInterval(SY.hb);SY.ws=null;SY.wsOk=false;SY.joined={};setTimeout(wsEnsure,SY.backoff);SY.backoff=Math.min(30000,SY.backoff*2);};
+  ws.onerror=function(){};}catch(e){}return;}
+ if(SY.ws.readyState!==1)return;T.forEach(function(t){var tp='realtime:dxo-'+t.sync.room;if(!SY.joined[tp]){SY.joined[tp]=1;wsRaw({topic:tp,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},private:false}},ref:String(SY.ref++)});}});}
+function wsRaw(o){try{if(SY.ws&&SY.ws.readyState===1)SY.ws.send(JSON.stringify(o));}catch(e){}}
+function wsSend(room,id){wsRaw({topic:'realtime:dxo-'+room,event:'broadcast',payload:{type:'broadcast',event:'p',payload:{d:devId(),id:id}},ref:String(SY.ref++)});}
+function wsClose(){if(SY.ws){try{SY.ws.onclose=null;SY.ws.close();}catch(e){}SY.ws=null;SY.wsOk=false;SY.joined={};clearInterval(SY.hb);}}
+function rndCode(n,abc){var a=new Uint32Array(n),o='';crypto.getRandomValues(a);for(var i=0;i<n;i++)o+=abc[a[i]%abc.length];return o;}
+async function syCreate(t){var room='DX'+rndCode(10,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'),adm=rndCode(28,'abcdefghijkmnopqrstuvwxyz23456789');
+ t.sync={room:room,at:Date.now()};await rpc('dxo_room_create',{p_room:room,p_admin:adm,p_tid:t.id,p_name:t.name||'',p_snap:t});
+ try{localStorage.setItem('dxo_adm_'+room,adm);}catch(e){}syLast(room,0);sigInit(t);save(true);wsEnsure();return room;}
+function syAdopt(t){/* perangkat menerima turnamen yang sudah bersinkron (lewat file): mulai dari kondisi file, lalu terapkan semua perubahan di server */
+ if(!t||!t.sync)return;sigInit(t);syLast(t.sync.room,0);try{localStorage.removeItem('dxo_syoff_'+t.sync.room);}catch(e){}syKick(300);}
+function syCard(t){if(!t)return '';var on=syOn(t),h='<div class="card"><h2>Sinkron online</h2>';
+ if(t.sync){var A=localStorage.getItem('dxo_adm_'+t.sync.room);
+  h+='<p class="mut" style="margin-top:0">'+(on?'Skor, meja, dan bagan terkirim otomatis ke semua perangkat turnamen ini selama ada sinyal. Tanpa sinyal, data tetap tersimpan di HP lalu dikirim saat sinyal kembali.':'Sinkron dimatikan di perangkat ini.')+'</p>'+
+   (on?'<div class="ldp" data-systat style="margin-bottom:10px">'+syStatHTML(t)+'</div>':'')+
+   '<div style="text-align:center;margin:6px 0 10px"><div style="display:inline-block;background:#fff;padding:8px;border-radius:12px">'+qrSVG('DXS:'+t.sync.room,38)+'</div><div style="font:900 22px/1.2 var(--cond);letter-spacing:2px;margin-top:6px">'+esc(t.sync.room)+'</div><div class="mut" style="font-size:12px">Kode gabung untuk laptop TV / HP panitia lain'+(A?' · perangkat ini admin utama':'')+'</div></div>'+
+   '<div class="row"><button class="sec grow" onclick="DX.syCopy()">Salin kode</button>'+(on?'<button class="ghost grow" onclick="DX.syNow()">Sinkron sekarang</button>':'')+'</div>'+
+   '<button class="ghost" style="width:100%;margin-top:8px" onclick="DX.syToggle()">'+(on?'Matikan sinkron di perangkat ini':'Nyalakan lagi sinkron di perangkat ini')+'</button>';}
+ else h+='<p class="mut" style="margin-top:0">'+(isZ(t)?'Menyala otomatis saat Anda menekan <b>Kirim</b> ke admin zona (perlu sinyal).':'Untuk format zona, sinkron menyala otomatis saat turnamen dikirim ke admin zona.')+' Perangkat lain (misalnya laptop layar TV) bisa ikut dengan kode gabung.</p>';
+ return h+'<button class="ghost" style="width:100%;margin-top:8px" onclick="DX.syJoin()">Gabung dengan kode</button></div>';}
+DX.syCopy=function(){var t=cur();if(t&&t.sync)copy(t.sync.room);};
+DX.syNow=function(){toast('Menyinkronkan…');syRun().then(function(){toast(SY.err?'⚠ '+SY.err:'✓ Tersinkron');render();});};
+DX.syToggle=function(){var t=cur();if(!t||!t.sync)return;var k='dxo_syoff_'+t.sync.room;if(localStorage.getItem(k)){localStorage.removeItem(k);syKick(100);toast('Sinkron dinyalakan');}else{localStorage.setItem(k,'1');toast('Sinkron dimatikan di perangkat ini');}render();};
+DX.syJoin=function(){dialog('<h3 style="margin:0 0 6px">Gabung sinkron</h3><p class="mut" style="margin-top:0">Masukkan kode dari HP admin utama (menu Lainnya → Data & backup → Sinkron online), atau scan QR-nya.</p><input id="syC" placeholder="DX……" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:2px;font-weight:800"><div class="row" style="margin-top:10px"><button class="ghost" data-q>📷 Scan QR</button><button class="ghost grow" data-c>Batal</button><button class="grow" data-s>Gabung</button></div>',function(b,close){b.querySelector('[data-c]').onclick=close;
+ b.querySelector('[data-q]').onclick=function(){close();DX.scan();};
+ b.querySelector('[data-s]').onclick=function(){var c=$('syC').value.trim().toUpperCase().replace(/^DXS:/,'').replace(/[^A-Z0-9]/g,'');if(!/^DX[A-Z2-9]{10}$/.test(c)){toast('Kode tidak valid.');return;}close();syJoinCode(c);};});};
+async function syJoinCode(c){if(!navigator.onLine){toast('Butuh sinyal untuk gabung.');return;}toast('Mengambil data turnamen…');
+ try{var r=await rpc('dxo_room_get',{p_room:c});r=r&&r[0];if(!r||!r.snap){toast('Kode tidak ditemukan.');return;}
+  var R=r.snap;R.sync={room:c,at:Date.now()};var L=db.tours.find(function(x){return x.id===R.id;});
+  if(L)db.tours[db.tours.indexOf(L)]=R;else db.tours.unshift(R);db.cur=R.id;sigInit(R);syLast(c,r.snap_event||0);try{localStorage.removeItem('dxo_syoff_'+c);}catch(e){}save(true);
+  var z=null;if(isZ(R)){z=await new Promise(function(res){dialog('<h3 style="margin:0 0 6px">'+esc(R.name)+'</h3><p class="mut" style="margin-top:0">Perangkat ini dipakai sebagai apa?</p><div style="display:grid;gap:8px"><button data-z="">Layar TV / pantau semua zona</button>'+Array.from({length:zCount(R)},function(_,i){return '<button class="sec" data-z="'+i+'">Admin '+esc(zName(R,i))+'</button>';}).join('')+'</div>',function(b,close){[].forEach.call(b.querySelectorAll('[data-z]'),function(x){x.onclick=function(){close();res(x.dataset.z===''?null:+x.dataset.z);};});});});}
+  if(z!=null){try{localStorage.setItem(ZKEY,JSON.stringify({tid:R.id,z:z}));}catch(e){}}
+  render();toast('✓ Tergabung · '+R.name);syKick(200);}
+ catch(e){toast('⚠ Gagal gabung: '+(e.message||e),5000);}}
+DX.sendZone=async function(z){var t=cur();if(!t)return;
+ if(!t.sync&&navigator.onLine){try{toast('Menyalakan sinkron online…');await syCreate(t);toast('🔄 Sinkron online aktif · kode '+t.sync.room,3500);}catch(e){t.sync=null;toast('Sinkron online gagal ('+(e.message||e)+'). Hasil zona tetap bisa dikirim lewat file.',5000);}}
+ var data=JSON.stringify({app:'dominox-offline',type:'tour',v:1,at:new Date().toISOString(),zone:z,role:'zone',tour:t}),name='dominox-'+slug(t.name)+'-untuk-'+slug(zName(t,z))+'.json',blob=new Blob([data],{type:'application/json'}),file;
  try{file=new File([blob],name,{type:'application/json'});}catch(e){}
  var txt='Untuk Admin '+zName(t,z)+' — '+t.name+'. Buka DominoX Offline → Lainnya → Data & backup → Terima dari file.';
  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:t.name,text:txt}).then(function(){toast('✓ Terkirim ke admin '+zName(t,z));}).catch(function(e){if(e&&e.name==='AbortError')return;dl(blob,name);toast('File diunduh. Kirim lewat WA ke admin '+zName(t,z)+'.',4500);});return;}
@@ -1513,6 +1618,7 @@ DX.recvTour=function(){var inp=document.createElement('input');inp.type='file';i
     if(o.role==='zone'&&o.zone!=null&&list.length===1){var zz=o.zone;if(!L){db.tours.unshift(R);L=null;}else{mergeTour(L,R);}
      var asZ=await confirmBox('File ini untuk Admin '+zName(R,zz)+'. Jadikan perangkat ini admin '+zName(R,zz)+'? Perangkat akan terkunci hanya untuk zona tersebut.','Ya, jadikan admin zona');
      if(asZ){try{localStorage.setItem(ZKEY,JSON.stringify({tid:R.id,z:zz}));}catch(e){}msgs.push('🗺️ Perangkat ini sekarang Admin '+zName(R,zz));}else msgs.push(L?'🔄 '+R.name+' digabung':'➕ '+R.name+' ditambahkan');
+     var TT=db.tours.find(function(x){return x.id===R.id;});if(TT&&TT.sync)syAdopt(TT);
      db.cur=R.id;continue;}
     if(!L){db.tours.unshift(R);msgs.push('➕ '+R.name+' ditambahkan');continue;}
     if(o.fromZone!=null){var stz=mergeTour(L,R);L.zsync=L.zsync||{};L.zsync[o.fromZone]=Date.now();msgs.push('🗺️ Hasil '+zName(L,o.fromZone)+': '+stz.newRes+' hasil baru, '+stz.upd+' diperbarui');continue;}
@@ -1857,7 +1963,7 @@ DX.idCards=function(){var t=cur();if(!t)return;if(!t.parts.length){toast('Belum 
   b.querySelector('[data-p]').onclick=function(){go(false);};b.querySelector('[data-f]').onclick=function(){go(true);};});};
 function checkIn(t,p,log){if(p.here){log('ℹ️ '+p.name+' sudah hadir sejak '+(p.hereAt?new Date(p.hereAt).toTimeString().slice(0,5):'tadi'),'mut');return;}
  p.here=true;p.hereAt=Date.now();save();try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}beep();var hn=t.parts.filter(function(x){return x.here;}).length;log('✓ '+p.name+' hadir · '+hn+'/'+t.parts.length,'ok');}
-DX.scan=function(){var t=cur();if(!t||guard())return;numberParts(t);var stream=null,timer=null,last={},can='BarcodeDetector' in window;
+DX.scan=function(){var t=cur();if(guard())return;if(t)numberParts(t);var stream=null,timer=null,last={},can='BarcodeDetector' in window;
  var d=dialog('<h3 style="margin:0 0 6px">Registrasi ulang</h3>'+(can?'<div class="scv"><video id="scV" playsinline muted></video><div class="scf"></div></div><p class="leg" id="scS">Arahkan kamera ke QR di ID card.</p>':'<div class="warn">Browser ini belum bisa membaca QR dari kamera. Ketik nomor peserta di bawah.</div>')+
   '<label>Atau ketik nomor peserta</label><div class="row"><input id="scN" class="grow" inputmode="numeric" pattern="[0-9]*" placeholder="mis. 7" style="width:auto"><button data-n>Hadir</button></div><div id="scL" class="scl"></div><button class="ghost" style="width:100%;margin-top:10px" data-c>Selesai</button>',function(b,close){
   var L=b.querySelector('#scL'),log=function(m,c){var el=document.createElement('div');el.className='scr '+(c||'');el.textContent=m;L.insertBefore(el,L.firstChild);};
@@ -1868,7 +1974,7 @@ DX.scan=function(){var t=cur();if(!t||guard())return;numberParts(t);var stream=n
   if(!can)return;var v=b.querySelector('#scV'),S=b.querySelector('#scS'),det;try{det=new BarcodeDetector({formats:['qr_code']});}catch(e){S.textContent='Pembaca QR tidak tersedia: '+e.message;return;}
   navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(function(st){stream=st;v.srcObject=st;v.play();
    timer=setInterval(function(){if(v.readyState<2)return;det.detect(v).then(function(rs){rs.forEach(function(r){var s=String(r.rawValue||''),now=Date.now();if(last[s]&&now-last[s]<3000)return;last[s]=now;
-    var m=/^DXO:(.+)$/.exec(s);if(!m){log('✕ QR bukan ID card DominoX','bad');return;}var p=P(t,m[1]);if(!p){log('✕ ID card dari turnamen lain / peserta tidak terdaftar','bad');return;}checkIn(t,p,log);});}).catch(function(){});},350);
+    if(/^DXS:DX[A-Z2-9]{10}$/.test(s)){log('✓ Kode sinkron terbaca','ok');var dd=document.querySelector('.dlg [data-c]');if(dd)dd.click();syJoinCode(s.slice(4));return;}if(!t){log('✕ Buka turnamennya dulu untuk scan ID card','bad');return;}var m=/^DXO:(.+)$/.exec(s);if(!m){log('✕ QR bukan ID card DominoX','bad');return;}var p=P(t,m[1]);if(!p){log('✕ ID card dari turnamen lain / peserta tidak terdaftar','bad');return;}checkIn(t,p,log);});}).catch(function(){});},350);
   }).catch(function(e){S.textContent='Kamera tidak bisa dibuka ('+(e.name==='NotAllowedError'?'izin kamera ditolak':e.message)+'). Pakai nomor peserta.';});});};
 
 /* ================= Tahapan: lewati / tandai, pembayaran, hasil drawing ================= */
@@ -2291,7 +2397,7 @@ DX.pinSetup=function(){var has=pinSet();
  askPin('Masukkan PIN lama',async function(v){if(await pinHash(v)!==localStorage.getItem('dxo_pin')){toast('PIN salah.');return;}
   dialog('<h3 style="margin:0 0 10px">PIN admin</h3><div style="display:grid;gap:8px"><button data-a="ch">Ganti PIN</button><button class="danger" data-a="rm">Hapus PIN</button><button class="ghost" data-a="">Batal</button></div>',function(b,close){[].forEach.call(b.querySelectorAll('[data-a]'),function(x){x.onclick=function(){close();if(x.dataset.a==='ch')doSet();else if(x.dataset.a==='rm'){localStorage.removeItem('dxo_pin');UNLOCKED=false;lockUI();render();toast('PIN dihapus.');}};});});});};
 /* tombol pengubah data dikunci saat mode lihat */
-['__zone__','koRebuild','liveDraw','ldNext','ldAuto','ldAll','ldEnd','refAdd','refTb','refEdit','unwaitAll','scan','tmRules','annSave','stepSkip','stepDone','unwait','delWait','tableSetup','drawLots','addLate','koEdit','woAbsent','roundTimes','sponsors','presets','seasonEdit','gdRestore','gdSetup','newTour','saveSet','delTour','addPart','bulk','draw','makeSched','resetSched','makeKOD','makeKO','resetKO','restorePick','recvTour','importFile','setTables','callAll','flyerSetup'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(guard()||zoneDeny(k))return;return f.apply(this,arguments);};});
+['syJoin','syToggle','__zone__','koRebuild','liveDraw','ldNext','ldAuto','ldAll','ldEnd','refAdd','refTb','refEdit','unwaitAll','scan','tmRules','annSave','stepSkip','stepDone','unwait','delWait','tableSetup','drawLots','addLate','koEdit','woAbsent','roundTimes','sponsors','presets','seasonEdit','gdRestore','gdSetup','newTour','saveSet','delTour','addPart','bulk','draw','makeSched','resetSched','makeKOD','makeKO','resetKO','restorePick','recvTour','importFile','setTables','callAll','flyerSetup'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(guard()||zoneDeny(k))return;return f.apply(this,arguments);};});
 var _saveScore=saveScore;saveScore=function(){if(guard())return;return _saveScore.apply(this,arguments);};
 $('lockBtn').onclick=function(){DX.lockTap();};$('undoBtn').onclick=doUndo;
 
