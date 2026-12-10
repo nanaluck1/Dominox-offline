@@ -850,7 +850,7 @@ function vKO(t){if(t.format==='ko'&&!t.ko)return '<div class="card empty"><b>Bag
  return h+staleBox(t,t.ko,'')+koSection(t,t.ko,'',t.format!=='ko');}
 
 function vLain(t){var all=vLainAll(t),w=all.split('<div class="card"><h2>'),top=w.shift(),G={bagikan:[],data:[],atur:[]},
-  ORD=['Bagikan ke grup WA','Technical','ID card','Flyer','Laporan','Layar TV','Rekap','Backup','Sinkron online','Kirim','Terima','Google Drive','Wasit','Tema','PIN','Pembaca skor','Mode offline','Tentang'];
+  ORD=['Bagikan ke grup WA','Technical','ID card','Flyer','Laporan','Layar TV','Rekap','Backup','Sinkron online','Kirim','Terima','Google Drive','Suara pemanggil','Wasit','Tema','PIN','Pembaca skor','Mode offline','Tentang'];
  w.forEach(function(c){var tt=c.slice(0,c.indexOf('</h2>')).replace(/<[^>]+>/g,''),k=/Bagikan ke grup|Flyer|Laporan|Layar TV|Rekap|Technical|ID card/.test(tt)?'bagikan':/Backup|Kirim|Terima|Google Drive|Sinkron/.test(tt)?'data':'atur';
   var o=ORD.findIndex(function(x){return tt.indexOf(x)>=0;});G[k].push({o:o<0?99:o,h:'<div class="card"><h2>'+c});});
  var ls=F.ls||'bagikan',TABS=[['bagikan','Bagikan & cetak'],['data','Data & backup'],['atur','Pengaturan']];
@@ -862,6 +862,7 @@ function vLainAll(t){var h=backupWarn();
   '<h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5 2-5h4l-2.5 8"/></svg>Piagam juara</h3>'+(ws.length?'<p class="mut" style="margin:0 0 8px">'+ws.map(function(w){return ['🥇','🥈','🥉'][w.rank-1]+' '+esc(pname(t,w.id));}).join(' · ')+'</p><div class="row"><button class="sec grow" onclick="DX.cert()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 20h14"/></svg>Per pasangan</button><button class="sec grow" onclick="DX.cert(0,1)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 20h14"/></svg>Per pemain</button></div><div class="row" style="margin-top:8px"><button class="ghost grow" onclick="DX.cert(\'print\')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6h-3"/><rect x="7" y="14" width="10" height="7"/></svg>Cetak per pasangan</button><button class="ghost grow" onclick="DX.cert(\'print\',1)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6h-3"/><rect x="7" y="14" width="10" height="7"/></svg>Cetak per pemain</button></div>':'<p class="mut" style="margin:0">Muncul setelah juara ditentukan (final selesai / liga selesai).</p>')+'</div>';}
  if(t)h+=zoneCard(t);
  h+=syCard(t);
+ h+=voiceCard();
  if(t)h+=refCard(t);
  if(t)h+='<div class="card"><h2>ID card & kupon makan</h2><p class="mut" style="margin-top:0">ID card bernomor + QR untuk registrasi ulang (scan), dan kupon makan siap gunting. Cetak A4 / PDF.</p><div class="row"><button class="grow" onclick="DX.idCards()">Cetak ID card & kupon</button><button class="sec grow adm" onclick="DX.scan()">Scan registrasi</button></div></div>';
  if(t)h+='<div class="card"><h2>Technical meeting</h2><p class="mut" style="margin-top:0">Materi siap cetak/PDF: info acara, format & poin, penentuan peringkat, aturan & sanksi, jadwal, pembagian meja, hasil drawing, daftar hadir TM.</p><div class="row"><button class="grow" onclick="DX.tmDoc()">Cetak / PDF</button><button class="sec grow" onclick="DX.tmDoc(\'file\')">Unduh .html</button></div><button class="ghost adm" style="width:100%;margin-top:8px" onclick="DX.tmRules()">Atur aturan tambahan'+(t.tmRules?' ✓':'')+'</button></div>';
@@ -929,8 +930,34 @@ function callMatch(t,x,tb){x.m.live=true;x.m.tb=tb;x.m.ref=refAt(t,tb)||null;x.m
 function occupied(t){var o={};liveList(t).forEach(function(x){o[x.m.tb]=x;});return o;}
 function since(ts){if(!ts)return '';var m=Math.floor((Date.now()-ts)/60000);return m<1?'baru dipanggil':m+' mnt';}
 function callText(t,x){return 'Panggilan untuk meja '+x.m.tb+'. '+pname(t,x.a)+', melawan, '+pname(t,x.b)+'. '+x.label.replace(/^R(\d+)/,'Ronde $1').replace(/ · /g,', ')+'.';}
-function speak(s){try{if(!('speechSynthesis' in window)){toast('Suara tidak didukung di HP ini.');return;}speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(s);u.lang='id-ID';u.rate=.92;
- var v=(speechSynthesis.getVoices()||[]).find(function(v){return /^id/i.test(v.lang);});if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){toast('Suara gagal: '+e.message);}}
+var VKEY='dxo_voice',VPRE=[{k:'normal',n:'Pembawa acara',r:.95,p:1},{k:'pelan',n:'Pelan & jelas',r:.8,p:1},{k:'tegas',n:'Tegas',r:1,p:.8},{k:'ceria',n:'Ceria',r:1.05,p:1.25},{k:'cepat',n:'Cepat',r:1.2,p:1}];
+function vCfg(){var o={};try{o=JSON.parse(localStorage.getItem(VKEY)||'{}')||{};}catch(e){}return {voice:o.voice||'',r:o.r!=null?+o.r:.95,p:o.p!=null?+o.p:1,chime:o.chime||'dingdong',rep:o.rep?1:0,pre:o.pre||'normal'};}
+function vSave(o){try{localStorage.setItem(VKEY,JSON.stringify(o));}catch(e){}}
+function vList(){var L=('speechSynthesis' in window)?(speechSynthesis.getVoices()||[]):[];return L.slice().sort(function(a,b){var ia=/^id/i.test(a.lang)?0:/^ms/i.test(a.lang)?1:2,ib=/^id/i.test(b.lang)?0:/^ms/i.test(b.lang)?1:2;return ia-ib||a.name.localeCompare(b.name);});}
+if('speechSynthesis' in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){if(V==='lain'&&document.getElementById('vcSel'))render();};}catch(e){}}
+function chime(kind,cb){if(kind==='tanpa'){cb&&cb();return;}try{beepCtx=beepCtx||new (window.AudioContext||window.webkitAudioContext)();var c=beepCtx,t0=c.currentTime+.02,seq=kind==='bel'?[[784,0],[988,.18],[1175,.36]]:kind==='pip'?[[1046,0],[1046,.22]]:[[659,0],[523,.42]],dur=kind==='dingdong'?.9:.45;
+ seq.forEach(function(n){var o=c.createOscillator(),g=c.createGain();o.type=kind==='pip'?'square':'sine';o.frequency.value=n[0];g.gain.setValueAtTime(0,t0+n[1]);g.gain.linearRampToValueAtTime(kind==='pip'?.08:.32,t0+n[1]+.02);g.gain.exponentialRampToValueAtTime(.001,t0+n[1]+dur);o.connect(g);g.connect(c.destination);o.start(t0+n[1]);o.stop(t0+n[1]+dur+.05);});
+ var tot=(seq[seq.length-1][1]+dur)*1000;setTimeout(function(){cb&&cb();},tot-150);}catch(e){cb&&cb();}}
+function speak(s,force){try{if(!('speechSynthesis' in window)){toast('Suara tidak didukung di HP ini.');return;}speechSynthesis.cancel();var C=vCfg();
+ var say=function(){var u=new SpeechSynthesisUtterance(s);u.lang='id-ID';u.rate=C.r;u.pitch=C.p;var L=vList(),v=(C.voice&&L.find(function(x){return x.voiceURI===C.voice;}))||L.find(function(x){return /^id/i.test(x.lang);});if(v){u.voice=v;u.lang=v.lang;}
+  if(C.rep)u.onend=function(){if(u._r)return;var u2=new SpeechSynthesisUtterance(s);u2._r=1;u2.lang=u.lang;u2.rate=u.rate;u2.pitch=u.pitch;if(u.voice)u2.voice=u.voice;setTimeout(function(){speechSynthesis.speak(u2);},700);};speechSynthesis.speak(u);};
+ chime(C.chime,say);}catch(e){toast('Suara gagal: '+e.message);}}
+function voiceCard(){var C=vCfg(),L=vList(),ids=L.filter(function(v){return /^id/i.test(v.lang);}).length;
+ return '<div class="card"><h2>Suara pemanggil</h2><p class="mut" style="margin-top:0">Suara yang tersedia tergantung HP / laptop yang dipakai. Pengaturan ini tersimpan di perangkat ini saja.</p>'+
+  '<label>Gaya</label><div class="chips">'+VPRE.map(function(x){return '<button data-vpre="'+x.k+'" class="'+(C.pre===x.k?'on':'')+'">'+x.n+'</button>';}).join('')+'</div>'+
+  '<label style="margin-top:10px">Suara ('+ids+' suara bahasa Indonesia di perangkat ini)</label><select id="vcSel"><option value="">Otomatis (bahasa Indonesia)</option>'+L.map(function(v){return '<option value="'+esc(v.voiceURI)+'"'+(C.voice===v.voiceURI?' selected':'')+'>'+esc(v.name)+' · '+esc(v.lang)+(/^id/i.test(v.lang)?' ★':'')+'</option>';}).join('')+'</select>'+
+  '<div class="grid2" style="margin-top:6px"><div><label>Kecepatan <b id="vcRv">'+C.r.toFixed(2)+'</b></label><input id="vcR" type="range" min=".6" max="1.4" step=".05" value="'+C.r+'"></div><div><label>Nada <b id="vcPv">'+C.p.toFixed(2)+'</b></label><input id="vcP" type="range" min=".5" max="1.6" step=".05" value="'+C.p+'"></div></div>'+
+  '<label>Bunyi pembuka</label><div class="chips">'+[['dingdong','Ding-dong'],['bel','Bel 3 nada'],['pip','Pip-pip'],['tanpa','Tanpa']].map(function(x){return '<button data-vch="'+x[0]+'" class="'+(C.chime===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
+  '<label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:10px"><input id="vcRep" type="checkbox" style="width:22px;min-height:22px" '+(C.rep?'checked':'')+'> Ulangi panggilan 2 kali</label>'+
+  '<button style="width:100%;margin-top:10px" onclick="DX.vTest()">▶ Coba suara</button></div>';}
+function vTestFn(){var t=cur(),a='Naga Hitam',b='Garuda Sakti';if(t&&t.parts&&t.parts.length>1){a=t.parts[0].name;b=t.parts[1].name;}speak('Panggilan untuk meja 3. '+a+', melawan, '+b+'. Ronde 1, Grup A.');}
+function voiceBind(){var C=vCfg(),up=function(){vSave(C);};
+ [].forEach.call(document.querySelectorAll('[data-vpre]'),function(b){b.onclick=function(){var x=VPRE.find(function(y){return y.k===b.dataset.vpre;});C.pre=x.k;C.r=x.r;C.p=x.p;up();render();DX.vTest();};});
+ [].forEach.call(document.querySelectorAll('[data-vch]'),function(b){b.onclick=function(){C.chime=b.dataset.vch;up();render();chime(C.chime);};});
+ var sel=$('vcSel');if(sel)sel.onchange=function(){C.voice=sel.value;up();DX.vTest();};
+ var r=$('vcR');if(r)r.oninput=function(){C.r=+r.value;C.pre='';$('vcRv').textContent=C.r.toFixed(2);up();};
+ var p0=$('vcP');if(p0)p0.oninput=function(){C.p=+p0.value;C.pre='';$('vcPv').textContent=C.p.toFixed(2);up();};
+ var rp=$('vcRep');if(rp)rp.onchange=function(){C.rep=rp.checked?1:0;up();};}
 function tablePanel(t){var T=t.tables|0;
  if(!T)return '<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Meja & Panggilan</h2><p class="mut" style="margin-top:0">Atur jumlah meja supaya partai bisa dipanggil ke meja secara otomatis.</p><div class="row"><input id="qT" type="number" min="1" max="300" placeholder="Jumlah meja" class="grow" style="width:auto"><button onclick="DX.setTables()">Simpan</button></div></div>';
  var occ=occupied(t),q=queue(t),empty=0,h='',TM=tableMap(t);
@@ -1010,7 +1037,7 @@ function bind(){
  [].forEach.call(document.querySelectorAll('[data-rm]'),function(b){b.onclick=function(){F.rm=b.dataset.rm;render();};});
  [].forEach.call(document.querySelectorAll('[data-kr]'),function(b){b.onclick=function(){var v=b.dataset.kr.split('|');F.krs=F.krs||{};F.krs[v[0]]=+v[1];render();};});
  if($('kPg'))$('kPg').onchange=function(){F.kpg=+this.value;render();window.scrollTo(0,0);};if($('kFind'))$('kFind').onchange=function(){var q=this.value.trim().toLowerCase(),t=cur();if(!q)return;var p=t.parts.find(function(x){return (x.name+' '+(x.p1||'')+' '+(x.p2||'')).toLowerCase().indexOf(q)>=0;});if(!p||!p.group){toast('Pasangan tidak ditemukan.');return;}var gs=groupsOf(t);F.kpg=Math.floor(gs.indexOf(p.group)/8);render();toast(p.name+' → '+gLabel(t,p.group));};
- if($('sBnS'))bnBind('s');if($('sPrat'))$('sPrat').onchange=function(){var x=$('sBnX');if(x)x.style.display=$('sPrat').checked?'':'none';};
+ voiceBind();if($('sBnS'))bnBind('s');if($('sPrat'))$('sPrat').onchange=function(){var x=$('sBnX');if(x)x.style.display=$('sPrat').checked?'':'none';};
  [].forEach.call(document.querySelectorAll('[data-reftb]'),function(b){b.onchange=function(){if(guard())return;DX.refTb(b.dataset.reftb,b.value);};});
  [].forEach.call(document.querySelectorAll('[data-refed]'),function(b){b.onclick=function(){DX.refEdit(b.dataset.refed);};});
  [].forEach.call(document.querySelectorAll('[data-kp]'),function(b){b.onclick=function(){F.kp=b.dataset.kp;render();};});
@@ -1913,7 +1940,7 @@ DX.drawLots=async function(g,k){var t=cur();if(!t||guard())return;var x=(standin
  (t.lotLog=t.lotLog||[]).push({g:g,ids:sh,at:Date.now()});save();render();
  dialog('<h3 style="margin:0 0 8px">Hasil undian</h3><ol style="margin:0 0 12px;padding-left:22px;font-size:17px;font-weight:800">'+sh.map(function(id){return '<li style="margin:6px 0">'+esc(pname(t,id))+'</li>';}).join('')+'</ol><p class="mut" style="margin-top:0">Urutan ini dipakai di klasemen dan saat membuat bagan KO.</p><button style="width:100%" data-c>OK</button>',function(b,close){b.querySelector('[data-c]').onclick=close;});};
 
-DX.tableSetup=tableSetupFn;
+DX.vTest=vTestFn;DX.tableSetup=tableSetupFn;
 /* ================= Technical meeting ================= */
 function tmHTML(t){var e=esc,W=t.pts==='2-1-0'?2:3,h='',TM=tableMap(t),gs=groupsOf(t),no=1;
  var tbl=function(head,rows,cls){return '<table'+(cls?' class="'+cls+'"':'')+'>'+(head?'<thead><tr>'+head.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr></thead>':'')+'<tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';};
