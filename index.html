@@ -740,7 +740,7 @@ function setGrid(t,m,nA,nB,wa,wb){var S=m.st==='done'&&m.sets?m.sets:[null,null,
 function matchCard(t,m,label,a,b,ko){var w=ko?null:setWinner(m),wo=m.st==='woa'||m.st==='wob'||m.st==='wo2';
  var nA=a!==undefined?a:m.a,nB=b!==undefined?b:m.b;
  var wa=ko?(m._res&&m._res.w===nA):w==='a',wb=ko?(m._res&&m._res.w===nB):w==='b';
- return '<div class="match'+(isDone(m)?' done':'')+(m.live&&!isDone(m)?' live':'')+'" data-mid="'+esc(m.id)+'"><div class="hd"><span>'+label+'</span><span>'+(m.live&&!isDone(m)?'<span class="pill gold">🎯 Meja '+m.tb+' · main</span>':m.st==='done'?'<span class="pill ok">Selesai</span>':wo?'<span class="pill wo">'+(m.st==='wo2'?'WO ganda':'WO')+'</span>':'<span class="pill">Belum</span>')+'</span></div>'+
+ return '<div class="match'+(isDone(m)?' done':'')+(m.live&&!isDone(m)?' live':'')+'" data-mid="'+esc(m.id)+'"><div class="hd"><span>'+label+'</span><span>'+(m.live&&!isDone(m)?'<span class="pill gold">🎯 Meja '+m.tb+' · main</span>':m.st==='done'?'<span class="pill ok">Selesai</span>':wo?'<span class="pill wo">'+(m.st==='wo2'?'WO ganda':'WO')+'</span>':(m._q?'<span class="pill">Antrean '+m._q+'</span>':'<span class="pill">Belum</span>'))+'</span></div>'+
  (ko&&koMode(t)!=='1'?setGrid(t,m,nA,nB,wa,wb):'<div class="sc"><div class="tr"><div class="n r'+(wa?' w':'')+'">'+pHTML(t,nA)+'</div><input inputmode="numeric" pattern="[0-9]*" data-sa value="'+(m.sa==null?'':esc(m.sa))+'" placeholder="0" aria-label="Skor '+esc(pname(t,nA))+'"></div><div class="tr"><div class="n'+(wb?' w':'')+'">'+pHTML(t,nB)+'</div><input inputmode="numeric" pattern="[0-9]*" data-sb value="'+(m.sb==null?'':esc(m.sb))+'" placeholder="0" aria-label="Skor '+esc(pname(t,nB))+'"></div></div>')+
  '<div class="act"><button class="grow" data-save>Simpan</button><button class="sec ic" data-ocr title="Baca skor dari foto" aria-label="Baca skor dari foto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button class="ghost" data-wo>WO</button>'+(isDone(m)?'<button class="ghost" data-clear>Kosongkan</button>':'')+'</div></div>';}
 
@@ -805,7 +805,7 @@ function vKlasemen(t){if(t.format==='ko')return '<div class="card empty"><b>Form
  if(t.format==='league'&&groupStageDone(t)){var r=standings(t,'A');h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Juara</h2><div class="champ">'+r.slice(0,3).map(function(x,i){return '<div class="'+(i===0?'g1':'')+'">'+['🥇 Juara 1','🥈 Juara 2','🥉 Juara 3'][i]+' — '+esc(x.name)+'</div>';}).join('')+'</div></div>';}
  return h;}
 
-function koSection(t,K,label,resetBtn){var R=resolveKO(t,K),h='',fin=!label||label==='Babak Akhir'||(t.kop&&label===BN(t)[0]),pr=!!t.kop&&label===BN(t)[1];
+function koSection(t,K,label,resetBtn){var R=resolveKO(t,K),h=(R&&!R.champ)?koTableCard(t):'',fin=!label||label==='Babak Akhir'||(t.kop&&label===BN(t)[0]),pr=!!t.kop&&label===BN(t)[1];
  if(R.champ){h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>'+(fin?'Juara':'Juara '+esc(label))+'</h2><div class="champ"><div class="g1">🥇 '+(pr?'Juara 1 '+esc(label):fin?'Juara 1':'Juara zona')+' — '+esc(pname(t,R.champ))+'</div><div>🥈 '+(pr?'Juara 2 '+esc(label):fin?'Juara 2':'Runner-up zona')+' — '+esc(pname(t,R.runner))+'</div>'+(R.thirdW?'<div>🥉 Juara 3'+(pr?' '+esc(label):'')+' — '+esc(pname(t,R.thirdW))+'</div>':'')+'</div></div>';}
  h+='<div class="card"><div class="row"><h2 class="grow" style="margin:0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5 2-5h4l-2.5 8"/></svg>'+(label?esc(label):'Bagan KO')+'</h2><button class="sm ghost adm" onclick="DX.koEdit()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Atur pasangan</button><button class="sm ghost" onclick="DX.brStyle()">'+(t.brStyle==='satu'?'↔ Dua sisi':'→ Satu arah')+'</button><button class="sm sec" onclick="DX.shareKO()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 20h14"/></svg>Gambar</button>'+(resetBtn?'<button class="sm danger" onclick="DX.resetKO()">Ulang</button>':'')+'</div><p class="leg">Skor KO tidak boleh seri. Ubah hasil babak awal = babak berikutnya yang terdampak perlu diisi ulang.</p><div class="brw"><img id="brImg" alt="Bagan" src="'+drawBracket(t,K,label).toDataURL('image/jpeg',.85)+'"></div><p class="leg">Ketuk gambar untuk memperbesar, lalu geser untuk melihat detail. Ketuk lagi untuk kembali pas layar.</p></div>';
  var big=K.size>=64,kk=label||'_',selR=-1;if(big){F.krs=F.krs||{};selR=F.krs[kk];if(selR==null||selR>=R.rounds.length){selR=R.rounds.findIndex(function(arr){return arr.some(function(x){return x.a&&x.b&&!x.res;});});if(selR<0)selR=R.rounds.length-1;}
@@ -814,7 +814,7 @@ function koSection(t,K,label,resetBtn){var R=resolveKO(t,K),h='',fin=!label||lab
   arr.forEach(function(x){if(x.empty)return;var lbl=(label?esc(label)+' · ':'')+roundName(K.size,ri+1)+' · Partai '+(x.m.i+1);
    if((x.a&&!x.b&&!x.wait&&ri===0)||(x.b&&!x.a&&!x.wait&&ri===0)){h+='<div class="match done"><div class="hd"><span>'+lbl+'</span><span class="pill">BYE</span></div><b>'+esc(pname(t,x.a||x.b))+'</b> langsung lolos.</div>';return;}
    if(!x.a||!x.b){h+='<div class="match"><div class="hd"><span>'+lbl+'</span><span class="pill">Menunggu</span></div><span class="mut">'+esc(x.a?pname(t,x.a):'Pemenang partai sebelumnya')+' vs '+esc(x.b?pname(t,x.b):'Pemenang partai sebelumnya')+'</span></div>';return;}
-   var m=x.m;var stale=(m.pa&&(m.pa!==x.a||m.pb!==x.b));var mm=Object.assign({},m,stale?{st:'pending',sa:null,sb:null}:{});mm._res=stale?null:x.res;
+   var m=x.m;var stale=(m.pa&&(m.pa!==x.a||m.pb!==x.b));var mm=Object.assign({},m,stale?{st:'pending',sa:null,sb:null}:{});mm._res=stale?null:x.res;if(!m.live&&!mm._res){var qi=queueIdx(t,m);if(qi)mm._q=qi;}
    h+=matchCard(t,mm,lbl,x.a,x.b,true).replace('data-mid="','data-ko="1" data-mid="');});
   h+='</div>';});
  if(R.third){var x3=R.third;h+='<div class="ko-round"><h3>Perebutan Juara 3</h3>';
@@ -893,6 +893,7 @@ var mz=myZ(t),zg0=mz!=null?zGroups(t,mz):null;
  koList(t).forEach(function(o){if(mz!=null&&o.z!==mz)return;var R=resolveKO(t,o.K),pre=o.label?o.label+' · ':'';R.rounds.forEach(function(arr,ri){arr.forEach(function(x){if(x.empty||!x.a||!x.b||x.res)return;out.push({m:x.m,a:x.a,b:x.b,ko:'1',label:pre+roundName(o.K.size,ri+1)+' · Partai '+(x.m.i+1)});});});
   if(R.third&&R.third.a&&R.third.b&&!R.third.res)out.push({m:R.third.m,a:R.third.a,b:R.third.b,ko:'3',label:pre+'Perebutan Juara 3'});});
  return out;}
+function queueIdx(t,m){var q=queue(t);for(var i=0;i<q.length;i++)if(q[i].m===m)return i+1;return 0;}
 function liveList(t){return playables(t).filter(function(x){return x.m.live;});}
 function busySet(t){var b={};liveList(t).forEach(function(x){b[x.a]=1;b[x.b]=1;});return b;}
 function queue(t){var b=busySet(t),hq=hereOn(t);return playables(t).filter(function(x){if(x.m.live||b[x.a]||b[x.b])return false;if(hq){var A=P(t,x.a),B2=P(t,x.b);if(!A||!B2||!A.here||!B2.here)return false;}
@@ -919,6 +920,7 @@ function nextFor(t,tb){var q=queue(t),used={};
 /* pembagian meja tetap per grup selama fase grup. null = meja bebas */
 function tableMap(t){var T=t.tables|0;if(!T||!isG(t)||t.tableMode==='bebas')return null;
  var gm=(t.matches||[]).filter(function(m){return m.stage==='group';});if(!gm.length)return null;
+ if(!isZ(t)&&gm.every(isDone))return null; /* babak gugur: meja bebas */
  var gs=groupsOf(t);if(!gs.length||T<gs.length)return null;
  if(t.tableMapManual&&t.tableMap){var o={};Object.keys(t.tableMap).forEach(function(k){if(+k<=T&&gs.indexOf(t.tableMap[k])>=0)o[k]=t.tableMap[k];});return o;}
  var need={},giv={};gs.forEach(function(g){var n=t.parts.filter(function(p){return p.group===g&&!p.dq;}).length;need[g]=Math.max(1,Math.floor(n/2));giv[g]=1;});
@@ -926,6 +928,21 @@ function tableMap(t){var T=t.tables|0;if(!T||!isG(t)||t.tableMode==='bebas')retu
  var o={},k=1;gs.forEach(function(g){for(var i=0;i<giv[g];i++)o[k++]=g;});return o;}
 function tableMapText(t,map){var by={};Object.keys(map).forEach(function(k){(by[map[k]]=by[map[k]]||[]).push(+k);});
  return Object.keys(by).sort().map(function(g){var a=by[g].sort(function(x,y){return x-y;});var r=a.length>1&&a[a.length-1]-a[0]===a.length-1?a[0]+'–'+a[a.length-1]:a.join(', ');return gLabel(t,g)+': Meja '+r;});}
+function tbTag(t,g){if(isZ(t)){var pend=(t.matches||[]).some(function(m){return m.stage==='group'&&m.group===g&&!isDone(m);});if(!pend){for(var z=0;z<zCount(t);z++)if(zGroups(t,z).indexOf(g)>=0)return zName(t,z);}return gLabel(t,g);}return 'Grup '+g;}
+/* isi semua meja kosong dengan partai antrean; dipakai tombol & otomatis setelah bagan KO dibuat */
+function fillTables(t){var occ=occupied(t),called=[],TM=tableMap(t),ks=[];for(var k0=1;k0<=(t.tables|0);k0++)ks.push(k0);if(myZ(t)!=null)ks=zTables(t,myZ(t));
+ if(TM){var qg={};queue(t).forEach(function(x){if(x.m.stage==='group')qg[x.m.group]=1;});ks.sort(function(a,b){return (qg[TM[b]]?1:0)-(qg[TM[a]]?1:0)||a-b;});}
+ for(var ki=0;ki<ks.length;ki++){var k=ks[ki];if(occ[k])continue;var x=nextFor(t,k);if(!x)continue;callMatch(t,x,k);called.push(x);occ[k]=x;}
+ return called;}
+/* ringkasan meja di halaman Bagan KO */
+function koTableCard(t){var T=t.tables|0;
+ if(!T)return '<div class="card"><div class="row"><h2 class="grow" style="margin:0">Meja & Panggilan</h2></div><p class="mut" style="margin:6px 0 8px">Jumlah meja belum diatur, jadi partai babak gugur belum bisa dipanggil ke meja.</p><button class="sec adm" style="width:100%" onclick="DX.koMeja()">Atur meja</button></div>';
+ var occ=occupied(t),q=queue(t),ks=[];for(var k=1;k<=T;k++)ks.push(k);if(myZ(t)!=null)ks=zTables(t,myZ(t));
+ var live=ks.filter(function(k){return occ[k];}),empty=ks.length-live.length;
+ var h='<div class="card"><div class="row"><h2 class="grow" style="margin:0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Meja ('+live.length+'/'+ks.length+' main)</h2><button class="sm" onclick="DX.callAll()" '+(empty&&q.length?'':'disabled')+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>Panggil ke meja</button></div>';
+ h+=live.length?'<div class="list" style="margin-top:8px">'+live.map(function(k){var x=occ[k];return '<div class="it"><span class="pill gold">Meja '+k+'</span><div class="nm"><b>'+esc(pname(t,x.a))+' vs '+esc(pname(t,x.b))+'</b><span class="mut">'+esc(x.label)+(x.m.ref?' · Wasit: '+esc(x.m.ref):'')+'</span></div><button class="sm ghost" data-tsp="'+k+'" title="Umumkan"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button></div>';}).join('')+'</div>':'<p class="mut" style="margin:8px 0 0">Belum ada partai di meja.</p>';
+ h+='<p class="leg">'+(empty?empty+' meja kosong':'Semua meja terisi')+' · '+q.length+' partai di antrean. '+(t.autoCall?'Panggil otomatis aktif.':'Panggil otomatis mati.')+' <a href="#" onclick="DX.koMeja();return false">Buka Meja & antrean</a></p></div>';
+ return h;}
 function callMatch(t,x,tb){x.m.live=true;x.m.tb=tb;x.m.ref=refAt(t,tb)||null;x.m.calledAt=Date.now();x.m.startedAt=Date.now();x.m.timeUp=false;}
 function occupied(t){var o={};liveList(t).forEach(function(x){o[x.m.tb]=x;});return o;}
 function since(ts){if(!ts)return '';var m=Math.floor((Date.now()-ts)/60000);return m<1?'baru dipanggil':m+' mnt';}
@@ -964,7 +981,7 @@ function tablePanel(t){var T=t.tables|0;
  var mzT=myZ(t),okT=mzT!=null?zTables(t,mzT):null;
  for(var k=1;k<=T;k++){if(okT&&okT.indexOf(k)<0)continue;var x=occ[k];if(!x)empty++;
   var mg0=TM&&TM[k];
-  var gp=mg0?'<i class="tbg">'+esc(isZ(t)?gLabel(t,mg0):'Grup '+mg0)+'</i>':'';
+  var gp=mg0?'<i class="tbg">'+esc(tbTag(t,mg0))+'</i>':'';
   h+=x?'<div class="tb on"><div class="tbh"><b>Meja '+k+'</b><span class="tmr" data-timer="'+(x.m.startedAt||x.m.calledAt||0)+'" data-lim="'+((t.timeLimit|0)*60)+'">'+tmrText(x.m.startedAt||x.m.calledAt,(t.timeLimit|0)*60).t+'</span></div>'+gp+'<div class="tbn">'+pHTML(t,x.a)+'<i>vs</i>'+pHTML(t,x.b)+'</div><div class="mut" style="font-size:11.5px">'+esc(x.label)+(x.m.ref?' · Wasit: '+esc(x.m.ref):'')+'</div>'+
    '<button class="sm" style="width:100%;margin-top:8px" data-tsc="'+esc(x.m.id)+'" data-tko="'+x.ko+'">✍️ Isi skor</button><div class="row tbi" style="margin-top:6px"><button class="sm sec" data-tsp="'+k+'" title="Umumkan"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button class="sm sec" data-trs="'+k+'" title="Mulai ulang waktu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></button><button class="sm ghost" data-trl="'+k+'" title="Lepas dari meja">✕</button></div></div>'
   :'<div class="tb"><div class="tbh"><b>Meja '+k+'</b><span>kosong</span></div>'+gp+(refAt(t,k)?'<div class="mut" style="font-size:11.5px">Wasit: '+esc(refAt(t,k))+'</div>':'')+'<button class="sm sec" style="width:100%;margin-top:8px" data-tcall="'+k+'" '+(q.length?'':'disabled')+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>Panggil berikutnya</button></div>';}
@@ -1115,10 +1132,7 @@ function editPart(pid){var t=cur(),p=P(t,pid),extra=(hasSched(t)?'<p class="leg"
 var DX=window.DX={
  go:setView,
  setTables:function(){var t=cur(),n=Math.min(300,Math.max(0,+(($('qT')||{}).value)||0));if(!n){toast('Isi jumlah meja.');return;}t.tables=n;if(t.autoCall==null)t.autoCall=true;save();toast('✓ '+n+' meja · panggil otomatis aktif');render();},
- callAll:function(){var t=cur(),occ=occupied(t),called=[],TM=tableMap(t),ks=[];for(var k0=1;k0<=(t.tables|0);k0++)ks.push(k0);if(myZ(t)!=null)ks=zTables(t,myZ(t));
-  /* meja milik grup diisi dulu, baru meja pinjaman */
-  if(TM){var qg={};queue(t).forEach(function(x){if(x.m.stage==='group')qg[x.m.group]=1;});ks.sort(function(a,b){return (qg[TM[b]]?1:0)-(qg[TM[a]]?1:0)||a-b;});}
-  for(var ki=0;ki<ks.length;ki++){var k=ks[ki];if(occ[k])continue;var x=nextFor(t,k);if(!x)continue;callMatch(t,x,k);called.push(x);occ[k]=x;}
+ callAll:function(){var t=cur(),called=fillTables(t);
   if(!called.length){toast('Tidak ada partai yang bisa dipanggil.');return;}save();render();toast('📢 '+called.length+' partai dipanggil');
   if(t.speakCall!==false)speak(called.map(function(x){return callText(t,x);}).join(' '));},
  copyCalls:function(){var t=cur(),occ=occupied(t),L=['*'+t.name+'*','📢 *PANGGILAN MEJA*',''],TM0=tableMap(t);if(TM0){L.push('🗂️ *Pembagian meja fase grup*');tableMapText(t,TM0).forEach(function(x){L.push('• '+x);});L.push('');}
@@ -1979,6 +1993,12 @@ DX.tmDoc=async function(how){var t=cur();if(!t)return;await spWait(t);var html=t
 DX.tmRules=function(){var t=cur();if(!t||guard())return;
  dialog('<h3 style="margin:0 0 6px">Aturan tambahan technical meeting</h3><p class="mut" style="margin-top:0">Ditulis di materi TM di bawah aturan baku. Satu aturan per baris.</p><textarea id="tmR" style="min-height:160px" placeholder="Contoh: Peserta wajib memakai seragam klub&#10;Dilarang merokok di area meja">'+esc(t.tmRules||'')+'</textarea><label>Batas registrasi ulang (jam)</label><input id="tmH" type="time" value="'+esc(t.hereBy||'')+'"><div class="row" style="margin-top:12px"><button class="ghost grow" data-c>Batal</button><button class="grow" data-s>Simpan</button></div>',
   function(b,close){b.querySelector('[data-c]').onclick=close;b.querySelector('[data-s]').onclick=function(){t.tmRules=$('tmR').value.trim();t.hereBy=$('tmH').value;save();close();render();toast('✓ Aturan TM disimpan');};});};
+DX.koMeja=function(){F.sk='meja';DX.go('jadwal');};
+/* setelah bagan gugur dibuat: meja kosong langsung diisi & diumumkan, sama seperti fase grup */
+(function(){var mk=DX.makeKO;DX.makeKO=function(){var t=cur();if(!t)return mk.apply(this,arguments);var sig=function(){return [!!t.ko,!!t.kop].concat((t.kos||[]).map(Boolean)).join();},b=sig();
+ var r=mk.apply(this,arguments);if(sig()===b||!t.autoCall||!(t.tables|0))return r;
+ var called=fillTables(t);if(!called.length)return r;save();render();toast('✓ Bagan dibuat · 📢 '+called.length+' partai dipanggil ke meja',4500);
+ if(t.speakCall!==false)speak(called.map(function(x){return callText(t,x);}).join(' '));return r;};})();
 DX.tmMenu=function(){var t=cur();if(!t)return;dialog('<h3 style="margin:0 0 8px">Technical meeting</h3><p class="mut" style="margin-top:0">Materi berisi info acara, format, poin, penentuan peringkat, aturan & sanksi, jadwal, pembagian meja, hasil drawing, dan daftar hadir TM.</p><div style="display:grid;gap:8px"><button data-a="print">Cetak / PDF materi TM</button><button class="sec" data-a="file">Unduh materi (.html) untuk WA</button><button class="ghost adm" data-a="rules">Atur aturan tambahan</button><button class="ghost adm" data-a="done">'+(t.tmDone?'TM sudah selesai ✓':'Tandai TM selesai')+'</button></div>',
  function(b,close){[].forEach.call(b.querySelectorAll('[data-a]'),function(x){x.onclick=function(){close();var a=x.dataset.a;if(a==='print')DX.tmDoc();else if(a==='file')DX.tmDoc('file');else if(a==='rules')DX.tmRules();else DX.stepDone('tm');};});});};
 /* ================= Pengumuman layar TV ================= */
