@@ -243,6 +243,7 @@ body.tvmode .brandfoot{display:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f1e7d6;border-radius:14px;padding:4px;margin-bottom:14px}.seg.seg3{grid-template-columns:repeat(3,1fr)}
 .seg button{min-height:40px;border:0;border-radius:11px;background:transparent;color:var(--mut);font-size:13px;font-weight:700;box-shadow:none;padding:4px 6px;line-height:1.2}
 .seg button.on{background:var(--panel);color:var(--mr);font-weight:800;box-shadow:0 1px 4px rgba(83,34,28,.12)}.seg button i{font-style:normal;font-size:11px;font-weight:700;color:#9b762b}
+.upd-bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(76px + env(safe-area-inset-top));width:max-content;z-index:90;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:#2b1d1a;color:#fff;box-shadow:0 8px 24px #0005;font-size:14px;font-weight:600;max-width:calc(100% - 24px)}.upd-bar span{white-space:nowrap}.upd-bar .upd-go{white-space:nowrap;flex:none;min-height:34px;padding:6px 12px;background:#e0b345;color:#2b1d1a;border:0}.upd-x{background:none;border:0;color:#d8c9b5;font-size:16px;cursor:pointer;padding:4px 6px;min-height:0;box-shadow:none}
 details.sx{border-top:1px solid var(--ln);margin-top:12px}details.sx summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 0 4px;font-weight:800;font-size:14.5px;color:var(--mr)}
 details.sx summary::-webkit-details-marker{display:none}details.sx summary::after{content:'+';font-size:20px;font-weight:600;color:var(--gd)}details.sx[open] summary::after{content:'−'}details.sx>:last-child{margin-bottom:6px}
 .ic{width:1.1em;height:1.1em;vertical-align:-.2em;margin-right:.35em;flex:0 0 auto}h2 .ic,h3 .ic{color:var(--gd)}
@@ -1410,14 +1411,18 @@ var PWA={sw:'none',prompt:null,update:false,standalone:(window.matchMedia&&match
 function swText(){if(!WEB)return '⚠️ Dibuka langsung dari file di HP. Mode offline, pemasangan aplikasi & Google Drive hanya aktif bila dibuka dari situs (https).';
  if(!('serviceWorker' in navigator))return '⚠️ Browser ini tidak mendukung mode offline.';
  return {none:'⏳ Menyiapkan mode offline…',ready:'✅ Siap offline — aplikasi bisa dibuka tanpa sinyal.',err:'⚠️ Mode offline gagal disiapkan. Muat ulang saat ada sinyal.'}[PWA.sw]||'';}
+/* Pita "Versi baru tersedia" — muncul otomatis, tidak memuat ulang paksa */
+function updBar(){if(document.getElementById('updBar'))return;var el=document.createElement('div');el.id='updBar';el.className='upd-bar';el.setAttribute('role','status');
+ el.innerHTML='<span>✨ Versi baru DominoX tersedia</span><button type="button" class="sm upd-go">Muat ulang</button><button type="button" class="upd-x" aria-label="Nanti saja">✕</button>';
+ el.querySelector('.upd-go').onclick=function(){el.querySelector('.upd-go').disabled=true;DX.update();setTimeout(function(){location.reload();},3000);};el.querySelector('.upd-x').onclick=function(){el.remove();};document.body.appendChild(el);}
 function swRefresh(){var el=$('swStat');if(el)el.textContent=swText();if(V==='lain')render();}
 if('serviceWorker' in navigator&&WEB){
  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(reg){
-  function watch(w){if(!w)return;w.addEventListener('statechange',function(){if(w.state==='installed'){if(navigator.serviceWorker.controller){PWA.update=true;PWA.waiting=w;toast('🔄 Versi baru tersedia. Buka ☰ Lainnya untuk memuat ulang.',5000);}else{PWA.sw='ready';toast('✅ Siap dipakai tanpa sinyal.');}swRefresh();}});}
-  if(reg.waiting&&navigator.serviceWorker.controller){PWA.update=true;PWA.waiting=reg.waiting;}
+  function watch(w){if(!w)return;w.addEventListener('statechange',function(){if(w.state==='installed'){if(navigator.serviceWorker.controller){PWA.update=true;PWA.waiting=w;updBar();}else{PWA.sw='ready';toast('✅ Siap dipakai tanpa sinyal.');}swRefresh();}});}
+  if(reg.waiting&&navigator.serviceWorker.controller){PWA.update=true;PWA.waiting=reg.waiting;updBar();}
   watch(reg.installing);reg.addEventListener('updatefound',function(){watch(reg.installing);});
   navigator.serviceWorker.ready.then(function(r){PWA.sw='ready';try{if(r.active)r.active.postMessage('version');}catch(e){}swRefresh();});
-  setInterval(function(){reg.update().catch(function(){});},60*60*1000);
+  var chk=function(){reg.update().catch(function(){});};setInterval(chk,30*60*1000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk();});
  }).catch(function(){PWA.sw='err';swRefresh();});});
  var reloading=false,hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadCtl){hadCtl=true;return;}if(reloading)return;reloading=true;location.reload();});
  navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='version'){PWA.ver=e.data.version;if(V==='lain')render();}});
