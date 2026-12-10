@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Klasemen · DominoX</title>
+<meta name="theme-color" content="#781720">
+<link rel="icon" href="icon-192-v2.png">
+<style>
+:root{--band:#781720;--hd:#781720;--ht:#ffffff;--k:#781720;--rq:#fbeedd;--bg:#f6f3ee;--ink:#1b1b1b;--mut:#6b6b6b;--ln:#e7e1d8;--card:#ffffff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--hd);color:var(--ht);padding:18px 16px 16px;border-bottom:6px solid var(--band)}
+header .org{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;opacity:.85}
+header h1{margin:4px 0 2px;font-size:22px;line-height:1.2}
+header .sub{font-size:13px;opacity:.85}
+.wrap{max-width:760px;margin:0 auto;padding:12px 12px 40px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;display:flex;gap:8px;flex-wrap:wrap}
+.bar input,.bar select{font:inherit;padding:11px 12px;border:1px solid var(--ln);border-radius:12px;background:#fff;color:var(--ink);min-width:0}
+.bar input{flex:1 1 220px}.bar select{flex:0 1 200px}
+.st{font-size:12px;color:var(--mut);margin:2px 2px 10px}
+.st b{color:var(--k)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln)}
+.gh h2{margin:0;font-size:16px;color:var(--k)}
+.gh span{font-size:11px;font-weight:700;color:var(--mut);white-space:nowrap}
+.zt{font-size:13px;font-weight:800;color:var(--k);text-transform:uppercase;letter-spacing:1px;margin:18px 4px 8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{background:var(--hd);color:var(--ht);font-size:11px;font-weight:800;padding:7px 4px;text-align:center}
+th.l,td.l{text-align:left}
+td{padding:9px 4px;text-align:center;border-bottom:1px solid var(--ln);font-size:14px}
+tr:last-child td{border-bottom:0}
+td.n{font-weight:700;word-break:break-word}
+td.n small{display:block;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase}
+td.r{width:30px;font-weight:800;color:var(--mut)}
+td.p{font-weight:900;font-size:17px;color:var(--k)}
+tr.q td{background:var(--rq)}tr.q td.r{color:var(--k);box-shadow:inset 4px 0 0 var(--band)}
+tr.cut td{border-top:2px dashed var(--band)}
+tr.hit td{background:#fff3b0!important}
+.pos{color:#1a7f3c;font-weight:700}.neg{color:#c62828;font-weight:700}
+.champ{background:var(--hd);color:var(--ht);border-radius:14px;padding:14px;margin-bottom:12px}
+.champ h2{margin:0 0 6px;font-size:16px}.champ div{font-weight:700;margin:3px 0}
+.empty{text-align:center;color:var(--mut);padding:40px 16px}
+.foot{text-align:center;font-size:12px;color:var(--mut);margin-top:20px}
+@media (max-width:420px){td,th{padding-left:3px;padding-right:3px}td{font-size:13px}td.p{font-size:16px}header h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="org" id="org"></div><h1 id="nm">Memuat klasemen…</h1><div class="sub" id="sub"></div></header>
+<div class="wrap">
+ <div class="bar" id="bar" hidden><input id="q" type="search" placeholder="Cari nama pasangan / klub…" autocomplete="off"><select id="z" hidden></select></div>
+ <div class="st" id="st"></div>
+ <div id="out"><div class="empty">Memuat…</div></div>
+ <div class="foot">Klasemen dibuat dengan DominoX · hanya untuk dilihat</div>
+</div>
+<script>
+(function(){
+var SB_URL='https://zocclokxegjkkxfarkfl.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpvY2Nsb2t4ZWdqa2t4ZmFya2ZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjIzNDcsImV4cCI6MjExMDU5ODM0N30.ptsXckMnOs_iM2xBHOHaxwiJZO3f1OTefFMOwYnB-nA';
+var code=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+var $=function(id){return document.getElementById(id);},D=null,AT=0,ERR='',timer=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function okColor(c){return /^#[0-9a-f]{3,8}$/i.test(c)||/^rgba?\([\d.,\s]+\)$/i.test(c)?c:null;}
+function ago(ts){var s=Math.max(0,Math.round((Date.now()-ts)/1000));return s<20?'baru saja':s<60?s+' detik lalu':s<3600?Math.round(s/60)+' menit lalu':s<86400?Math.round(s/3600)+' jam lalu':Math.round(s/86400)+' hari lalu';}
+function stat(){$('st').innerHTML=ERR?'⚠ '+esc(ERR):AT?'Diperbarui <b>'+ago(AT)+'</b> · halaman ini memperbarui sendiri':'';}
+async function load(){if(!code){$('nm').textContent='Link tidak lengkap';$('out').innerHTML='<div class="empty">Kode klasemen tidak ada di link. Minta link baru ke panitia.</div>';return;}
+ try{var r=await fetch(SB_URL+'/rest/v1/rpc/dxo_pub_get',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code}),cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);var j=await r.json();ERR='';
+  if(!j){$('nm').textContent='Klasemen tidak ditemukan';$('out').innerHTML='<div class="empty">Link ini tidak dikenal. Periksa lagi link dari panitia.</div>';$('bar').hidden=true;stat();return;}
+  if(j.closed){$('nm').textContent=j.name||'Klasemen';$('out').innerHTML='<div class="empty">Panitia sudah menutup link klasemen ini.</div>';$('bar').hidden=true;stat();return;}
+  if(j.at!==AT||!D){AT=j.at;D=j.data||{};paint();}}
+ catch(e){ERR=navigator.onLine?'Gagal memuat ('+(e.message||e)+'). Mencoba lagi…':'Tidak ada sinyal. Mencoba lagi…';}
+ stat();}
+var first=true;
+function paint(){var d=D,p=d.pal||{},R=document.documentElement.style;
+ [['--band',p.band],['--hd',p.hd],['--ht',p.ht],['--k',p.k],['--rq',p.rq]].forEach(function(x){var c=okColor(x[1]);if(c)R.setProperty(x[0],c);});
+ var mt=document.querySelector('meta[name=theme-color]');if(okColor(p.hd))mt.content=p.hd;
+ $('org').textContent=d.org||'';$('nm').textContent=d.name||'Klasemen';$('sub').textContent=['Klasemen',d.date,d.venue].filter(Boolean).join(' · ');document.title='Klasemen · '+(d.name||'DominoX');
+ var zs=[];(d.g||[]).forEach(function(g){if(g.z&&zs.indexOf(g.z)<0)zs.push(g.z);});var zSel=$('z');
+ if(zs.length>1){var cv=zSel.value;zSel.innerHTML='<option value="">Semua zona</option>'+zs.map(function(z){return '<option'+(z===cv?' selected':'')+'>'+esc(z)+'</option>';}).join('');zSel.hidden=false;}else zSel.hidden=true;
+ $('bar').hidden=false;
+ if(first){first=false;var h=decodeURIComponent((location.hash||'').slice(1));if(h){$('q').value=h;}}
+ draw();}
+function draw(){var d=D;if(!d)return;var q=norm($('q').value.trim()),zf=$('z').hidden?'':$('z').value,cols=d.cols||[],Q=d.q||0,h='',lz=null,hits=0,shown=0;
+ if(d.champ&&d.champ[0]&&!q)h+='<div class="champ"><h2>🏆 Juara</h2><div>🥇 '+esc(d.champ[0])+'</div>'+(d.champ[1]?'<div>🥈 '+esc(d.champ[1])+'</div>':'')+(d.champ[2]?'<div>🥉 '+esc(d.champ[2])+'</div>':'')+'</div>';
+ (d.g||[]).forEach(function(g){if(zf&&g.z!==zf)return;var rows=g.r||[],match=q?rows.map(function(r){return norm(r[0]+' '+r[1]).indexOf(q)>=0;}):null;
+  if(q&&!match.some(Boolean))return;shown++;
+  if(g.z&&g.z!==lz&&!zf){lz=g.z;h+='<div class="zt">'+esc(g.z)+'</div>';}
+  h+='<div class="card">'+(d.grp?'<div class="gh"><h2>'+esc(g.z?g.l.replace(g.z+' · ',''):g.l)+'</h2>'+(Q?'<span>'+Q+' teratas lolos</span>':'')+'</div>':'')+
+   '<table><thead><tr><th>#</th><th class="l">Pasangan</th>'+cols.map(function(c){return '<th>'+esc(c)+'</th>';}).join('')+'<th>Poin</th></tr></thead><tbody>'+
+   rows.map(function(r,i){var hit=match&&match[i];if(hit)hits++;var v=r.slice(2,2+cols.length),pts=r[2+cols.length];
+    return '<tr class="'+(i<Q?'q ':'')+(Q&&i===Q?'cut ':'')+(hit?'hit':'')+'"><td class="r">'+(i+1)+'</td><td class="n l">'+esc(r[0])+(r[1]?'<small>'+esc(r[1])+'</small>':'')+'</td>'+
+     v.map(function(x,ci){var s=String(x),c=cols[ci]==='+/-'?(/^\+/.test(s)?'pos':/^[−-]/.test(s)?'neg':''):'';return '<td'+(c?' class="'+c+'"':'')+'>'+esc(s)+'</td>';}).join('')+'<td class="p">'+esc(pts)+'</td></tr>';}).join('')+'</tbody></table></div>';});
+ if(!shown)h='<div class="empty">'+(q?'Tidak ada pasangan dengan nama “'+esc($('q').value.trim())+'”.':'Klasemen belum ada.')+'</div>';
+ $('out').innerHTML=h;}
+var dt;$('q').addEventListener('input',function(){clearTimeout(dt);dt=setTimeout(function(){draw();try{history.replaceState(null,'',$('q').value.trim()?'#'+encodeURIComponent($('q').value.trim()):location.pathname+location.search);}catch(e){}},200);});
+$('z').addEventListener('change',draw);
+function loop(){clearTimeout(timer);timer=setTimeout(function(){if(!document.hidden)load().then(loop);else loop();},20000);}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)load();});
+setInterval(stat,15000);load().then(loop);
+})();
+</script>
+</body>
+</html>

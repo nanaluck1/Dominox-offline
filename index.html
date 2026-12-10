@@ -837,7 +837,7 @@ function lotBox(t,g){var rows=standings(t,g),T=rows.ties||[];if(!T.length)return
  return h;}
 function vKlasemen(t){if(t.format==='ko')return '<div class="card empty"><b>Format gugur langsung</b>Tidak ada klasemen. Lihat hasil & juara di 🥇 Bagan KO.<div style="margin-top:12px"><button onclick="DX.go(\'ko\')">Buka Bagan KO</button></div></div>';var gs=groupsOf(t);if(!(t.matches||[]).length)return '<div class="card empty"><b>Klasemen belum ada</b>Buat jadwal dulu.</div>';
  var h='<div class="card"><div class="row"><h2 class="grow" style="margin:0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Klasemen</h2><button class="sm sec" onclick="DX.shareSt()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 20h14"/></svg>Gambar</button><button class="sm ghost" onclick="DX.copySt()">Salin WA</button></div>'+
-  '<p class="leg">'+stLegend(t)+'. Urutan: '+esc(critText(t))+'.'+(t.cycle==='2s'?' 2 set: dihitung setelah kedua set selesai.':'')+'</p></div>';
+  '<p class="leg">'+stLegend(t)+'. Urutan: '+esc(critText(t))+'.'+(t.cycle==='2s'?' 2 set: dihitung setelah kedua set selesai.':'')+'</p></div>'+pubCard(t);
  if(myZ(t)!=null)gs=zGroups(t,myZ(t));var gsAll=gs;if(gs.length>12){var PG=8,np=Math.ceil(gs.length/PG),pg=Math.min(np-1,Math.max(0,F.kpg|0));
   h+='<div class="card"><div class="grid2"><select id="kPg">'+Array.from({length:np},function(_,i){var a=gs[i*PG],b=gs[Math.min(gs.length,(i+1)*PG)-1];return '<option value="'+i+'"'+(i===pg?' selected':'')+'>'+esc(isZ(t)?gLabel(t,a)+' – '+b:'Grup '+a+' – '+b)+'</option>';}).join('')+'</select><input id="kFind" placeholder="Cari pasangan…"></div><p class="leg" style="margin:6px 0 0">'+gs.length+' grup · tampil '+PG+' grup per halaman.</p></div>';
   gs=gs.slice(pg*PG,(pg+1)*PG);}
@@ -1276,7 +1276,6 @@ var DX=window.DX={
   (t.matches||[]).filter(function(m){return !isDone(m);}).forEach(function(m){any++;L.push('R'+m.round+(roundTime(t,m.round)?' ('+roundTime(t,m.round)+')':'')+(isG(t)?' Grup '+m.group:'')+(m.set?' Set '+m.set:'')+': '+pname(t,m.a)+' vs '+pname(t,m.b));});
   if(t.ko){var R=resolveKO(t);R.rounds.forEach(function(arr,ri){arr.forEach(function(x){if(x.a&&x.b&&!x.res){any++;L.push(roundName(t.ko.size,ri+1)+': '+pname(t,x.a)+' vs '+pname(t,x.b));}});});}
   if(!any){toast('Semua pertandingan sudah selesai.');return;}copy(L.join('\n'));},
- shareSt:async function(){await spWait(cur());shareImg(drawSt(cur()),'klasemen');},
  shareKO:async function(){var t=cur();await spWait(t);var c=curK(t);if(!c.K){toast('Bagan belum dibuat.');return;}shareImg(drawBracket(t,c.K,c.label),'bagan-'+slug(c.label||'ko'));}
 };
 function koText(t){var L=['*'+t.name+'*'+(t.date?' · '+t.date:''),'🥇 BAGAN GUGUR',''];var KL=koList(t);if(!KL.length)return L.join('\n');var R;
@@ -1352,15 +1351,17 @@ function canvasBase(t,title,H){IMG=imgPal(t);var W=1080,c=document.createElement
  x.fillStyle=IMG.sub;x.font='26px sans-serif';x.fillText([title,t.date,t.venue].filter(Boolean).join(' · '),W/2,162);
  return {c:c,x:x,W:W};}
 function fit(x,s,cx,y,max){var f=x.font,sz=parseInt(f.match(/(\d+)px/)[1],10);while(x.measureText(s).width>max&&sz>14){sz-=2;x.font=f.replace(/\d+px/,sz+'px');}x.fillText(s,cx,y);x.font=f;}
-function drawSt(t){var gs=groupsOf(t),Q=isG(t)?(t.qual||2):0,data=gs.map(function(g){return {g:g,rows:standings(t,g)};}),rowH=66,H=210;
- data.forEach(function(d){H+=(isG(t)?66:0)+54+d.rows.length*rowH+26;});H+=110;spLoad(t);var spH=(t.sponsors||[]).length&&spReady(t)?150:0;H+=spH;
- var B=canvasBase(t,'KLASEMEN',H),x=B.x,W=B.W,y=200,L=24,R=W-24;
+function drawSt(t){return drawStPage(t,{blocks:groupsOf(t).map(function(g){return {g:g,rows:standings(t,g),off:0};})},'',null);}
+/* satu gambar klasemen: berisi satu/lebih blok grup (potongan baris), opsional QR link publik di bawah */
+function drawStPage(t,pg,label,url){var Q=isG(t)?(t.qual||2):0,data=pg.blocks,rowH=66,H=210;
+ data.forEach(function(d){H+=(isG(t)?66:0)+54+d.rows.length*rowH+26;});H+=110;spLoad(t);var spH=(t.sponsors||[]).length&&spReady(t)?150:0;H+=spH;var qrH=url?230:0;H+=qrH;
+ var B=canvasBase(t,'KLASEMEN'+(label&&!isG(t)?' · '+label:''),H),x=B.x,W=B.W,y=200,L=24,R=W-24;
  var DF=stDefs(t),stp=DF.length>5?80:DF.length>4?90:100,nx=905-(DF.length-1)*stp,NW=nx-60-96,cols=[[56,'#','c'],[96,'PASANGAN','l']].concat(DF.map(function(c,i){return [nx+i*stp,c[0].toUpperCase(),'c'];}),[[1000,'POIN','c']]),PC=cols.length-1;
- data.forEach(function(d){if(isG(t)){x.textAlign='left';x.fillStyle=IMG.grp;x.font='900 40px "Barlow Condensed","Arial Narrow",sans-serif';x.fillText(gLabel(t,d.g).toUpperCase(),L+4,y+44);
+ data.forEach(function(d){var off=d.off||0;if(isG(t)){x.textAlign='left';x.fillStyle=IMG.grp;x.font='900 40px "Barlow Condensed","Arial Narrow",sans-serif';fit2(x,gLabel(t,d.g).toUpperCase()+(d.part?' ('+d.part+')':''),L+4,y+44,R-L-300);
    x.textAlign='right';x.font='700 20px Inter,sans-serif';x.fillStyle=IMG.grpSub;x.fillText(Q+' TERATAS LOLOS',R,y+42);y+=66;}
   x.fillStyle=IMG.hdrBg;x.fillRect(L,y,R-L,48);x.fillStyle=IMG.hdrTx;x.font='800 20px Inter,sans-serif';
   cols.forEach(function(c){x.textAlign=c[2]==='l'?'left':'center';x.fillText(c[1],c[0],y+31);});y+=54;
-  d.rows.forEach(function(r,i){var q=i<Q,cl=clubOf(t,r.id);
+  d.rows.forEach(function(r,i0){var i=i0+off,q=i<Q,cl=clubOf(t,r.id);
    x.fillStyle=q?IMG.rowQ:(i%2?IMG.rowB:IMG.rowA);x.fillRect(L,y,R-L,rowH-4);
    if(q){x.fillStyle=IMG.band;x.fillRect(L,y,6,rowH-4);}
    if(Q&&i===Q){x.strokeStyle=IMG.band;x.lineWidth=3;x.setLineDash([12,8]);x.beginPath();x.moveTo(L,y-2);x.lineTo(R,y-2);x.stroke();x.setLineDash([]);}
@@ -1370,8 +1371,89 @@ function drawSt(t){var gs=groupsOf(t),Q=isG(t)?(t.qual||2):0,data=gs.map(functio
    x.textAlign='center';DF.forEach(function(c,ci){if(c[2]){x.fillStyle=r.diff>0?IMG.pos:r.diff<0?IMG.neg:IMG.rowTx;x.font='700 24px Inter,sans-serif';}else{x.fillStyle=IMG.rowTx;x.font='500 24px Inter,sans-serif';}x.fillText(String(c[1](r)),cols[2+ci][0],my+8);});
    x.fillStyle=IMG.pts;x.font='900 40px "Barlow Condensed","Arial Narrow",sans-serif';x.fillText(String(r.pts),cols[PC][0],my+13);
    y+=rowH;});y+=26;});
- x.textAlign='center';x.fillStyle=IMG.foot;x.font='20px sans-serif';fit2(x,'Urutan: '+critText(t)+(t.cycle==='2s'?' · 2 set':''),W/2,H-78,W-80);if(spH)drawSponsors(x,t,W/2,H-225,W-120,105);drawBrand(x,W-36,H-30,40,'right',.8,IMG.dark);
+ if(url){var qy=H-110-spH-qrH+14,qs=180,bw=Math.min(W-48,880),bx=(W-bw)/2;x.fillStyle=IMG.rowA;x.beginPath();x.roundRect?x.roundRect(bx,qy,bw,qs+20,18):x.rect(bx,qy,bw,qs+20);x.fill();
+  drawQR(x,url,bx+12,qy+10,qs);var tx=bx+qs+40,tw=bw-qs-60;x.textAlign='left';x.fillStyle=IMG.kicker;x.font='800 30px Inter,sans-serif';fit2(x,'KLASEMEN LENGKAP',tx,qy+58,tw);
+  x.fillStyle=IMG.rowTx;x.font='600 23px Inter,sans-serif';fit2(x,'Scan QR untuk cari nama pasangan',tx,qy+98,tw);fit2(x,'& lihat semua grup (diperbarui otomatis)',tx,qy+128,tw);
+  x.fillStyle=IMG.sub;x.font='600 19px Inter,sans-serif';fit2(x,url.replace(/^https?:\/\//,''),tx,qy+170,tw);}
+ x.textAlign='center';x.fillStyle=IMG.foot;x.font='20px sans-serif';fit2(x,(pg.pageNo?'Gambar '+pg.pageNo+' · ':'')+'Urutan: '+critText(t)+(t.cycle==='2s'?' · 2 set':''),W/2,H-78,W-80);if(spH)drawSponsors(x,t,W/2,H-225,W-120,105);drawBrand(x,W-36,H-30,40,'right',.8,IMG.dark);
  return B.c;}
+function drawQR(x,text,px,py,size){if(!window.dxQR)return;var q=dxQR(text,'M'),n=q.n,b=2,S=n+b*2,k=size/S;x.save();x.fillStyle='#ffffff';x.fillRect(px,py,size,size);x.fillStyle='#000000';
+ for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.dark(r,c))x.fillRect(Math.floor(px+(c+b)*k),Math.floor(py+(r+b)*k),Math.ceil(k)+.5,Math.ceil(k)+.5);x.restore();}
+
+/* ---------------- Bagikan klasemen per grup (banyak gambar) ---------------- */
+var ST_MAX=20;/* baris maksimal per gambar: lebih dari ini dipecah, huruf tidak diperkecil */
+function stPages(t,gs,pack){var out=[];
+ gs.forEach(function(g){var rows=standings(t,g),n=Math.max(1,Math.ceil(rows.length/ST_MAX)),per=Math.ceil(rows.length/n)||1;
+  for(var i=0;i<n;i++)out.push({blocks:[{g:g,rows:rows.slice(i*per,(i+1)*per),off:i*per,part:n>1?(i+1)+'/'+n:''}]});});
+ if(pack&&isG(t)){var P=[],c=null,used=0;out.forEach(function(p){var b=p.blocks[0],need=b.rows.length+2;if(c&&used+need<=ST_MAX+4){c.blocks.push(b);used+=need;}else{c={blocks:[b]};P.push(c);used=need;}});out=P;}
+ out.forEach(function(p,i){p.pageNo=out.length>1?(i+1)+'/'+out.length:'';var b=p.blocks,a=b[0],z=b[b.length-1];
+  p.label=!isG(t)?(a.part?'HAL '+a.part:''):b.length>1?('GRUP '+a.g+'–'+z.g):(gLabel(t,a.g).toUpperCase()+(a.part?' ('+a.part+')':''));
+  p.file=isG(t)?('klasemen-'+slug(b.length>1?a.g+'-'+z.g:a.g+(a.part?'-'+a.part.replace('/','-'):''))):('klasemen'+(a.part?'-'+a.part.replace('/','-'):''));});
+ return out;}
+function stScopeGroups(t,sc){if(!sc||sc==='all')return groupsOf(t);if(sc.indexOf('z:')===0)return zGroups(t,+sc.slice(2));if(sc.indexOf('g:')===0)return [sc.slice(2)];return groupsOf(t);}
+function cvBlob(c){return new Promise(function(res){c.toBlob(function(b){res(b);},'image/png');});}
+DX.shareSt=async function(){var t=cur();if(!t)return;var gs=groupsOf(t),mz=myZ(t);
+ var simple=gs.length===1&&standings(t,gs[0]).length<=ST_MAX;if(simple){await spWait(t);shareImg(drawStPage(t,stPages(t,gs,false)[0],'',pubURL(t)),'klasemen');return;}
+ var opt='<option value="all">Semua grup ('+gs.length+')</option>';if(isZ(t)){for(var z=0;z<zCount(t);z++){var n=zGroups(t,z).length;if(n)opt+='<option value="z:'+z+'"'+(mz===z?' selected':'')+'>'+esc(zName(t,z))+' ('+n+' grup)</option>';}}
+ if(isG(t))opt+=gs.map(function(g){return '<option value="g:'+esc(g)+'">'+esc(gLabel(t,g))+'</option>';}).join('');
+ dialog('<h3 style="margin:0 0 6px">Bagikan gambar klasemen</h3><p class="mut" style="margin-top:0">Setiap gambar berisi paling banyak '+ST_MAX+' baris supaya tulisan tetap besar di HP. Grup yang lebih panjang otomatis dipecah.</p>'+
+  (isG(t)?'<label>Isi</label><select id="stSc">'+opt+'</select><label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="stPk" style="width:auto"> Gabungkan grup kecil (lebih sedikit gambar)</label>':'')+
+  '<p class="leg" id="stInfo"></p>'+(pubURL(t)?'<p class="leg">QR link klasemen lengkap ikut tercetak di setiap gambar.</p>':'<p class="leg">Tip: nyalakan <b>Link klasemen publik</b> di halaman Klasemen supaya QR-nya ikut tercetak di gambar.</p>')+
+  '<div class="row" style="margin-top:10px"><button class="ghost grow" data-c>Batal</button><button class="grow" data-s>Buat gambar</button></div>',function(b,close){var q=function(s){return b.querySelector(s);};
+  var sel=function(){return stPages(t,stScopeGroups(t,q('#stSc')?q('#stSc').value:'all'),q('#stPk')&&q('#stPk').checked);};
+  var info=function(){var n=sel().length;q('#stInfo').textContent='Akan dibuat '+n+' gambar.'+(n>10?' Dibagikan bertahap, 10 gambar sekali kirim.':'');};
+  if(q('#stSc'))q('#stSc').onchange=info;if(q('#stPk'))q('#stPk').onchange=info;info();
+  q('[data-c]').onclick=close;q('[data-s]').onclick=function(){var P=sel();close();stShareRun(t,P);};});};
+async function stShareRun(t,P){await spWait(t);var url=pubURL(t);
+ if(P.length===1){shareImg(drawStPage(t,P[0],P[0].label,url),P[0].file);return;}
+ var BS=10,nb=Math.ceil(P.length/BS),bi=0,files=null,canFiles=!!(navigator.canShare&&window.File);
+ async function prep(i){var out=[];for(var k=i*BS;k<Math.min(P.length,(i+1)*BS);k++){var c=drawStPage(t,P[k],P[k].label,url),bl=await cvBlob(c);c.width=c.height=0;out.push(new File([bl],P[k].file+'.png',{type:'image/png'}));}return out;}
+ dialog('<h3 style="margin:0 0 6px">'+P.length+' gambar klasemen</h3><p class="mut" style="margin-top:0" id="stMsg"></p><button style="width:100%" data-s disabled>Menyiapkan…</button><button class="ghost" style="width:100%;margin-top:8px" data-d>Unduh semua ke galeri</button><button class="ghost" style="width:100%;margin-top:8px" data-c>Tutup</button>',function(b,close){var q=function(s){return b.querySelector(s);},btn=q('[data-s]'),alive=true;
+  function lbl(){var a=bi*BS+1,z=Math.min(P.length,(bi+1)*BS);return a===z?String(a):a+'–'+z;}
+  async function load(){btn.disabled=true;btn.textContent='Menyiapkan gambar '+lbl()+'…';files=await prep(bi);if(!alive)return;
+   if(canFiles&&navigator.canShare({files:files})){btn.disabled=false;btn.textContent='Bagikan gambar '+lbl()+(nb>1?' ('+(bi+1)+'/'+nb+')':'');q('#stMsg').textContent=nb>1?'Kirim bertahap: setelah satu bagian terkirim, ketuk lagi untuk bagian berikutnya.':'Ketuk untuk mengirim semua gambar sekaligus.';}
+   else{btn.style.display='none';q('#stMsg').textContent='HP ini tidak bisa membagikan banyak gambar langsung. Pakai "Unduh semua", lalu kirim dari galeri.';}}
+  btn.onclick=function(){var f=files;navigator.share({files:f}).then(function(){bi++;if(bi<nb)load();else{btn.disabled=true;btn.textContent='✓ Semua gambar sudah dibagikan';}}).catch(function(e){if(e&&e.name==='AbortError')return;toast('Gagal membagikan. Coba "Unduh semua".');});};
+  q('[data-d]').onclick=async function(){var d=q('[data-d]');d.disabled=true;for(var i=0;i<nb;i++){var F=i===bi&&files?files:await prep(i);for(var j=0;j<F.length;j++){dl(F[j],F[j].name);await new Promise(function(r){setTimeout(r,350);});}d.textContent='Mengunduh… '+Math.min(P.length,(i+1)*BS)+'/'+P.length;}d.textContent='✓ '+P.length+' gambar diunduh';toast('Gambar diunduh. Kirim ke grup WA dari galeri.');};
+  q('[data-c]').onclick=function(){alive=false;close();};load();});}
+
+/* ---------------- Link klasemen publik (Supabase, hanya-baca) ---------------- */
+var PUB_HOST='https://nanaluck1.github.io/Dominox-offline/';
+var PUB={busy:false,err:'',ok:{},at:{}};
+function pubBase(){return /^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname)?new URL('k.html',location.href).href.split('?')[0]:PUB_HOST+'k.html';}
+function pubURL(t){return t&&t.pub&&t.pub.on&&t.pub.code?pubBase()+'?c='+t.pub.code:'';}
+function pubKey(t){try{return t&&t.pub&&localStorage.getItem('dxo_padm_'+t.pub.code);}catch(e){return null;}}
+function pubData(t){var gs=groupsOf(t),DF=stDefs(t),P=imgPal(t),champ=null;
+ try{if(t.ko){var R=resolveKO(t);if(R&&R.champ)champ=[pname(t,R.champ),pname(t,R.runner),R.thirdW?pname(t,R.thirdW):''];}else if(t.format==='league'&&groupStageDone(t)){var r=standings(t,'A');champ=r.slice(0,3).map(function(x){return x.name;});}}catch(e){}
+ return {v:1,org:t.org||'',name:t.name||'',date:t.date?fmtDate(t.date):'',venue:t.venue||'',grp:isG(t),q:isG(t)?(t.qual||2):0,cols:DF.map(function(c){return c[0];}),crit:critText(t),
+  pal:{band:P.band,hd:P.hdrBg,ht:P.hdrTx,k:P.kicker,rq:P.rowQ},champ:champ,
+  g:gs.map(function(g){return {id:g,l:isG(t)?gLabel(t,g):'',z:isZ(t)&&t.zg&&t.zg[g]!=null?zName(t,t.zg[g]):'',r:standings(t,g).map(function(r){return [r.name,clubOf(t,r.id)].concat(DF.map(function(c){return c[1](r);}),[r.pts]);})};})};}
+async function pubPush(t,force){var k=pubKey(t);if(!k||!t.pub.on)return 0;var d=pubData(t),h=h32(JSON.stringify(d));if(!force&&PUB.ok[t.pub.code]===h)return 0;
+ await rpc('dxo_pub_set',{p_code:t.pub.code,p_admin:k,p_name:t.name||'',p_data:d});PUB.ok[t.pub.code]=h;PUB.at[t.pub.code]=Date.now();return 1;}
+async function pubRun(force){if(PUB.busy||SY.tvwin)return;var T=(db&&db.tours||[]).filter(function(t){return t.pub&&t.pub.on&&pubKey(t);});if(!T.length)return;
+ if(!navigator.onLine){PUB.err='offline';pubBadge();return;}PUB.busy=true;
+ try{for(var i=0;i<T.length;i++)await pubPush(T[i],force);PUB.err='';}catch(e){PUB.err=e.message||String(e);}finally{PUB.busy=false;}pubBadge();}
+setInterval(function(){pubRun();},12000);window.addEventListener('online',function(){setTimeout(pubRun,800);});
+function pubBadge(){var t=cur();[].forEach.call(document.querySelectorAll('[data-pubstat]'),function(el){el.innerHTML=pubStatHTML(t);});}
+setInterval(pubBadge,10000);
+function pubStatHTML(t){if(!t||!t.pub||!t.pub.on)return '';if(!pubKey(t))return 'Diperbarui oleh HP panitia yang menyalakan link ini.';
+ if(!navigator.onLine||PUB.err==='offline')return '⏳ Tidak ada sinyal — link diperbarui otomatis saat sinyal kembali.';if(PUB.err)return '⚠ Gagal memperbarui link: '+esc(PUB.err);
+ var a=PUB.at[t.pub.code];if(!a)return '🔄 Menunggu pembaruan pertama…';var s=Math.round((Date.now()-a)/1000);return '🌐 Link aktif · diperbarui '+(s<10?'baru saja':s<60?s+' dtk lalu':Math.round(s/60)+' mnt lalu')+' (otomatis setiap ada skor baru)';}
+function pubCard(t){if(!t||t.format==='ko')return '';var u=pubURL(t),h='<div class="card"><h2>🌐 Link klasemen publik</h2>';
+ if(!u)return h+'<p class="mut" style="margin-top:0">Satu link untuk semua peserta & penonton: klasemen lengkap semua grup, bisa cari nama pasangan, dan diperbarui otomatis selama HP ini ada sinyal. QR-nya ikut tercetak di gambar klasemen.</p><button class="adm" style="width:100%" onclick="DX.pubOn()">Publikasikan klasemen</button><p class="leg">Hanya bisa dilihat, tidak bisa diubah. Butuh sinyal internet.</p></div>';
+ return h+'<div class="ldp" data-pubstat style="margin-bottom:10px">'+pubStatHTML(t)+'</div><div style="text-align:center;margin:6px 0 10px"><div style="display:inline-block;background:#fff;padding:8px;border-radius:12px">'+qrSVG(u,38)+'</div><div style="font-size:13px;margin-top:6px;word-break:break-all"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u.replace(/^https?:\/\//,''))+'</a></div></div>'+
+  '<div class="row"><button class="sec grow" onclick="DX.pubCopy()">Salin link</button><button class="sec grow" onclick="DX.pubShare()">Bagikan link</button></div>'+(pubKey(t)?'<div class="row" style="margin-top:8px"><button class="ghost grow" onclick="DX.pubNow()">Perbarui sekarang</button><button class="ghost grow adm" onclick="DX.pubOff()">Hentikan link</button></div>':'')+'</div>';}
+DX.pubOn=async function(){var t=cur();if(!t)return;if(!navigator.onLine){toast('Butuh sinyal internet untuk membuat link.');return;}
+ var code=t.pub&&t.pub.code&&pubKey(t)?t.pub.code:rndCode(8,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'),k=pubKey(t)||rndCode(28,'abcdefghijkmnopqrstuvwxyz23456789');
+ try{localStorage.setItem('dxo_padm_'+code,k);}catch(e){}var old=t.pub;t.pub={code:code,on:true,at:Date.now()};toast('Membuat link…');
+ try{await pubPush(t,true);PUB.err='';save();render();toast('✓ Link klasemen aktif');}catch(e){t.pub=old;save(true);toast('⚠ Gagal membuat link: '+(e.message||e),5000);}};
+DX.pubOff=async function(){var t=cur();if(!t||!t.pub)return;if(!(await confirmBox('Hentikan link klasemen publik? Orang yang membuka link akan melihat pesan bahwa link sudah ditutup. Bisa dinyalakan lagi dengan link yang sama.','Hentikan')))return;
+ var k=pubKey(t);if(k){try{await rpc('dxo_pub_close',{p_code:t.pub.code,p_admin:k});}catch(e){toast('⚠ Gagal menutup di server: '+(e.message||e)+'. Coba lagi saat ada sinyal.',5000);return;}}
+ t.pub.on=false;delete PUB.ok[t.pub.code];save();render();toast('Link dihentikan');};
+DX.pubNow=function(){toast('Memperbarui…');pubRun(true).then(function(){toast(PUB.err?'⚠ '+(PUB.err==='offline'?'Tidak ada sinyal':PUB.err):'✓ Link diperbarui');pubBadge();});};
+DX.pubCopy=function(){var t=cur();if(pubURL(t))copy(pubURL(t));};
+DX.pubShare=function(){var t=cur(),u=pubURL(t);if(!u)return;var tx='📊 Klasemen '+(t.name||'turnamen')+' (diperbarui otomatis, bisa cari nama):\n'+u;
+ if(navigator.share)navigator.share({text:tx}).catch(function(e){if(!(e&&e.name==='AbortError'))copy(tx);});else copy(tx);};
 
 /* ---------------- Gambar bagan model braket ---------------- */
 function drawBracket(t,K0,sub){var K=K0||t.ko,R=resolveKO(t,K),OFF=0;while(OFF<R.rounds.length-1&&R.rounds[OFF].length>32)OFF++;if(OFF)R=Object.assign({},R,{rounds:R.rounds.slice(OFF)});var NR=R.rounds.length,M0=R.rounds[0].length,mir=t.brStyle!=='satu'&&NR>=2;
