@@ -957,7 +957,7 @@ setInterval(function(){[].forEach.call(document.querySelectorAll('[data-since]')
 
 
 /* ---------------- Timer partai ---------------- */
-function mmss(sec){sec=Math.max(0,Math.floor(sec));var m=Math.floor(sec/60),s2=sec%60;return m+':'+('0'+s2).slice(-2);}
+function mmss(sec){sec=Math.max(0,Math.floor(sec));var h=Math.floor(sec/3600),m=Math.floor(sec/60)%60,s2=sec%60;return h?h+'j '+('0'+m).slice(-2)+'m':Math.floor(sec/60)+':'+('0'+s2).slice(-2);}
 function tmrText(start,lim){if(!start)return {t:'',c:''};var el=(Date.now()-start)/1000;
  if(!lim)return {t:'⏱ '+mmss(el),c:''};var left=lim-el;if(left>=0)return {t:'⏳ '+mmss(left),c:left<=Math.min(300,lim*.2)?'t-warn':'t-ok'};return {t:'⛔ +'+mmss(-left),c:'t-over'};}
 function remainingCount(t){var n=(t.matches||[]).filter(function(m){return !isDone(m);}).length;
@@ -1853,7 +1853,7 @@ function tvClock(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'
 function tvDraw(keep){var el=$('tv');if(!el)return;var t=cur(),cs=TV.slides[TV.i]&&TV.slides[TV.i].title;TV.slides=tvSlides(t);
  if(keep&&cs){var j=TV.slides.findIndex(function(x){return x.title===cs;});TV.i=j>=0?j:Math.min(TV.i,TV.slides.length-1);}else if(TV.i>=TV.slides.length)TV.i=0;
  var sl=TV.slides[TV.i];var P=imgPal(t);[['bg1',P.bg1],['bg2',P.bg2],['line',P.band],['kick',P.kicker],['title',P.title],['tx',P.rowTx],['acc',P.pts],['card',P.rowA],['cardq',P.rowQ],['hdr',P.hdrBg],['hdrtx',P.hdrTx],['pos',P.pos],['neg',P.neg],['dim',P.rank],['club',P.club],['warn',P.dark?'#b7791f':'#ffd166']].forEach(function(v){el.style.setProperty('--t-'+v[0],v[1]);});
- el.innerHTML='<div class="tv-top"><div><div class="o">'+esc((t&&t.org)||'DOMINOX')+'</div><div class="nm">'+esc(t?t.name:'DominoX')+'</div></div><div class="ck" id="tvCk">'+tvClock()+'</div></div>'+
+ el.innerHTML='<div class="tv-top"><div><div class="nm">'+esc(t?t.name:'DominoX')+'</div></div><div class="ck" id="tvCk">'+tvClock()+'</div></div>'+
   (t&&t.ld&&t.ld.on?'<div class="tv-ttl">'+(t.ld.kind==='ko'?'Undian Bagan':'Undian Grup')+' · '+ldN(t)+'/'+t.ld.seq.length+'</div><div class="tv-body">'+ldTvHTML(t)+'</div>':'<div class="tv-ttl">'+esc(sl.title)+'</div><div class="tv-body">'+sl.html+'</div>')+
   (t&&t.ann&&t.ann.on&&t.ann.text?'<div class="tv-tick"><span>'+esc(t.ann.text.replace(/\s*\n\s*/g,'  •  '))+'</span></div>':'')+'<div class="tv-foot"><div class="tvb">'+brandHTML(28)+'</div>'+((t&&t.sponsors||[]).length?'<div class="tvsp">'+t.sponsors.map(function(sp){return safeImg(sp.img)?'<img src="'+safeImg(sp.img)+'" alt="">':'';}).join('')+'</div>':'')+'<div class="dots">'+TV.slides.map(function(_,i){return '<i class="'+(i===TV.i?'on':'')+'"></i>';}).join('')+'</div><div class="tv-bar"><span id="tvBar"></span></div></div>'+
   '<div class="tv-ctl" id="tvCtl"><button data-tv="prev">◀</button><button data-tv="pause">'+(TV.paused?'▶':'⏸')+'</button><button data-tv="next">▶</button><select data-tv="dur">'+[8,12,20,30].map(function(n){return '<option value="'+n+'"'+(TV.dur===n?' selected':'')+'>'+n+' dtk</option>';}).join('')+'</select><button data-tv="fs">⛶</button><button data-tv="exit">✕ Keluar</button></div>';
