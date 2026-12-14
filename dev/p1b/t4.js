@@ -1,0 +1,45 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');const fs=require('fs'),crypto=require('crypto');
+const BASE='http://127.0.0.1:8765/',FILE='index-p1b-auditpage.html';const R=[];
+function ok(n,c,i){R.push({n,ok:!!c});console.log((c?'PASS ':'FAIL ')+n+(i!==undefined?' — '+JSON.stringify(i).slice(0,300):''));}
+const act=(p,s)=>p.evaluate(s=>{const D=window.__dxo,db=D.db,t=db.tours.find(x=>x.id===db.cur);(new Function('D','db','t',s))(D,db,t);D.save();},s);
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+ const ctx=await b.newContext({serviceWorkers:'block',acceptDownloads:true,viewport:{width:360,height:780},deviceScaleFactor:2});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto(BASE+FILE);await p.waitForTimeout(500);
+ await act(p,"db.tours.unshift({id:'T1',name:'Uji Cup',format:'gko',cycle:'1',groups:2,qual:2,parts:[],matches:[],ko:null});db.cur='T1';");
+ await act(p,"for(var i=1;i<=6;i++)t.parts.push({id:'P'+i,name:'Pasangan '+i,group:i%2?'A':'B'});");
+ await act(p,"D.genSchedule(t);");
+ await act(p,"var m=t.matches[0];m.live=true;m.tb=3;m.calledAt=Date.now();");
+ await act(p,"var m=t.matches[0];m.sa=101;m.sb=87;m.st='done';m.at=Date.now();m.live=false;");
+ await act(p,"t.matches[0].sa=99;");
+ await act(p,"t.parts.find(x=>x.id==='P3').name='Pasangan Tiga';");
+ await p.click('#nav button[data-v="lain"]');await p.waitForTimeout(200);await p.click('[data-ls="data"]');await p.waitForTimeout(200);
+ const card=await p.locator('text=Riwayat aktivitas').count();ok('Kartu Riwayat aktivitas ada di Lainnya → Data & backup',card>0);
+ await p.click('text=Buka riwayat');await p.waitForTimeout(800);
+ let cnt=await p.textContent('#auCount');const n=(await p.evaluate(()=>window.__dxo.audit.all())).length;
+ ok('Halaman terbuka dan menampilkan semua catatan',cnt.startsWith(n+' catatan'),{cnt,n});
+ ok('Judul halaman',(await p.textContent('#pTitle'))==='Riwayat Aktivitas');
+ await p.screenshot({path:'/home/claude/patch/test/p1b-list.png'});
+ await p.fill('#auQ','tiga');await p.waitForTimeout(500);cnt=await p.textContent('#auCount');ok('Pencarian',cnt.startsWith('1 catatan'),cnt);
+ await p.fill('#auQ','');await p.waitForTimeout(500);
+ await p.selectOption('#auT','skor_ubah');await p.waitForTimeout(200);cnt=await p.textContent('#auCount');ok('Filter jenis aktivitas',cnt.startsWith('1 catatan'),cnt);
+ await p.click('#auList [data-au]');await p.waitForTimeout(300);const dlg=await p.textContent('.dlg');
+ ok('Detail menampilkan sebelum & sesudah',/Skor A/.test(dlg)&&/101/.test(dlg)&&/99/.test(dlg)&&/Sebelum/.test(dlg),dlg.slice(0,200));
+ await p.screenshot({path:'/home/claude/patch/test/p1b-detail.png'});await p.click('.dlg [data-c]');
+ await p.selectOption('#auT','');const tom=new Date(Date.now()+864e5).toISOString().slice(0,10);await p.fill('#auFrom',tom);await p.dispatchEvent('#auFrom','change');await p.waitForTimeout(200);
+ cnt=await p.textContent('#auCount');ok('Filter tanggal',cnt.startsWith('0 catatan'),cnt);
+ await p.click('#auReset');await p.waitForTimeout(500);
+ const us=await p.$$eval('#auU option',o=>o.map(x=>x.textContent));ok('Filter pengguna berisi identitas perangkat',us.some(x=>/HP ini/.test(x)),us);
+ await p.click('#auVerify');await p.waitForTimeout(500);ok('Periksa keutuhan dari halaman',/utuh/.test(await p.textContent('#auStat')),await p.textContent('#auStat'));
+ const [d]=await Promise.all([p.waitForEvent('download'),p.click('#auCsv')]);await d.saveAs('/tmp/r.csv');const csv=fs.readFileSync('/tmp/r.csv','utf8').trim().split('\n');
+ ok('Ekspor CSV',csv.length>=n+1&&/waktu,jenis/.test(csv[0]),csv.length);
+ // PIN: kunci
+ const h=crypto.createHash('sha256').update('dxo|1234').digest('hex');await p.evaluate(h=>localStorage.setItem('dxo_pin',h),h);await p.reload();await p.waitForTimeout(500);
+ await p.evaluate(()=>window.DX.go('audit'));await p.waitForTimeout(300);
+ ok('Terkunci: halaman menolak tanpa PIN',/hanya untuk admin/.test(await p.textContent('#view'))&&!(await p.$('#auList')));
+ const rej=await p.evaluate(()=>window.__dxo.audit.all().then(()=>'terbuka',e=>e.message));ok('Terkunci: akses konsol __dxo.audit ditolak',rej==='terkunci',rej);
+ await p.screenshot({path:'/home/claude/patch/test/p1b-locked.png'});
+ await p.click('#lockBtn');await p.fill('#pinIn','1234');await p.click('.dlg [data-ok]');await p.waitForTimeout(800);
+ ok('Setelah PIN benar halaman terbuka',!!(await p.$('#auList'))&&/catatan/.test(await p.textContent('#auCount')));
+ for(const v of ['home','peserta','jadwal','klasemen','ko','lain']){await p.click('#nav button[data-v="'+v+'"]');await p.waitForTimeout(150);}
+ ok('Tidak ada error JS',errs.length===0,errs);
+ console.log(R.filter(x=>x.ok).length+'/'+R.length+' lulus');await b.close();})().catch(e=>{console.error(e);process.exit(1);});
