@@ -25,7 +25,7 @@ const act=(p,s)=>p.evaluate(s=>{const D=window.__dxo,db=D.db,t=db.tours.find(x=>
  await p.click('#auList [data-au]');await p.waitForTimeout(300);const dlg=await p.textContent('.dlg');
  ok('Detail menampilkan sebelum & sesudah',/Skor A/.test(dlg)&&/101/.test(dlg)&&/99/.test(dlg)&&/Sebelum/.test(dlg),dlg.slice(0,200));
  await p.screenshot({path:'/home/claude/patch/test/p1b-detail.png'});await p.click('.dlg [data-c]');
- await p.selectOption('#auT','');const tom=new Date(Date.now()+864e5).toISOString().slice(0,10);await p.fill('#auFrom',tom);await p.dispatchEvent('#auFrom','change');await p.waitForTimeout(200);
+ await p.selectOption('#auT','');const tom=await p.evaluate(()=>{const d=new Date(Date.now()+864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');});await p.fill('#auFrom',tom);await p.dispatchEvent('#auFrom','change');await p.waitForTimeout(200);
  cnt=await p.textContent('#auCount');ok('Filter tanggal',cnt.startsWith('0 catatan'),cnt);
  await p.click('#auReset');await p.waitForTimeout(500);
  const us=await p.$$eval('#auU option',o=>o.map(x=>x.textContent));ok('Filter pengguna berisi identitas perangkat',us.some(x=>/HP ini/.test(x)),us);
