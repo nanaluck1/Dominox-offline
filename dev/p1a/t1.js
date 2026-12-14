@@ -9,7 +9,7 @@ const last=async p=>{const L=await log(p);return L[L.length-1];};
 const act=(p,fnSrc,arg)=>p.evaluate(([s,a])=>{const D=window.__dxo;const db=D.db;const t=db.tours.find(x=>x.id===db.cur);(new Function('D','db','t','a',s))(D,db,t,a);D.save();},[fnSrc,arg]);
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
- let {ctx,page,errs}=await ctxPage(browser,'index-p1a-auditcore.html');
+ let {ctx,page,errs}=await ctxPage(browser,(process.env.F||'index-p1a-auditcore.html'));
  ok('Aplikasi terbuka tanpa error JS',errs.length===0,errs);
  let n0=(await log(page)).length;ok('Log kosong saat awal',n0===0,n0);
  await act(page,`var tt={id:'T1',name:'Uji Cup',date:'2026-12-14',venue:'',org:'',format:'gko',cycle:'1',pts:'3-1-0',groups:2,qual:2,third:true,koSets:'1',parts:[],matches:[],ko:null,created:Date.now()};db.tours.unshift(tt);db.cur='T1';`);
@@ -72,7 +72,7 @@ const act=(p,fnSrc,arg)=>p.evaluate(([s,a])=>{const D=window.__dxo;const db=D.db
  const dbBefore=await page.evaluate(()=>JSON.stringify(window.__dxo.db.tours));
  await ctx.close();
  // restore di perangkat baru
- ({ctx,page,errs}=await ctxPage(browser,'index-p1a-auditcore.html'));
+ ({ctx,page,errs}=await ctxPage(browser,(process.env.F||'index-p1a-auditcore.html')));
  await page.click('#nav button[data-v="lain"]');await page.waitForTimeout(300);await page.click('[data-ls="data"]');await page.waitForTimeout(300);await page.evaluate(()=>{window.DX.restorePick();});
  await page.setInputFiles('#rFile',bpath);await page.waitForSelector('[data-m="replace"]');await page.click('[data-m="replace"]');await page.waitForTimeout(800);
  const dbAfter=await page.evaluate(()=>JSON.stringify(window.__dxo.db.tours));
@@ -84,14 +84,14 @@ const act=(p,fnSrc,arg)=>p.evaluate(([s,a])=>{const D=window.__dxo;const db=D.db
  await ctx.close();
  // backup lama (tanpa audit) tetap bisa dipulihkan
  const old={app:'dominox-offline',v:1,at:'2026-12-01T10:00:00Z',db:B.db};fs.writeFileSync('/tmp/old.json',JSON.stringify(old));
- ({ctx,page,errs}=await ctxPage(browser,'index-p1a-auditcore.html'));
+ ({ctx,page,errs}=await ctxPage(browser,(process.env.F||'index-p1a-auditcore.html')));
  await page.click('#nav button[data-v="lain"]');await page.waitForTimeout(300);await page.click('[data-ls="data"]');await page.waitForTimeout(300);await page.evaluate(()=>{window.DX.restorePick();});await page.setInputFiles('#rFile','/tmp/old.json');await page.waitForSelector('[data-m="merge"]');await page.click('[data-m="merge"]');await page.waitForTimeout(800);
  ok('Backup format lama tetap bisa dipulihkan',await page.evaluate(()=>window.__dxo.db.tours.length===1)&&errs.length===0,errs);
  await ctx.close();
  // data localStorage lama (dari versi baseline) terbaca
  ({ctx,page,errs}=await ctxPage(browser,'index-baseline.html'));
  await page.evaluate(d=>{localStorage.setItem('dominox_offline_v1',JSON.stringify(d));},B.db);
- await page.goto(BASE+'index-p1a-auditcore.html');await page.waitForTimeout(600);
+ await page.goto(BASE+(process.env.F||'index-p1a-auditcore.html'));await page.waitForTimeout(600);
  ok('Data localStorage versi lama terbaca tanpa catatan palsu',await page.evaluate(()=>window.__dxo.db.tours[0].name==='Uji Cup')&&(await log(page)).length===0&&errs.length===0,errs);
  await ctx.close();
  // pemangkasan (build uji MAX=50, PRUNE=10)

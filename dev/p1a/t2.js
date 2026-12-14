@@ -16,19 +16,19 @@ async function open(b,file,db,vp){const ctx=await b.newContext({serviceWorkers:'
  const stand=async(p)=>p.evaluate(()=>{const D=window.__dxo,t=D.db.tours[0],out={};const gs=[...new Set(t.parts.map(x=>x.group))].sort();gs.forEach(g=>out[g]=D.standings(t,g).map(r=>[r.id||r.name,r.pts,r.diff,r.W,r.L]));return JSON.stringify(out);});
  const views=['home','peserta','jadwal','klasemen','ko','lain'];
  const res={};
- for(const f of ['index-baseline.html','index-p1a-auditcore.html']){let o=await open(b,f,big.json);
+ for(const f of ['index-baseline.html',(process.env.F||'index-p1a-auditcore.html')]){let o=await open(b,f,big.json);
   res[f]={st:await stand(o.p)};
   for(const v of views){await o.p.click('#nav button[data-v="'+v+'"]');await o.p.waitForTimeout(250);}
   res[f].errs=o.errs.slice();
   // waktu simpan satu skor (rata-rata 20 kali)
   res[f].ms=await o.p.evaluate(async()=>{const D=window.__dxo,t=D.db.tours[0];const ms=t.matches.filter(m=>m.st==='pending').slice(0,20),T=[];for(const m of ms){const t0=performance.now();m.sa=100;m.sb=80;m.st='done';m.at=Date.now();D.save();T.push(performance.now()-t0);}
    if(D.audit)await D.audit.flush();T.sort((a,b)=>a-b);return {median:+T[10].toFixed(1),max:+T[19].toFixed(1)};});
-  if(f.includes('p1a')){res[f].log=await o.p.evaluate(async()=>{const L=await window.__dxo.audit.all();return {n:L.length,avgBytes:Math.round(JSON.stringify(L).length/L.length)};});
+  if(f!=='index-baseline.html'){res[f].log=await o.p.evaluate(async()=>{const L=await window.__dxo.audit.all();return {n:L.length,avgBytes:Math.round(JSON.stringify(L).length/L.length)};});
    // buat ulang jadwal 2000 pasangan: 1 catatan ringkasan, ukurannya terbatas
    res[f].bulk=await o.p.evaluate(async()=>{const D=window.__dxo,t=D.db.tours[0];const t0=performance.now();D.genSchedule(t);D.save();const dt=performance.now()-t0;await D.audit.flush();const L=await D.audit.all();const e=L[L.length-1];return {type:e.type,n:e.n,disimpan:e.changes.length,bytes:JSON.stringify(e).length,ms:Math.round(dt)};});
    res[f].verify=await o.p.evaluate(()=>window.__dxo.audit.verify().then(v=>({ok:v.ok,count:v.count})));}
   await o.ctx.close();}
- const A=res['index-baseline.html'],B=res['index-p1a-auditcore.html'];
+ const A=res['index-baseline.html'],B=res[(process.env.F||'index-p1a-auditcore.html')];
  ok('Klasemen 400 grup identik baseline vs patch',A.st===B.st,{len:A.st.length});
  ok('Semua tab terbuka tanpa error (baseline)',A.errs.length===0,A.errs);
  ok('Semua tab terbuka tanpa error (patch)',B.errs.length===0,B.errs);
@@ -36,7 +36,7 @@ async function open(b,file,db,vp){const ctx=await b.newContext({serviceWorkers:'
  console.log('Ukuran catatan:',B.log,'Jadwal ulang:',B.bulk,'verify',B.verify);
  ok('Buat ulang jadwal 2000 pasangan = 1 catatan, ukuran terbatas',B.bulk.type==='jadwal_buat'||B.bulk.type==='jadwal_hapus',B.bulk);
  // tampilan HP (360x780), patch
- let o=await open(b,'index-p1a-auditcore.html',big.json,{width:360,height:780});
+ let o=await open(b,(process.env.F||'index-p1a-auditcore.html'),big.json,{width:360,height:780});
  for(const v of views){await o.p.click('#nav button[data-v="'+v+'"]');await o.p.waitForTimeout(250);}
  await o.p.click('#nav button[data-v="jadwal"]');await o.p.waitForTimeout(300);await o.p.screenshot({path:'/home/claude/patch/test/hp-jadwal.png'});
  ok('Layar HP 360px tanpa error',o.errs.length===0,o.errs);await o.ctx.close();
