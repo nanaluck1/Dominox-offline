@@ -311,17 +311,17 @@ var WEB=/^https?:$/.test(location.protocol); /* dibuka dari situs (bukan file ma
 var $=function(i){return document.getElementById(i);};
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
-function toast(m,ms){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none';},ms||2600);}
+function toast(m,ms,force){if(!force&&toast.lockUntil&&Date.now()<toast.lockUntil)return;var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none';},ms||2600);}
 
 /* ---------------- Penyimpanan ---------------- */
 var db;
 var UNDO=[],lastJSON=null;
 function load(){try{db=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){db=null;}
  if(!db||!Array.isArray(db.tours))db={v:1,tours:[],cur:null};lastJSON=JSON.stringify(db);UNDO=[];if(typeof undoBtn==='function')undoBtn();audReset();}
-function save(silent){var js=JSON.stringify(db),audCh=lastJSON!==js;if(lastJSON&&lastJSON!==js){try{if(!localStorage.getItem(CKEY))localStorage.setItem(CKEY,String(Date.now()));}catch(e){}}if(!silent&&lastJSON&&lastJSON!==js){UNDO.push({j:lastJSON,at:Date.now()});if(UNDO.length>30)UNDO.shift();}lastJSON=js;
+function save(silent){var js=JSON.stringify(db),audCh=lastJSON!==js;if(!silent&&audCh&&lastJSON&&typeof OPS!=='undefined'&&OPS.cur){var why=null;try{why=opCheck();}catch(e){why='perubahan tidak dikenali';}if(why){db=JSON.parse(lastJSON);opDenied(why);return;}}if(lastJSON&&lastJSON!==js){try{if(!localStorage.getItem(CKEY))localStorage.setItem(CKEY,String(Date.now()));}catch(e){}}if(!silent&&lastJSON&&lastJSON!==js){UNDO.push({j:lastJSON,at:Date.now()});if(UNDO.length>30)UNDO.shift();}lastJSON=js;
  try{localStorage.setItem(KEY,js);}catch(e){alert('Gagal menyimpan ke perangkat: '+e.message+'\nSegera lakukan Backup.');}undoBtn();if(!silent&&typeof gdSchedule==='function')gdSchedule();if(typeof syKick==='function'&&db&&db.tours&&db.tours.some(function(x){return x.sync;}))syKick();if(audCh||(AUD.src&&AUD.src.force))audTrack(silent);else AUD.src=null;}
-function undoBtn(){var b=document.getElementById('undoBtn');if(b)b.style.display=UNDO.length&&!isLocked()?'':'none';}
-function doUndo(){if(!UNDO.length||isLocked())return;var u=UNDO.pop();db=JSON.parse(u.j);lastJSON=u.j;try{localStorage.setItem(KEY,u.j);}catch(e){}undoBtn();audSrc('undo','Undo: membatalkan perubahan pukul '+new Date(u.at).toLocaleTimeString('id-ID'));audTrack(false);
+function undoBtn(){var b=document.getElementById('undoBtn');if(b)b.style.display=UNDO.length&&!isLocked()&&!OPS.cur?'':'none';}
+function doUndo(){if(!UNDO.length||isLocked()||OPS.cur)return;var u=UNDO.pop();db=JSON.parse(u.j);lastJSON=u.j;try{localStorage.setItem(KEY,u.j);}catch(e){}undoBtn();audSrc('undo','Undo: membatalkan perubahan pukul '+new Date(u.at).toLocaleTimeString('id-ID'));audTrack(false);
  var y=window.scrollY;render();window.scrollTo(0,y);toast('↩ Perubahan terakhir dibatalkan'+(UNDO.length?' · masih bisa '+UNDO.length+'× lagi':''),3200);}
 function cur(){return db.tours.find(function(t){return t.id===db.cur;})||null;}
 function P(t,id){return (t.parts||[]).find(function(p){return p.id===id;})||null;}
@@ -333,7 +333,7 @@ function pname(t,id){var p=P(t,id);return p?p.name+(p.dq?' (DQ)':''):(id?'?':'�
    orang yang menguasai perangkat tetap bisa menulis ulang seluruh rantai. */
 var AUD={ready:null,db:null,q:Promise.resolve(),last:null,prev:null,src:null,err:'',mem:[],MAX:10000,PRUNE:1000,VMAX:2000,CMAX:40};
 var AUD_SKIP={timeUp:1};
-var AUD_LBL={turnamen_baru:'Turnamen dibuat',turnamen_hapus:'Turnamen dihapus',peserta_tambah:'Peserta ditambah',peserta_hapus:'Peserta dihapus',peserta_ubah:'Data peserta diubah',checkin:'Check-in',pembayaran:'Pembayaran',grup_zona:'Grup/zona diubah',pelanggaran:'Pelanggaran',skor_input:'Skor diisi',skor_ubah:'Skor diubah',hasil_batal:'Hasil dibatalkan',panggil_meja:'Partai dipanggil ke meja',meja_ubah:'Meja diubah',jadwal_buat:'Jadwal dibuat',jadwal_hapus:'Jadwal dihapus',jadwal_ubah:'Jadwal diubah',bagan_buat:'Bagan KO dibuat',bagan_hapus:'Bagan KO dihapus',bagan_ubah:'Bagan KO diubah',klasemen_ubah:'Pengaturan klasemen/undian',konfigurasi_ubah:'Konfigurasi diubah',antrean_ubah:'Antrean diubah',sinkron_ubah:'Pengaturan sinkron',publik_ubah:'Link publik',rekap_ubah:'Rekap musim',undo:'Undo',restore:'Restore',backup:'Backup',terima_file:'Terima file',sinkron_masuk:'Sinkron masuk',sinkron_gabung:'Gabung sinkron',lain:'Perubahan lain',verifikasi_riwayat:'Periksa riwayat',ekspor_riwayat:'Ekspor riwayat'};
+var AUD_LBL={turnamen_baru:'Turnamen dibuat',turnamen_hapus:'Turnamen dihapus',peserta_tambah:'Peserta ditambah',peserta_hapus:'Peserta dihapus',peserta_ubah:'Data peserta diubah',checkin:'Check-in',pembayaran:'Pembayaran',grup_zona:'Grup/zona diubah',pelanggaran:'Pelanggaran',skor_input:'Skor diisi',skor_ubah:'Skor diubah',hasil_batal:'Hasil dibatalkan',panggil_meja:'Partai dipanggil ke meja',meja_ubah:'Meja diubah',jadwal_buat:'Jadwal dibuat',jadwal_hapus:'Jadwal dihapus',jadwal_ubah:'Jadwal diubah',bagan_buat:'Bagan KO dibuat',bagan_hapus:'Bagan KO dihapus',bagan_ubah:'Bagan KO diubah',klasemen_ubah:'Pengaturan klasemen/undian',konfigurasi_ubah:'Konfigurasi diubah',antrean_ubah:'Antrean diubah',sinkron_ubah:'Pengaturan sinkron',publik_ubah:'Link publik',rekap_ubah:'Rekap musim',undo:'Undo',restore:'Restore',backup:'Backup',terima_file:'Terima file',sinkron_masuk:'Sinkron masuk',sinkron_gabung:'Gabung sinkron',lain:'Perubahan lain',verifikasi_riwayat:'Periksa riwayat',ekspor_riwayat:'Ekspor riwayat',operator_masuk:'Operator masuk',operator_keluar:'Operator keluar',operator_tambah:'Operator ditambah',operator_ubah:'Operator diubah',operator_pin:'PIN operator'};
 var AUD_PRI=['hasil_batal','skor_ubah','skor_input','turnamen_hapus','turnamen_baru','peserta_hapus','peserta_tambah','pelanggaran','grup_zona','peserta_ubah','pembayaran','checkin','bagan_hapus','bagan_buat','jadwal_hapus','jadwal_buat','jadwal_ubah','bagan_ubah','meja_ubah','klasemen_ubah','konfigurasi_ubah','rekap_ubah','sinkron_ubah','publik_ubah','panggil_meja','antrean_ubah','lain'];
 function idbReq(r){return new Promise(function(res,rej){r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
 function idbDone(tx){return new Promise(function(res,rej){tx.oncomplete=function(){res();};tx.onerror=function(){rej(tx.error);};tx.onabort=function(){rej(tx.error||new Error('dibatalkan'));};});}
@@ -361,7 +361,7 @@ function audWrite(e){AUD.q=AUD.q.then(audOpen).then(async function(d){
 async function audPrune(d,first){var cut=first.seq+AUD.PRUNE,e=await idbReq(d.transaction('log').objectStore('log').get(cut));if(!e)return;
  var pr=(await audMeta(d,'pruned'))||0,tx=d.transaction(['log','meta'],'readwrite');tx.objectStore('log').delete(IDBKeyRange.upperBound(cut));
  tx.objectStore('meta').put({k:'first',v:{seq:cut,h:e.h,at:Date.now()}});tx.objectStore('meta').put({k:'pruned',v:pr+(cut-first.seq)});await idbDone(tx);}
-function audActor(){var z=null;try{var o=zDev();z=o?o.z:null;}catch(e){}return {role:pinSet()?(isLocked()?'terkunci':'admin'):'tanpa_pin',zone:z,name:null};}
+function audActor(){var z=null;try{var o=zDev();z=o?o.z:null;}catch(e){}if(typeof OPS!=='undefined'&&OPS.cur)return {role:'op_'+OPS.cur.role,zone:z,name:OPS.cur.name,opId:OPS.cur.id};return {role:pinSet()?(isLocked()?'terkunci':'admin'):'tanpa_pin',zone:z,name:null};}
 /* ---- potret data per item untuk membandingkan sebelum/sesudah ---- */
 function audKo(K,tag,put){if(!K||!K.rounds)return;var meta={};Object.keys(K).forEach(function(k){if(k!=='rounds'&&k!=='third')meta[k]=K[k];});meta.ids=[];
  K.rounds.forEach(function(r){r.forEach(function(m){meta.ids.push(m.id);put('k:'+tag+':'+m.id,m);});});if(K.third){meta.ids.push(K.third.id);put('k:'+tag+':'+K.third.id,K.third);}put('K:'+tag,meta);}
@@ -444,8 +444,8 @@ audOpen();
 var AUDV={all:null,loading:false,f:{q:'',from:'',to:'',u:'',type:'',tid:'',src:''},lim:50,t:null};
 var AUD_F={sa:'Skor A',sb:'Skor B',st:'Status',tb:'Meja',live:'Sedang main',calledAt:'Dipanggil',startedAt:'Mulai',at:'Waktu hasil',dur:'Durasi',ref:'Wasit',round:'Babak',no:'No. partai',group:'Grup',zone:'Zona',a:'Pasangan A',b:'Pasangan B',pa:'Pasangan A',pb:'Pasangan B',a0:'Pasangan A',b0:'Pasangan B',w:'Pemenang',name:'Nama',p1:'Pemain 1',p2:'Pemain 2',club:'Klub',seed:'Unggulan',here:'Hadir',hereAt:'Waktu hadir',paid:'Lunas',paidAt:'Waktu bayar',paidAmt:'Jumlah bayar',payM:'Cara bayar',dq:'Diskualifikasi',subs:'Ganti pemain'};
 var AUD_ST={pending:'Belum main',done:'Selesai',woa:'WO (A tidak hadir)',wob:'WO (B tidak hadir)',wo2:'WO (keduanya)'};
-var AUD_ROLE={admin:'Admin',terkunci:'Mode lihat',tanpa_pin:'Tanpa PIN'};
-function audWho(e){var a=e.actor||{},s=a.name||AUD_ROLE[a.role]||a.role||'?';if(a.zone!=null)s+=' · Zona '+(+a.zone+1);s+=' · '+(e.dev===devId()?'HP ini':'HP '+String(e.dev||'?').slice(-4));return s;}
+var AUD_ROLE={admin:'Admin',terkunci:'Mode lihat',tanpa_pin:'Tanpa PIN',op_skor:'Operator Skor',op_peserta:'Operator Peserta',op_wasit:'Wasit'};
+function audWho(e){var a=e.actor||{},s=a.name?a.name+' ('+(AUD_ROLE[a.role]||a.role)+')':(AUD_ROLE[a.role]||a.role||'?');if(a.zone!=null)s+=' · Zona '+(+a.zone+1);s+=' · '+(e.dev===devId()?'HP ini':'HP '+String(e.dev||'?').slice(-4));return s;}
 function audTime(ts){var d=new Date(ts),p=function(n){return ('0'+n).slice(-2);};return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
 function audTour(tid){var t=(db.tours||[]).find(function(x){return x.id===tid;});return t?t.name:(tid?'(turnamen '+tid+')':'');}
 function audVal(f,v){if(v===null||v===undefined||v==='')return '—';if(v&&typeof v==='object'&&v._dipotong)return '(data besar, '+Math.round(v.ukuran/1024)+' KB, tidak disalin)';
@@ -460,7 +460,7 @@ function audFiltered(){var f=AUDV.f,q=f.q.trim().toLowerCase(),fr=f.from?new Dat
  return (AUDV.all||[]).filter(function(e){if(e.at<fr||e.at>to)return false;if(f.type&&e.type!==f.type)return false;if(f.tid&&e.tid!==f.tid)return false;if(f.src&&(f.src==='imp')!==e._imp)return false;
   if(f.u&&audWho(e)!==f.u)return false;if(q&&e._s.indexOf(q)<0)return false;return true;});}
 function vAudit(){var back='<button class="ghost" style="margin-bottom:10px" onclick="DX.go(\'lain\')">← Lainnya</button>';
- if(isLocked())return back+'<div class="card empty"><b>🔒 Riwayat aktivitas hanya untuk admin</b>Masukkan PIN admin untuk membuka halaman ini.<div style="margin-top:12px"><button onclick="DX.lockTap()">Masukkan PIN</button></div></div>';
+ if(isLocked()||OPS.cur)return back+'<div class="card empty"><b>🔒 Riwayat aktivitas hanya untuk admin</b>Masukkan PIN admin untuk membuka halaman ini.<div style="margin-top:12px"><button onclick="DX.lockTap()">Masukkan PIN</button></div></div>';
  var h=back+(pinSet()?'':'<div class="warn" style="margin:0 0 12px">⚠️ PIN admin belum dipasang, jadi siapa pun yang memegang HP ini bisa membuka riwayat. Pasang di Lainnya → Pengaturan → PIN admin.</div>');
  h+='<div class="card"><h2>Riwayat aktivitas</h2><p class="mut" style="margin-top:0">Catatan siapa mengubah apa dan kapan di HP ini, termasuk riwayat dari backup yang dipulihkan. Riwayat tidak terhapus oleh Undo.</p>'+
   '<input id="auQ" placeholder="Cari nama, skor, meja, keterangan…" value="'+esc(AUDV.f.q)+'">'+
@@ -493,7 +493,7 @@ function audDetail(id){var e=(AUDV.all||[]).find(function(x){return x.id===id;})
   '<div style="max-height:50vh;overflow:auto;margin-top:6px">'+(rows||'<p class="mut">Tidak ada perubahan data (catatan kejadian).</p>')+more+'</div>'+
   '<p class="leg" style="word-break:break-all">No. '+(e.seq||'-')+' · hash '+esc(String(e.h||'').slice(0,16))+'…</p><button style="width:100%;margin-top:8px" data-c>Tutup</button>',function(b,close){b.querySelector('[data-c]').onclick=close;});}
 function audCsvCell(v){v=v==null?'':String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
-function audBind(){if(V!=='audit'||isLocked())return;var f=AUDV.f,re=function(){AUDV.lim=50;audList();};
+function audBind(){if(V!=='audit'||isLocked()||OPS.cur)return;var f=AUDV.f,re=function(){AUDV.lim=50;audList();};
  var q=$('auQ');if(q)q.oninput=function(){clearTimeout(AUDV.t);AUDV.t=setTimeout(function(){f.q=q.value;re();},250);};
  [['auFrom','from'],['auTo','to'],['auU','u'],['auT','type'],['auTid','tid'],['auSrc','src']].forEach(function(x){var el=$(x[0]);if(el)el.onchange=function(){f[x[1]]=el.value;re();};});
  $('auReset').onclick=function(){AUDV.f={q:'',from:'',to:'',u:'',type:'',tid:'',src:''};render();};
@@ -567,6 +567,78 @@ function lcBind(){if(V!=='live')return;var t=cur();if(!t)return;
  [].forEach.call(document.querySelectorAll('[data-lcs]'),function(b){b.onclick=function(){LC.s=b.dataset.lcs;LC.lim=30;var y=window.scrollY;render();window.scrollTo(0,y);};});
  [].forEach.call(document.querySelectorAll('[data-lcm]'),function(b){b.onclick=function(){lcDetail(t,b.dataset.lcm);};});
  if(!LC.tick)LC.tick=setInterval(function(){if(V!=='live'||document.querySelector('.dlg'))return;var ae=document.activeElement;if(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;var y=window.scrollY;render();window.scrollTo(0,y);},30000);}
+
+/* ---------------- Manajemen Operator (patch P3) ----------------
+   Operator disimpan PER HP (localStorage dxo_ops), tidak ikut backup, file kiriman, atau sinkron.
+   PIN operator disimpan sebagai PBKDF2-SHA256 dengan garam acak. PIN admin utama (dxo_pin) tetap dipakai.
+   Izin diperiksa di save(): setiap perubahan data dibandingkan per item (memakai potret Audit Log);
+   bila ada perubahan di luar wewenang peran, seluruh perubahan dibatalkan. Ini pembatasan di perangkat,
+   bukan keamanan setara server. */
+var OPS={cur:null,fail:0,until:0,ITER:60000};
+var OP_ROLES={skor:{n:'Operator Skor',d:'Input skor, koreksi skor, panggil dan pindah meja pada meja/grup yang ditugaskan.'},peserta:{n:'Operator Peserta',d:'Tambah dan ubah peserta, check-in, catat pembayaran. Tidak bisa mengubah hasil pertandingan.'},wasit:{n:'Wasit',d:'Melihat penugasan meja dan melaporkan hasil pertandingan di meja yang ditugaskan.'}};
+/* jenis perubahan (dari Audit Log) yang boleh per peran */
+var OP_ALLOW={skor:{skor_input:1,skor_ubah:1,hasil_batal:1,panggil_meja:1,meja_ubah:1},peserta:{peserta_tambah:1,peserta_ubah:1,checkin:1,pembayaran:1,antrean_ubah:1},wasit:{skor_input:1,panggil_meja:1}};
+/* aksi tombol (DX) yang boleh per peran; aksi lain yang dibungkus guard() hanya untuk admin */
+var OP_ACT={skor:{callAll:1},peserta:{addPart:1,bulk:1,importFile:1,scan:1,unwait:1,unwaitAll:1},wasit:{}};
+function opList(){try{return JSON.parse(localStorage.getItem('dxo_ops')||'[]')||[];}catch(e){return [];}}
+function opSave(L){localStorage.setItem('dxo_ops',JSON.stringify(L));}
+function opHex(b){return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
+async function opHash(pin,salt,alg){if(alg!=='sha'){try{if(window.crypto&&crypto.subtle){var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(pin)),'PBKDF2',false,['deriveBits']);
+  var bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:OPS.ITER},k,256);return {alg:'pbkdf2',h:opHex(bits)};}}catch(e){}}
+ return {alg:'sha',h:await pinHash('op|'+salt+'|'+pin)};}
+function opSalt(){var a=new Uint8Array(16);crypto.getRandomValues(a);return opHex(a.buffer);}
+function opRange(s){var out=[];String(s||'').split(/[,\s]+/).forEach(function(p){var m=p.match(/^(\d+)(?:-(\d+))?$/);if(!m)return;var a=+m[1],b=m[2]?+m[2]:a;for(var i=Math.min(a,b);i<=Math.max(a,b)&&out.length<500;i++)if(out.indexOf(i)<0)out.push(i);});return out.sort(function(a,b){return a-b;});}
+function opRangeText(L){if(!L||!L.length)return '';var r=[],s=L[0],p=L[0];for(var i=1;i<=L.length;i++){if(L[i]===p+1){p=L[i];continue;}r.push(s===p?String(s):s+'–'+p);s=p=L[i];}return r.join(', ');}
+function opScope(o){if(o.role==='peserta')return 'registrasi, check-in, pembayaran';var a=[];if(o.tables&&o.tables.length)a.push('Meja '+opRangeText(o.tables));if(o.groups&&o.groups.length)a.push('Grup '+o.groups.join(', '));return a.length?a.join(' · '):'Semua meja';}
+function isAdmin(){return !pinSet()||(UNLOCKED&&!OPS.cur);}
+function opDeny(k){if(!OPS.cur)return false;if((OP_ACT[OPS.cur.role]||{})[k])return false;toast('🚫 '+OP_ROLES[OPS.cur.role].n+' tidak berwenang untuk aksi ini.',3500,true);return true;}
+/* periksa perubahan data terhadap wewenang operator; mengembalikan alasan penolakan atau null */
+function opCheck(){var o=OPS.cur;if(!o)return null;if(!AUD.prev)return null;var A=AUD.prev,B=audSnap(db),allow=OP_ALLOW[o.role]||{},bad=null;
+ var keys={};Object.keys(A).forEach(function(k){keys[k]=1;});Object.keys(B).forEach(function(k){keys[k]=1;});
+ Object.keys(keys).some(function(k){if(A[k]===B[k])return false;var c={k:k,op:!(k in A)?'add':!(k in B)?'del':'upd'},x=audChange(c,A,B);if(!x)return false;
+  if(!allow[x.type]){bad=(AUD_LBL[x.type]||x.type);return true;}
+  var sub=k.slice(k.indexOf('|')+1);if((sub.charAt(0)==='m'||sub.charAt(0)==='k')&&((o.tables&&o.tables.length)||(o.groups&&o.groups.length))){
+   var bo=k in A?JSON.parse(A[k]):{},ao=k in B?JSON.parse(B[k]):{},inT=function(m){return m&&m.tb!=null&&o.tables&&o.tables.indexOf(+m.tb)>=0;},inG=function(m){return m&&m.group&&o.groups&&o.groups.indexOf(String(m.group))>=0;};
+   if(!(inT(bo)||inT(ao)||inG(bo)||inG(ao))){bad=(AUD_LBL[x.type]||x.type)+' di luar penugasan ('+opScope(o)+')';return true;}}
+  return false;});
+ return bad;}
+function opDenied(why){var m='🚫 Tidak disimpan: '+why+' tidak termasuk wewenang '+OP_ROLES[OPS.cur.role].n+'.';toast(m,5000,true);toast.lockUntil=Date.now()+1500;setTimeout(function(){var y=window.scrollY;render();window.scrollTo(0,y);},50);}
+function opBanner(){var o=OPS.cur;if(!o)return '';return '<div class="ldp" style="margin-bottom:12px;padding:8px 12px"><b>👤 '+esc(o.name)+'</b> · '+esc(OP_ROLES[o.role].n)+'<br><span class="mut" style="font-size:12.5px">Tugas: '+esc(opScope(o))+'. Ketuk ikon kunci untuk keluar atau ganti PIN.</span></div>';}
+function opLock(){return Date.now()<OPS.until?Math.ceil((OPS.until-Date.now())/1000):0;}
+function opFail(){OPS.fail++;try{navigator.vibrate&&navigator.vibrate(200);}catch(e){}if(OPS.fail>=5){OPS.until=Date.now()+30000;OPS.fail=0;toast('PIN salah 5×. Coba lagi dalam 30 detik.',4000);}else toast('PIN salah.');}
+function adminLogin(){if(opLock()){toast('Tunggu '+opLock()+' detik.');return;}askPin('🔓 Masukkan PIN admin',async function(v){if(!v)return;if(await pinHash(v)===localStorage.getItem('dxo_pin')){OPS.fail=0;OPS.cur=null;UNLOCKED=true;lockUI();render();toast('🔓 Mode admin');}else opFail();});}
+function opLogin(o){if(opLock()){toast('Tunggu '+opLock()+' detik.');return;}askPin('PIN '+esc(o.name),async function(v){if(!v)return;var L=opList(),x=L.find(function(y){return y.id===o.id;});if(!x||!x.active){toast('Operator tidak aktif.');return;}
+  var H=await opHash(v,x.salt,x.alg);if(H.h===x.pinH){OPS.fail=0;UNLOCKED=false;OPS.cur=x;x.lastAt=Date.now();opSave(L);lockUI();if(V==='ops'||V==='audit')setView(cur()?'jadwal':'home');else render();audEvent('operator_masuk',x.name+' masuk sebagai '+OP_ROLES[x.role].n,{module:'operator'});toast('👤 Masuk: '+x.name+' · '+OP_ROLES[x.role].n,3500);}else opFail();});}
+function opMenu(){var o=OPS.cur;dialog('<h3 style="margin:0 0 6px">'+esc(o.name)+'</h3><p class="mut" style="margin-top:0">'+esc(OP_ROLES[o.role].n)+' · '+esc(opScope(o))+'</p><div style="display:grid;gap:8px"><button data-a="out">🔒 Keluar (kunci)</button><button class="sec" data-a="pin">Ganti PIN saya</button><button class="ghost" data-a="">Batal</button></div>',
+ function(b,close){[].forEach.call(b.querySelectorAll('[data-a]'),function(x){x.onclick=function(){close();if(x.dataset.a==='out'){audEvent('operator_keluar',o.name+' keluar',{module:'operator'});OPS.cur=null;lockUI();render();toast('🔒 Terkunci — mode lihat');}else if(x.dataset.a==='pin')opSelfPin();};});});}
+function opSelfPin(){var o=OPS.cur;askPin('PIN lama',async function(v){var L=opList(),x=L.find(function(y){return y.id===o.id;});if(!x||(await opHash(v,x.salt,x.alg)).h!==x.pinH){opFail();return;}
+ askPin('PIN baru (4–8 angka)',function(a){if(!/^\d{4,8}$/.test(a)){toast('PIN harus 4–8 angka.');return;}askPin('Ulangi PIN baru',async function(b2){if(a!==b2){toast('PIN tidak sama.');return;}var s=opSalt(),H=await opHash(a,s);x.salt=s;x.alg=H.alg;x.pinH=H.h;x.pinAt=Date.now();opSave(L);OPS.cur=x;audEvent('operator_pin','PIN '+x.name+' diganti oleh operator sendiri',{module:'operator'});toast('✓ PIN diganti');});});});}
+function vOps(){var back='<button class="ghost" style="margin-bottom:10px" onclick="DX.go(\'lain\')">← Lainnya</button>';
+ if(!pinSet())return back+'<div class="card empty"><b>Pasang PIN admin dulu</b>Operator hanya bisa dibuat setelah PIN admin utama dipasang, supaya HP bisa dikunci.<div style="margin-top:12px"><button onclick="DX.pinSetup()">Pasang PIN admin</button></div></div>';
+ if(!isAdmin())return back+'<div class="card empty"><b>🔒 Hanya admin utama</b>Pengelolaan operator membutuhkan PIN admin utama.<div style="margin-top:12px"><button onclick="DX.lockTap()">Masuk</button></div></div>';
+ var L=opList();
+ return back+'<div class="card"><h2>Operator di HP ini</h2><p class="mut" style="margin-top:0">Operator masuk dengan PIN masing-masing tanpa mengetahui PIN admin. Daftar ini hanya tersimpan di HP ini dan tidak ikut backup atau sinkron. Setiap tindakan operator tercatat dengan namanya di Riwayat aktivitas.</p>'+
+  (L.length?'<div class="list">'+L.map(function(o){return '<div class="it" style="align-items:flex-start"><div class="nm grow" style="min-width:0"><b>'+esc(o.name)+(o.active?'':' <span class="pill wo">nonaktif</span>')+'</b><span class="mut" style="font-size:12px">'+esc(OP_ROLES[o.role].n)+' · '+esc(opScope(o))+(o.lastAt?' · terakhir masuk '+audTime(o.lastAt).slice(0,16):'')+'</span></div><button class="sm sec" data-ope="'+esc(o.id)+'">Ubah</button></div>';}).join('')+'</div>':'<p class="mut">Belum ada operator.</p>')+
+  '<button style="width:100%;margin-top:10px" id="opAdd">+ Tambah operator</button></div>'+
+  '<div class="card"><h2>Peran</h2>'+Object.keys(OP_ROLES).map(function(k){return '<p style="margin:6px 0"><b>'+OP_ROLES[k].n+'</b><br><span class="mut">'+OP_ROLES[k].d+'</span></p>';}).join('')+'<p style="margin:6px 0"><b>Admin utama</b><br><span class="mut">Semua fitur, termasuk pengaturan, backup/restore, Riwayat aktivitas, dan pengelolaan operator.</span></p><p style="margin:6px 0"><b>Publik</b><br><span class="mut">Mode lihat saat HP terkunci, atau link klasemen publik. Tidak bisa mengubah data.</span></p><p class="leg">Pembatasan ini berjalan di HP, bukan di server. Orang yang menguasai HP dan paham alat developer browser tetap bisa melewatinya.</p></div>';}
+function opForm(o){var isNew=!o;o=o||{name:'',role:'skor',tables:[],groups:[],active:true};
+ dialog('<h3 style="margin:0 0 8px">'+(isNew?'Tambah operator':'Ubah operator')+'</h3><label>Nama</label><input id="opN" value="'+esc(o.name)+'" maxlength="40"><label>Peran</label><select id="opR">'+Object.keys(OP_ROLES).map(function(k){return '<option value="'+k+'"'+(o.role===k?' selected':'')+'>'+OP_ROLES[k].n+'</option>';}).join('')+'</select>'+
+  '<label>Meja yang ditugaskan</label><input id="opT" placeholder="mis. 1-5, 8 (kosong = semua)" value="'+esc(opRangeText(o.tables))+'"><label>Grup yang ditugaskan</label><input id="opG" placeholder="mis. A, B (kosong = semua)" value="'+esc((o.groups||[]).join(', '))+'">'+
+  (isNew?'<label>PIN operator (4–8 angka)</label><input id="opP" type="password" inputmode="numeric" maxlength="8" autocomplete="off">':'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="opA" type="checkbox" style="width:22px;min-height:22px"'+(o.active?' checked':'')+'> Aktif</label>')+
+  '<p class="leg">Penugasan meja/grup berlaku untuk Operator Skor dan Wasit.</p><div style="display:grid;gap:8px;margin-top:10px"><button data-s>Simpan</button>'+(isNew?'':'<button class="sec" data-p>Atur ulang PIN</button><button class="ghost" data-h>Lihat riwayat aktivitasnya</button>')+'<button class="ghost" data-c>Batal</button></div>',
+  function(b,close){b.querySelector('[data-c]').onclick=close;
+   b.querySelector('[data-s]').onclick=async function(){if(!isAdmin()){toast('Hanya admin utama.');return;}var n=$('opN').value.trim();if(!n){toast('Nama wajib diisi.');return;}var L=opList();
+    if(L.some(function(x){return x.name.toLowerCase()===n.toLowerCase()&&x.id!==o.id;})){toast('Nama sudah dipakai.');return;}
+    var rec={name:n,role:$('opR').value,tables:opRange($('opT').value),groups:$('opG').value.split(/[,\s]+/).map(function(x){return x.trim().toUpperCase();}).filter(Boolean)};
+    if(isNew){var p=$('opP').value.trim();if(!/^\d{4,8}$/.test(p)){toast('PIN harus 4–8 angka.');return;}if(await pinHash(p)===localStorage.getItem('dxo_pin')){toast('PIN operator tidak boleh sama dengan PIN admin.');return;}
+     var s=opSalt(),H=await opHash(p,s);Object.assign(rec,{id:'op'+uid(),active:true,salt:s,alg:H.alg,pinH:H.h,created:Date.now(),pinAt:Date.now()});L.push(rec);opSave(L);
+     audEvent('operator_tambah','Operator ditambah: '+n+' · '+OP_ROLES[rec.role].n+' · '+opScope(rec),{module:'operator'});}
+    else{var x=L.find(function(y){return y.id===o.id;});var before=JSON.stringify({role:x.role,tables:x.tables,groups:x.groups,active:x.active,name:x.name});Object.assign(x,rec);x.active=$('opA').checked;x.updated=Date.now();opSave(L);
+     audEvent('operator_ubah','Operator diubah: '+x.name+' · '+OP_ROLES[x.role].n+' · '+opScope(x)+(x.active?'':' · NONAKTIF')+' (sebelumnya '+before+')',{module:'operator'});}
+    close();render();toast('✓ Operator disimpan');};
+   var pb=b.querySelector('[data-p]');if(pb)pb.onclick=function(){close();askPin('PIN baru untuk '+esc(o.name),function(a){if(!/^\d{4,8}$/.test(a)){toast('PIN harus 4–8 angka.');return;}askPin('Ulangi PIN baru',async function(b2){if(a!==b2){toast('PIN tidak sama.');return;}if(!isAdmin())return;var L=opList(),x=L.find(function(y){return y.id===o.id;}),s=opSalt(),H=await opHash(a,s);x.salt=s;x.alg=H.alg;x.pinH=H.h;x.pinAt=Date.now();opSave(L);audEvent('operator_pin','PIN '+x.name+' diatur ulang oleh admin',{module:'operator'});toast('✓ PIN diatur ulang');});});};
+   var hb=b.querySelector('[data-h]');if(hb)hb.onclick=function(){close();AUDV.f={q:o.name.toLowerCase(),from:'',to:'',u:'',type:'',tid:'',src:''};AUDV.all=null;setView('audit');};});}
+function opBind(){if(V!=='ops')return;var a=$('opAdd');if(a)a.onclick=function(){opForm(null);};[].forEach.call(document.querySelectorAll('[data-ope]'),function(b){b.onclick=function(){opForm(opList().find(function(x){return x.id===b.dataset.ope;}));};});}
 
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 
@@ -805,7 +877,7 @@ function roundName(size,r){var left=size/Math.pow(2,r-1);if(left===2)return 'Fin
 /* ---------------- Tampilan ---------------- */
 var V='home',F={group:'all',round:'all',st:'all',q:''};
 function setView(v){V=v;[].forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.dataset.v===v);});render();window.scrollTo(0,0);}
-var TITLES={live:'Live Center',audit:'Riwayat Aktivitas',rekap:'Rekap Musim',home:'Beranda',peserta:'Peserta',jadwal:'Input Skor',klasemen:'Klasemen',ko:'Bagan Gugur',lain:'Lainnya'};
+var TITLES={ops:'Operator',live:'Live Center',audit:'Riwayat Aktivitas',rekap:'Rekap Musim',home:'Beranda',peserta:'Peserta',jadwal:'Input Skor',klasemen:'Klasemen',ko:'Bagan Gugur',lain:'Lainnya'};
 function head(){var t=cur();$('pTitle').textContent=TITLES[V]||'DominoX';var hs=$('hSub');hs.textContent=t?(t.org?t.org+' · ':'')+t.name:'Turnamen domino';hs.style.display='';requestAnimationFrame(function(){if(hs.clientWidth<48&&hs.scrollWidth>hs.clientWidth)hs.style.display='none';});}
 
 /* ---------------- Logo DOMINOX ---------------- */
@@ -857,11 +929,11 @@ function backupWarn(){var last=+localStorage.getItem(BKEY)||0,days=(Date.now()-l
  if(!msg)return '';return '<div class="warn">'+msg+' <a href="#" onclick="DX.backup();return false">Backup sekarang</a></div>';}
 
 function render(){try{thReady(cur());}catch(e){}head();var t=cur(),h='';
- if(V==='home')h=vHome(t);else if(V==='rekap')h=vRekap();else if(V==='audit')h=vAudit();else if(!t)h=needTour();else if(V==='live')h=vLive(t);
+ if(V==='home')h=vHome(t);else if(V==='rekap')h=vRekap();else if(V==='audit')h=vAudit();else if(V==='ops')h=vOps();else if(!t)h=needTour();else if(V==='live')h=vLive(t);
  else if(V==='peserta')h=vPeserta(t);else if(V==='jadwal')h=vJadwal(t);else if(V==='klasemen')h=vKlasemen(t);else if(V==='ko')h=vKO(t);else if(V==='rekap')h=vRekap();else h=vLain(t);
  if(V==='lain'&&!t)h=vLain(null);
  if(t&&myZ(t)!=null){if(V==='home')h=vZoneHome(t);else if(V!=='lain')h=zoneBanner(t)+h;}
- $('view').innerHTML=h;bind();try{audBind();}catch(e){}try{lcBind();}catch(e){}}
+ if(OPS.cur&&V!=='ops')h=opBanner()+h;$('view').innerHTML=h;bind();try{audBind();}catch(e){}try{lcBind();}catch(e){}try{opBind();}catch(e){}}
 function vZoneHome(t){var z=myZ(t),gs=zGroups(t,z),Pz=zProg(t,z),h=zoneBanner(t);
  h+='<div class="card"><h2>'+esc(t.name)+'</h2><p class="mut" style="margin-top:0">'+esc(zName(t,z))+' · '+gs.length+' grup · '+t.parts.filter(function(p){return p.zone===z;}).length+' pasangan</p><div class="list">'+gs.map(function(g){var gm=(t.matches||[]).filter(function(m){return m.stage==='group'&&m.group===g;});return '<div class="it"><div class="nm"><b>Grup '+esc(g)+'</b><span class="mut">'+gm.filter(isDone).length+'/'+gm.length+' partai</span></div></div>';}).join('')+'</div>'+
   '<p style="margin:10px 0 0"><b>Bagan zona:</b> '+(Pz.champ?'selesai · Juara '+esc(pname(t,Pz.champ)):Pz.ko?'berjalan ('+koProgK(t,(t.kos||[])[z])+' partai)':'belum dibuat')+'</p>'+
@@ -1132,7 +1204,7 @@ function vKO(t){if(t.format==='ko'&&!t.ko)return '<div class="card empty"><b>Bag
  return h+staleBox(t,t.ko,'')+koSection(t,t.ko,'',t.format!=='ko');}
 
 function vLain(t){var all=vLainAll(t),w=all.split('<div class="card"><h2>'),top=w.shift(),G={bagikan:[],data:[],atur:[]},
-  ORD=['Live Center','Bagikan ke grup WA','Technical','ID card','Flyer','Laporan','Layar TV','Rekap','Backup','Sinkron online','Kirim','Terima','Google Drive','Riwayat','Suara pemanggil','Wasit','Tema','PIN','Pembaca skor','Mode offline','Tentang'];
+  ORD=['Live Center','Bagikan ke grup WA','Technical','ID card','Flyer','Laporan','Layar TV','Rekap','Backup','Sinkron online','Kirim','Terima','Google Drive','Riwayat','Suara pemanggil','Wasit','Tema','Operator','PIN','Pembaca skor','Mode offline','Tentang'];
  w.forEach(function(c){var tt=c.slice(0,c.indexOf('</h2>')).replace(/<[^>]+>/g,''),k=/Live Center|Bagikan ke grup|Flyer|Laporan|Layar TV|Rekap|Technical|ID card/.test(tt)?'bagikan':/Backup|Kirim|Terima|Google Drive|Sinkron|Riwayat/.test(tt)?'data':'atur';
   var o=ORD.findIndex(function(x){return tt.indexOf(x)>=0;});G[k].push({o:o<0?99:o,h:'<div class="card"><h2>'+c});});
  var ls=F.ls||'bagikan',TABS=[['bagikan','Bagikan & cetak'],['data','Data & backup'],['atur','Pengaturan']];
@@ -1158,6 +1230,7 @@ function vLainAll(t){var h=backupWarn();
  else h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>Terima dari HP lain</h2><button class="sec" style="width:100%" onclick="DX.recvTour()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Terima turnamen dari file</button></div>';
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live Center</h2><p class="mut" style="margin-top:0">Pantau semua meja dalam satu halaman: partai berjalan, menunggu, selesai, terlambat, antrean, dan progres turnamen.</p><button class="sec" style="width:100%" onclick="DX.go(\'live\')">Buka Live Center</button></div>';
  h+=gdCard();
+ h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 11l2 2 3-4"/></svg>Operator & hak akses</h2><p class="mut" style="margin-top:0">Buat akun petugas (operator skor, operator peserta, wasit) dengan PIN masing-masing, tanpa membagikan PIN admin.</p><button class="sec" style="width:100%" onclick="DX.go(\'ops\')">Kelola operator</button></div>';
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Riwayat aktivitas</h2><p class="mut" style="margin-top:0">Siapa mengubah apa dan kapan: skor, meja, peserta, jadwal, backup, dan sinkron. Hanya untuk admin.</p><button class="sec" style="width:100%" onclick="DX.go(\'audit\')">Buka riwayat</button></div>';
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>Backup & Pulihkan</h2><p class="mut">Semua data hanya ada di perangkat ini. Backup rutin ke file, simpan di Google Drive atau kirim ke WA sendiri.</p>'+
   '<div class="row"><button class="grow" onclick="DX.backup()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Backup semua</button><button class="sec grow" onclick="DX.restorePick()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 20h14"/></svg>Pulihkan dari file</button></div><input id="rFile" type="file" accept=".json,application/json" style="display:none"></div>';
@@ -2976,24 +3049,28 @@ function themeCard(){return '<div class="card"><h2><svg class="ic" viewBox="0 0 
 /* ---------------- PIN admin (mode lihat) ---------------- */
 var UNLOCKED=false;
 function pinSet(){return !!localStorage.getItem('dxo_pin');}
-function isLocked(){return pinSet()&&!UNLOCKED;}
+function isLocked(){return pinSet()&&!UNLOCKED&&!OPS.cur;}
 async function pinHash(pin){var txt='dxo|'+pin;try{if(window.crypto&&crypto.subtle){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}}catch(e){}
  var h=5381;for(var i=0;i<txt.length;i++)h=((h<<5)+h+txt.charCodeAt(i))|0;return 'f'+(h>>>0).toString(16);}
 var LOCK_I='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',UNLOCK_I='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>',OFF_I='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M14 10.2a10 10 0 0 1 5 2.7M2 9.3a14 14 0 0 1 4.3-2.8M10.7 5a14 14 0 0 1 11.3 4.3"/><circle cx="12" cy="20" r=".8"/></svg>';
-function lockUI(){document.body.classList.toggle('locked',isLocked());var b=document.getElementById('lockBtn');if(b){b.innerHTML=pinSet()?(isLocked()?LOCK_I:UNLOCK_I):OFF_I;b.title=pinSet()?(isLocked()?'Mode lihat — ketuk untuk masuk admin':'Admin — ketuk untuk mengunci'):'Mode offline';}undoBtn();}
+function lockUI(){document.body.classList.toggle('locked',isLocked());var b=document.getElementById('lockBtn');if(b){b.innerHTML=pinSet()?(isLocked()?LOCK_I:UNLOCK_I):OFF_I;b.title=pinSet()?(isLocked()?'Mode lihat — ketuk untuk masuk':OPS.cur?'Operator '+OPS.cur.name+' — ketuk untuk keluar':'Admin — ketuk untuk mengunci'):'Mode offline';}document.body.classList.toggle('opmode',!!OPS.cur);undoBtn();}
 function askPin(title,cb){dialog('<h3 style="margin:0 0 8px">'+title+'</h3><input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="PIN" style="font-size:24px;text-align:center;letter-spacing:8px"><div class="row" style="margin-top:12px"><button class="ghost grow" data-c>Batal</button><button class="grow" data-ok>OK</button></div>',
  function(b,close){var i=b.querySelector('#pinIn');setTimeout(function(){i.focus();},60);b.querySelector('[data-c]').onclick=close;var go=function(){var v=i.value.trim();close();cb(v);};b.querySelector('[data-ok]').onclick=go;i.addEventListener('keydown',function(e){if(e.key==='Enter')go();});});}
 function guard(){if(isLocked()){toast('🔒 Mode lihat. Ketuk 🔒 di kanan atas dan masukkan PIN admin.',3500);return true;}return false;}
 DX.lockTap=function(){if(!pinSet()){toast('PIN admin belum dipasang. Atur di ☰ Lainnya → PIN admin.');return;}
+ if(OPS.cur){opMenu();return;}
  if(!isLocked()){UNLOCKED=false;lockUI();render();toast('🔒 Terkunci — mode lihat');return;}
- askPin('🔓 Masukkan PIN admin',async function(v){if(!v)return;if(await pinHash(v)===localStorage.getItem('dxo_pin')){UNLOCKED=true;lockUI();render();toast('🔓 Mode admin');}else{try{navigator.vibrate&&navigator.vibrate(200);}catch(e){}toast('PIN salah.');}});};
-DX.pinSetup=function(){var has=pinSet();
+ var act=opList().filter(function(o){return o.active;});if(!act.length){adminLogin();return;}
+ dialog('<h3 style="margin:0 0 8px">Masuk sebagai</h3><div style="display:grid;gap:8px"><button data-who="">Admin utama</button>'+act.map(function(o){return '<button class="sec" data-who="'+esc(o.id)+'">'+esc(o.name)+' · '+esc(OP_ROLES[o.role].n)+'</button>';}).join('')+'<button class="ghost" data-c>Batal</button></div>',
+  function(b,close){b.querySelector('[data-c]').onclick=close;[].forEach.call(b.querySelectorAll('[data-who]'),function(x){x.onclick=function(){close();var id=x.dataset.who;if(!id)adminLogin();else opLogin(act.find(function(o){return o.id===id;}));};});});};
+DX.pinSetup=function(){if(OPS.cur){toast('🚫 Hanya admin utama.');return;}var has=pinSet();
  var doSet=function(){askPin('PIN baru (4–8 angka)',function(a){if(!/^\d{4,8}$/.test(a)){toast('PIN harus 4–8 angka.');return;}askPin('Ulangi PIN baru',async function(b2){if(a!==b2){toast('PIN tidak sama.');return;}localStorage.setItem('dxo_pin',await pinHash(a));UNLOCKED=true;lockUI();render();toast('✓ PIN dipasang. Ketuk 🔓 untuk mengunci.',4000);});});};
  if(!has){doSet();return;}
  askPin('Masukkan PIN lama',async function(v){if(await pinHash(v)!==localStorage.getItem('dxo_pin')){toast('PIN salah.');return;}
   dialog('<h3 style="margin:0 0 10px">PIN admin</h3><div style="display:grid;gap:8px"><button data-a="ch">Ganti PIN</button><button class="danger" data-a="rm">Hapus PIN</button><button class="ghost" data-a="">Batal</button></div>',function(b,close){[].forEach.call(b.querySelectorAll('[data-a]'),function(x){x.onclick=function(){close();if(x.dataset.a==='ch')doSet();else if(x.dataset.a==='rm'){localStorage.removeItem('dxo_pin');UNLOCKED=false;lockUI();render();toast('PIN dihapus.');}};});});});};
 /* tombol pengubah data dikunci saat mode lihat */
-['syJoin','syToggle','__zone__','koRebuild','liveDraw','ldNext','ldAuto','ldAll','ldEnd','refAdd','refTb','refEdit','unwaitAll','scan','tmRules','annSave','stepSkip','stepDone','unwait','delWait','tableSetup','drawLots','addLate','koEdit','woAbsent','roundTimes','sponsors','presets','seasonEdit','gdRestore','gdSetup','newTour','saveSet','delTour','addPart','bulk','draw','makeSched','resetSched','makeKOD','makeKO','resetKO','restorePick','recvTour','importFile','setTables','callAll','flyerSetup'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(guard()||zoneDeny(k))return;return f.apply(this,arguments);};});
+['syJoin','syToggle','__zone__','koRebuild','liveDraw','ldNext','ldAuto','ldAll','ldEnd','refAdd','refTb','refEdit','unwaitAll','scan','tmRules','annSave','stepSkip','stepDone','unwait','delWait','tableSetup','drawLots','addLate','koEdit','woAbsent','roundTimes','sponsors','presets','seasonEdit','gdRestore','gdSetup','newTour','saveSet','delTour','addPart','bulk','draw','makeSched','resetSched','makeKOD','makeKO','resetKO','restorePick','recvTour','importFile','setTables','callAll','flyerSetup'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(guard()||zoneDeny(k)||opDeny(k))return;return f.apply(this,arguments);};});
+['backup','gdNow','sendTour','sendZone','pubOn','pubOff','pubNow','zoneExit','theme','themeSetup','syNow','gdSetup','restorePick','recvTour'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(opDeny(k))return;return f.apply(this,arguments);};});
 var _saveScore=saveScore;saveScore=function(){if(guard())return;return _saveScore.apply(this,arguments);};
 $('lockBtn').onclick=function(){DX.lockTap();};$('undoBtn').onclick=doUndo;
 
@@ -3001,7 +3078,7 @@ $('lockBtn').onclick=function(){DX.lockTap();};$('undoBtn').onclick=doUndo;
 $('menuBtn').onclick=drawer;try{$('tbLogo').innerHTML=logoSVG(40);}catch(e){}
 [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){setView(b.dataset.v);};});
 load();if(!cur()&&db.tours[0])db.cur=db.tours[0].id;
-window.__dxo={audit:{withLog:function(o,l){return isLocked()?Promise.reject(new Error('terkunci')):audWithLog(o,l);},verify:function(){return isLocked()?Promise.reject(new Error('terkunci')):audVerify();},all:function(){return isLocked()?Promise.reject(new Error('terkunci')):audAll('log');},imported:function(){return isLocked()?Promise.reject(new Error('terkunci')):audAll('imp');},exportLog:function(){return isLocked()?Promise.reject(new Error('terkunci')):audExport();},status:function(){return {err:AUD.err,last:AUD.last,mem:AUD.mem.length};},flush:function(){return AUD.q;}},get db(){return db;},standings:standings,resolveKO:resolveKO,buildKO:buildKO,genSchedule:genSchedule,drawGroups:drawGroups,save:save,render:render};
+window.__dxo={audit:{withLog:function(o,l){return (isLocked()||OPS.cur)?Promise.reject(new Error('terkunci')):audWithLog(o,l);},verify:function(){return (isLocked()||OPS.cur)?Promise.reject(new Error('terkunci')):audVerify();},all:function(){return (isLocked()||OPS.cur)?Promise.reject(new Error('terkunci')):audAll('log');},imported:function(){return (isLocked()||OPS.cur)?Promise.reject(new Error('terkunci')):audAll('imp');},exportLog:function(){return (isLocked()||OPS.cur)?Promise.reject(new Error('terkunci')):audExport();},status:function(){return {err:AUD.err,last:AUD.last,mem:AUD.mem.length};},flush:function(){return AUD.q;}},get db(){return db;},standings:standings,resolveKO:resolveKO,buildKO:buildKO,genSchedule:genSchedule,drawGroups:drawGroups,save:save,render:render};
 lockUI();setView(cur()?'jadwal':'home');
 if(location.hash==='#tv')tvEnter();
 })();
