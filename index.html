@@ -319,7 +319,7 @@ var UNDO=[],lastJSON=null;
 function load(){try{db=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){db=null;}
  if(!db||!Array.isArray(db.tours))db={v:1,tours:[],cur:null};lastJSON=JSON.stringify(db);UNDO=[];if(typeof undoBtn==='function')undoBtn();audReset();}
 function save(silent){var js=JSON.stringify(db),audCh=lastJSON!==js;if(!silent&&audCh&&lastJSON&&typeof OPS!=='undefined'&&OPS.cur){var why=null;try{why=opCheck();}catch(e){why='perubahan tidak dikenali';}if(why){db=JSON.parse(lastJSON);opDenied(why);return;}}if(lastJSON&&lastJSON!==js){try{if(!localStorage.getItem(CKEY))localStorage.setItem(CKEY,String(Date.now()));}catch(e){}}if(!silent&&lastJSON&&lastJSON!==js){var ue=null;try{ue=undoMake(lastJSON);}catch(e){ue=null;AUD.snapCache=null;}UNDO.push(ue||{j:lastJSON,at:Date.now()});if(UNDO.length>30)UNDO.shift();}lastJSON=js;
- try{localStorage.setItem(KEY,js);}catch(e){alert('Gagal menyimpan ke perangkat: '+e.message+'\nSegera lakukan Backup.');}undoBtn();if(!silent&&typeof gdSchedule==='function')gdSchedule();if(typeof syKick==='function'&&db&&db.tours&&db.tours.some(function(x){return x.sync;}))syKick();if(audCh||(AUD.src&&AUD.src.force))audTrack(silent);else AUD.src=null;}
+ try{localStorage.setItem(KEY,js);localStorage.setItem('dxo_savedat',String(Date.now()));}catch(e){alert('Gagal menyimpan ke perangkat: '+e.message+'\nSegera lakukan Backup.');}undoBtn();if(!silent&&typeof gdSchedule==='function')gdSchedule();if(typeof syKick==='function'&&db&&db.tours&&db.tours.some(function(x){return x.sync;}))syKick();if(audCh||(AUD.src&&AUD.src.force))audTrack(silent);else AUD.src=null;}
 function undoBtn(){var b=document.getElementById('undoBtn');if(b)b.style.display=UNDO.length&&!isLocked()&&!OPS.cur?'':'none';}
 function doUndo(){if(!UNDO.length||isLocked()||OPS.cur)return;var u=UNDO.pop();
  if(!u.j){var r=undoApply(u),js=JSON.stringify(db);lastJSON=js;try{localStorage.setItem(KEY,js);}catch(e){alert('Gagal menyimpan ke perangkat: '+e.message);}undoBtn();
@@ -339,7 +339,7 @@ function pname(t,id){var p=P(t,id);return p?p.name+(p.dq?' (DQ)':''):(id?'?':'�
    orang yang menguasai perangkat tetap bisa menulis ulang seluruh rantai. */
 var AUD={ready:null,db:null,q:Promise.resolve(),last:null,prev:null,src:null,err:'',mem:[],MAX:10000,PRUNE:1000,VMAX:2000,CMAX:40};
 var AUD_SKIP={timeUp:1};
-var AUD_LBL={turnamen_baru:'Turnamen dibuat',turnamen_hapus:'Turnamen dihapus',peserta_tambah:'Peserta ditambah',peserta_hapus:'Peserta dihapus',peserta_ubah:'Data peserta diubah',checkin:'Check-in',pembayaran:'Pembayaran',grup_zona:'Grup/zona diubah',pelanggaran:'Pelanggaran',skor_input:'Skor diisi',skor_ubah:'Skor diubah',hasil_batal:'Hasil dibatalkan',panggil_meja:'Partai dipanggil ke meja',meja_ubah:'Meja diubah',jadwal_buat:'Jadwal dibuat',jadwal_hapus:'Jadwal dihapus',jadwal_ubah:'Jadwal diubah',bagan_buat:'Bagan KO dibuat',bagan_hapus:'Bagan KO dihapus',bagan_ubah:'Bagan KO diubah',klasemen_ubah:'Pengaturan klasemen/undian',konfigurasi_ubah:'Konfigurasi diubah',antrean_ubah:'Antrean diubah',sinkron_ubah:'Pengaturan sinkron',publik_ubah:'Link publik',rekap_ubah:'Rekap musim',undo:'Undo',restore:'Restore',backup:'Backup',terima_file:'Terima file',sinkron_masuk:'Sinkron masuk',sinkron_gabung:'Gabung sinkron',lain:'Perubahan lain',verifikasi_riwayat:'Periksa riwayat',ekspor_riwayat:'Ekspor riwayat',operator_masuk:'Operator masuk',operator_keluar:'Operator keluar',operator_tambah:'Operator ditambah',operator_ubah:'Operator diubah',operator_pin:'PIN operator',konflik_skor:'Konflik skor',konflik_selesai:'Konflik diputuskan'};
+var AUD_LBL={turnamen_baru:'Turnamen dibuat',turnamen_hapus:'Turnamen dihapus',peserta_tambah:'Peserta ditambah',peserta_hapus:'Peserta dihapus',peserta_ubah:'Data peserta diubah',checkin:'Check-in',pembayaran:'Pembayaran',grup_zona:'Grup/zona diubah',pelanggaran:'Pelanggaran',skor_input:'Skor diisi',skor_ubah:'Skor diubah',hasil_batal:'Hasil dibatalkan',panggil_meja:'Partai dipanggil ke meja',meja_ubah:'Meja diubah',jadwal_buat:'Jadwal dibuat',jadwal_hapus:'Jadwal dihapus',jadwal_ubah:'Jadwal diubah',bagan_buat:'Bagan KO dibuat',bagan_hapus:'Bagan KO dihapus',bagan_ubah:'Bagan KO diubah',klasemen_ubah:'Pengaturan klasemen/undian',konfigurasi_ubah:'Konfigurasi diubah',antrean_ubah:'Antrean diubah',sinkron_ubah:'Pengaturan sinkron',publik_ubah:'Link publik',rekap_ubah:'Rekap musim',undo:'Undo',restore:'Restore',backup:'Backup',terima_file:'Terima file',sinkron_masuk:'Sinkron masuk',sinkron_gabung:'Gabung sinkron',lain:'Perubahan lain',verifikasi_riwayat:'Periksa riwayat',ekspor_riwayat:'Ekspor riwayat',operator_masuk:'Operator masuk',operator_keluar:'Operator keluar',operator_tambah:'Operator ditambah',operator_ubah:'Operator diubah',operator_pin:'PIN operator',konflik_skor:'Konflik skor',konflik_selesai:'Konflik diputuskan',nama_hp:'Nama HP'};
 var AUD_PRI=['hasil_batal','skor_ubah','skor_input','turnamen_hapus','turnamen_baru','peserta_hapus','peserta_tambah','pelanggaran','grup_zona','peserta_ubah','pembayaran','checkin','bagan_hapus','bagan_buat','jadwal_hapus','jadwal_buat','jadwal_ubah','bagan_ubah','meja_ubah','klasemen_ubah','konfigurasi_ubah','rekap_ubah','sinkron_ubah','publik_ubah','panggil_meja','antrean_ubah','lain'];
 function idbReq(r){return new Promise(function(res,rej){r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
 function idbDone(tx){return new Promise(function(res,rej){tx.oncomplete=function(){res();};tx.onerror=function(){rej(tx.error);};tx.onabort=function(){rej(tx.error||new Error('dibatalkan'));};});}
@@ -451,7 +451,7 @@ var AUDV={all:null,loading:false,f:{q:'',from:'',to:'',u:'',type:'',tid:'',src:'
 var AUD_F={sa:'Skor A',sb:'Skor B',st:'Status',tb:'Meja',live:'Sedang main',calledAt:'Dipanggil',startedAt:'Mulai',at:'Waktu hasil',dur:'Durasi',ref:'Wasit',round:'Babak',no:'No. partai',group:'Grup',zone:'Zona',a:'Pasangan A',b:'Pasangan B',pa:'Pasangan A',pb:'Pasangan B',a0:'Pasangan A',b0:'Pasangan B',w:'Pemenang',name:'Nama',p1:'Pemain 1',p2:'Pemain 2',club:'Klub',seed:'Unggulan',here:'Hadir',hereAt:'Waktu hadir',paid:'Lunas',paidAt:'Waktu bayar',paidAmt:'Jumlah bayar',payM:'Cara bayar',dq:'Diskualifikasi',subs:'Ganti pemain'};
 var AUD_ST={pending:'Belum main',done:'Selesai',woa:'WO (A tidak hadir)',wob:'WO (B tidak hadir)',wo2:'WO (keduanya)'};
 var AUD_ROLE={admin:'Admin',terkunci:'Mode lihat',tanpa_pin:'Tanpa PIN',op_skor:'Operator Skor',op_peserta:'Operator Peserta',op_wasit:'Wasit'};
-function audWho(e){var a=e.actor||{},s=a.name?a.name+' ('+(AUD_ROLE[a.role]||a.role)+')':(AUD_ROLE[a.role]||a.role||'?');if(a.zone!=null)s+=' · Zona '+(+a.zone+1);s+=' · '+(e.dev===devId()?'HP ini':'HP '+String(e.dev||'?').slice(-4));return s;}
+function audWho(e){var a=e.actor||{},s=a.name?a.name+' ('+(AUD_ROLE[a.role]||a.role)+')':(AUD_ROLE[a.role]||a.role||'?');if(a.zone!=null)s+=' · Zona '+(+a.zone+1);s+=' · '+(e.dev===devId()?(devName()?devName()+' (HP ini)':'HP ini'):devLabel(e.dev));return s;}
 function audTime(ts){var d=new Date(ts),p=function(n){return ('0'+n).slice(-2);};return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
 function audTour(tid){var t=(db.tours||[]).find(function(x){return x.id===tid;});return t?t.name:(tid?'(turnamen '+tid+')':'');}
 function audVal(f,v){if(v===null||v===undefined||v==='')return '—';if(v&&typeof v==='object'&&v._dipotong)return '(data besar, '+Math.round(v.ukuran/1024)+' KB, tidak disalin)';
@@ -732,6 +732,105 @@ function kfInitBase(t){var room=t.sync.room;SY.kfb=SY.kfb||{};if(SY.kfb[room])re
 /* putuskan satu partai kiriman: 'apply' | 'keep' | 'conflict' */
 function kfDecide(L,R,base){if(base===undefined)return 'legacy';var rl=kfRh(L),rr=kfRh(R);if(rl===rr)return 'legacy';if(rr===base)return 'keep';if(rl===base)return 'apply';return 'conflict';}
 function kfTag(k){return k==='K:ko'?'ko':k==='K:kop'?'kop':'kos'+k.split(':')[2];}
+
+/* ---------------- Pemulihan aman (patch P4c) ----------------
+   - Isi backup/file dicek dulu sebelum dipulihkan (bkCheck).
+   - Sebelum restore, terima file, gabung sinkron, hapus turnamen, dan kembalikan salinan,
+     seluruh data HP disimpan sebagai salinan pengaman di IndexedDB "dominox_safe" (5 terakhir).
+   - Setelah data lama dipulihkan, sinkron turnamen itu dimatikan di HP ini agar data lama
+     tidak terkirim dan menimpa HP lain; admin bisa menyalakannya lagi. */
+var SAFE={ready:null,MAX:5};
+function safeOpen(){if(SAFE.ready)return SAFE.ready;SAFE.ready=new Promise(function(res){try{if(!window.indexedDB){res(null);return;}var r=indexedDB.open('dominox_safe',1);
+ r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains('snap'))r.result.createObjectStore('snap',{keyPath:'id'});};r.onsuccess=function(){res(r.result);};r.onerror=function(){res(null);};}catch(e){res(null);}});return SAFE.ready;}
+function safeSum(D){return (D.tours||[]).map(function(t){var M=t.matches||[];return {name:t.name,p:(t.parts||[]).length,m:M.length,d:M.filter(function(m){return m.st&&m.st!=='pending';}).length};});}
+async function safeAll(){var d=await safeOpen();if(!d)return [];var L=await idbReq(d.transaction('snap').objectStore('snap').getAll());return L.sort(function(a,b){return b.at-a.at;});}
+async function safeSnap(reason,note){var d=await safeOpen();if(!d)return null;var js=JSON.stringify(db),e={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),reason:reason,note:note||'',dev:devId(),size:js.length,sum:safeSum(db),db:js};
+ var tx=d.transaction('snap','readwrite');tx.objectStore('snap').put(e);await idbDone(tx);var L=await safeAll();if(L.length>SAFE.MAX){var tx2=d.transaction('snap','readwrite');L.slice(SAFE.MAX).forEach(function(x){tx2.objectStore('snap').delete(x.id);});await idbDone(tx2);}return e.id;}
+/* tunggu maksimal 4 detik; bila gagal, tanya pengguna apakah tetap lanjut */
+async function safeSnapT(reason,note){var id=null;try{id=await Promise.race([safeSnap(reason,note),new Promise(function(r){setTimeout(function(){r(null);},4000);})]);}catch(e){id=null;}
+ if(id)return true;return await confirmBox('Salinan pengaman tidak bisa dibuat di HP ini (penyimpanan penuh atau tidak didukung). Tetap lanjutkan tanpa salinan pengaman?','Tetap lanjutkan');}
+/* pemeriksaan isi backup */
+function bkCheck(d,o){var err=[],warn=[],add=function(a,m){if(a.indexOf(m)<0&&a.length<12)a.push(m);};
+ if(!d||typeof d!=='object'||!Array.isArray(d.tours)){err.push('Bukan file backup DominoX Offline (daftar turnamen tidak ditemukan).');return {err:err,warn:warn};}
+ if(o&&o.v>1)add(warn,'File dibuat oleh versi aplikasi yang lebih baru; sebagian data mungkin tidak dikenali.');
+ if(!d.tours.length)add(warn,'Backup tidak berisi turnamen.');
+ var tids={};d.tours.forEach(function(t,i){var nm=(t&&t.name)||('Turnamen #'+(i+1));if(!t||typeof t!=='object'||!t.id){add(err,nm+': tidak punya ID.');return;}
+  if(tids[t.id])add(err,'ID turnamen ganda: '+nm+'.');tids[t.id]=1;
+  if(!Array.isArray(t.parts)){add(err,nm+': daftar peserta rusak.');return;}if(t.matches!=null&&!Array.isArray(t.matches)){add(err,nm+': jadwal rusak.');return;}
+  var pid={},noid=0,dup=0;t.parts.forEach(function(p){if(!p||!p.id){noid++;return;}if(pid[p.id])dup++;pid[p.id]=1;});
+  if(noid)add(err,nm+': '+noid+' peserta tanpa ID.');if(dup)add(warn,nm+': '+dup+' peserta dengan ID ganda.');
+  var mid={},mnoid=0,mdup=0,miss=0,bad=0;(t.matches||[]).forEach(function(m){if(!m||!m.id){mnoid++;return;}if(mid[m.id])mdup++;mid[m.id]=1;if((m.a&&!pid[m.a])||(m.b&&!pid[m.b]))miss++;
+   if(m.st&&m.st!=='pending'&&((m.sa!=null&&m.sa!==''&&isNaN(+m.sa))||(m.sb!=null&&m.sb!==''&&isNaN(+m.sb))))bad++;});
+  if(mnoid)add(err,nm+': '+mnoid+' partai tanpa ID.');if(mdup)add(err,nm+': '+mdup+' partai dengan ID ganda.');if(miss)add(warn,nm+': '+miss+' partai merujuk peserta yang tidak ada.');if(bad)add(warn,nm+': '+bad+' skor bukan angka.');
+  [['Bagan KO',t.ko],['Bagan kedua',t.kop]].concat((Array.isArray(t.kos)?t.kos:[]).map(function(K,z){return ['Bagan zona '+(z+1),K];})).forEach(function(x){if(x[1]&&!Array.isArray(x[1].rounds))add(err,nm+': '+x[0]+' rusak.');});});
+ return {err:err,warn:warn};}
+function bkSumHTML(d,chk){var S=safeSum(d),p=0,m=0,dn=0;S.forEach(function(x){p+=x.p;m+=x.m;dn+=x.d;});
+ return '<p style="margin:0 0 8px;font-size:13.5px">'+S.length+' turnamen · '+p+' peserta · '+m+' partai ('+dn+' sudah ada hasil)</p>'+(chk&&chk.warn.length?'<div class="warn" style="margin:0 0 8px;font-size:12.5px">⚠ '+chk.warn.map(esc).join('<br>⚠ ')+'</div>':'');}
+function bkErr(chk,title){dialog('<h3 style="margin:0 0 6px">'+esc(title||'File tidak bisa dipulihkan')+'</h3><p class="mut" style="margin-top:0">Data di HP ini tidak diubah. Masalah yang ditemukan:</p><div class="warn" style="font-size:13px">'+chk.err.map(esc).join('<br>')+'</div><button style="width:100%;margin-top:10px" data-c>Tutup</button>',function(b,close){b.querySelector('[data-c]').onclick=close;});}
+/* matikan sinkron turnamen yang baru dipulihkan dari data lama */
+function safeSyncOff(tours){var n=[];(tours||[]).forEach(function(t){if(t&&t.sync&&t.sync.room&&!localStorage.getItem('dxo_syoff_'+t.sync.room)){try{localStorage.setItem('dxo_syoff_'+t.sync.room,'1');}catch(e){}n.push(t.name);}});return n;}
+function safeSyncMsg(n){return n.length?' Sinkron online untuk '+n.join(', ')+' dimatikan di HP ini agar data lama tidak menimpa HP lain; nyalakan lagi di Lainnya → Data & backup bila memang ingin mengirim.':'';}
+var SAFE_R={restore:'Sebelum restore',terima_file:'Sebelum terima file',gabung_sinkron:'Sebelum gabung sinkron',hapus_turnamen:'Sebelum hapus turnamen',kembalikan:'Sebelum kembalikan salinan'};
+function safeCard(){return '<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Salinan pengaman</h2><p class="mut" style="margin-top:0">Dibuat otomatis sebelum restore, terima file, gabung sinkron, dan hapus turnamen (5 terakhir, hanya di HP ini). Pakai bila restore ternyata salah file.</p><div id="safeList"><p class="mut">Memuat…</p></div></div>';}
+async function safeFill(){var el=$('safeList');if(!el)return;var L=await safeAll();if(!$('safeList'))return;
+ el.innerHTML=L.length?'<div class="list">'+L.map(function(e){var p=0,m=0,dn=0;(e.sum||[]).forEach(function(x){p+=x.p;m+=x.m;dn+=x.d;});return '<div class="it" style="align-items:flex-start"><div class="nm grow" style="min-width:0"><b>'+esc(SAFE_R[e.reason]||e.reason)+'</b><span class="mut" style="font-size:12px">'+audTime(e.at).slice(0,16)+' · '+(e.sum||[]).length+' turnamen · '+p+' peserta · '+dn+'/'+m+' hasil'+(e.note?'<br>'+esc(e.note):'')+'</span></div><div style="display:grid;gap:6px"><button class="sm sec" data-safer="'+esc(e.id)+'">Kembalikan</button><button class="sm ghost" data-safed="'+esc(e.id)+'">Unduh</button></div></div>';}).join('')+'</div>':'<p class="mut" style="margin:0">Belum ada salinan pengaman.</p>';
+ [].forEach.call(el.querySelectorAll('[data-safer]'),function(b){b.onclick=function(){safeRestore(b.dataset.safer);};});
+ [].forEach.call(el.querySelectorAll('[data-safed]'),function(b){b.onclick=async function(){var e=(await safeAll()).find(function(x){return x.id===b.dataset.safed;});if(!e)return;dl(new Blob(['{"app":"dominox-offline","v":1,"at":"'+new Date(e.at).toISOString()+'","db":'+e.db+'}'],{type:'application/json'}),'dominox-salinan-'+stamp()+'.json');};});}
+async function safeRestore(id){if(guard()||(typeof opDeny==='function'&&opDeny('safeRestore')))return;var e=(await safeAll()).find(function(x){return x.id===id;});if(!e)return;
+ if(!(await confirmBox('Kembalikan SEMUA data di HP ini ke kondisi '+audTime(e.at).slice(0,16)+' ('+(SAFE_R[e.reason]||e.reason)+')? Data saat ini disimpan dulu sebagai salinan pengaman.','Kembalikan')))return;
+ var D;try{D=JSON.parse(e.db);}catch(x){toast('Salinan rusak.');return;}var chk=bkCheck(D);if(chk.err.length){bkErr(chk,'Salinan tidak bisa dipakai');return;}
+ if(!(await safeSnapT('kembalikan','Kondisi sebelum mengembalikan salinan '+audTime(e.at).slice(0,16))))return;
+ db={v:1,tours:D.tours,cur:D.cur||null,seasons:D.seasons||[]};if(!cur())db.cur=db.tours[0]?db.tours[0].id:null;var off=safeSyncOff(db.tours);
+ audSrc('restore','Kembalikan salinan pengaman '+audTime(e.at).slice(0,16)+' ('+(SAFE_R[e.reason]||e.reason)+')');save();render();
+ toast('✓ Data dikembalikan ke '+audTime(e.at).slice(0,16)+'.'+safeSyncMsg(off),off.length?9000:4000);}
+
+/* ---------------- Status & riwayat sinkron, data peserta (patch P4d) ----------------
+   - Nama HP (dxo_devname) ikut terkirim agar HP lain bisa menampilkan nama, bukan kode.
+   - Setiap kiriman membawa "sidik" hasil pertandingan; HP yang tidak sedang mengubah data
+     membandingkan sidiknya dengan HP lain untuk memperingatkan bila data berbeda.
+   - Riwayat sinkron (dxo_syhist, 60 terakhir) dan daftar HP lain (dxo_peers) disimpan per HP.
+   - Data peserta digabung per peserta dengan basis (rp|id), sehingga check-in/bayar di dua HP
+     bersamaan tidak saling menghapus. */
+function devName(){try{return localStorage.getItem('dxo_devname')||'';}catch(e){return '';}}
+function syPeers(){try{return JSON.parse(localStorage.getItem('dxo_peers')||'{}')||{};}catch(e){return {};}}
+function syPeerSet(room,dev,pl){if(!dev||dev===devId())return;var P=syPeers(),k=room+'|'+dev,o=P[k]||{};o.room=room;o.dev=dev;o.at=Date.now();if(pl.dn)o.dn=pl.dn;if(pl.dg)o.dg=pl.dg;if(pl.fz!=null)o.fz=pl.fz;P[k]=o;try{localStorage.setItem('dxo_peers',JSON.stringify(P));}catch(e){}}
+function devLabel(dev){if(dev===devId())return (devName()||'HP ini')+' (HP ini)';var P=syPeers();for(var k in P)if(P[k].dev===dev&&P[k].dn)return P[k].dn;return 'HP '+String(dev||'?').slice(-4);}
+function syHist(){try{return JSON.parse(localStorage.getItem('dxo_syhist')||'[]')||[];}catch(e){return [];}}
+function syHistAdd(e){var L=syHist();e.at=Date.now();L.unshift(e);if(L.length>60)L.length=60;try{localStorage.setItem('dxo_syhist',JSON.stringify(L));}catch(x){}}
+/* sidik hasil: semua partai grup & KO beserta hasilnya */
+function syDigest(t){var a=[],n=0;(t.matches||[]).forEach(function(m){a.push(m.id+':'+kfRh(m));if(!kfPend(m))n++;});[t.ko,t.kop].concat(t.kos||[]).forEach(function(K){kfAllKO(K).forEach(function(m){a.push(m.id+':'+kfRh(m));if(!kfPend(m))n++;});});
+ a.sort();return {h:h32(a.join('|')+'#'+(t.parts||[]).length),n:n,p:(t.parts||[]).length,at:Date.now()};}
+/* HP lain di ruang yang sama yang datanya berbeda (hanya dibandingkan bila HP ini tidak punya perubahan tertunda) */
+function syDiffPeers(t){if(!syOn(t))return [];var room=t.sync.room,P=syPeers(),out=[],pend=0;try{pend=Object.keys(syDiff(t).ch).length;}catch(e){}if(pend)return [];
+ var mine=syDigest(t),lp=(SY.lastPush||{})[room]||0;Object.keys(P).forEach(function(k){var o=P[k];if(o.room!==room||!o.dg)return;if(Date.now()-o.at>30*60000)return;if(o.dg.at<lp)return;if(o.dg.h!==mine.h)out.push({dev:o.dev,name:o.dn||('HP '+o.dev.slice(-4)),theirs:o.dg,mine:mine});});return out;}
+/* penggabungan satu peserta yang diubah di dua HP: check-in & bayar memakai waktu terbaru, lainnya data HP ini */
+function pMerge(L,R){var M=JSON.parse(JSON.stringify(L));if((R.hereAt||0)>(L.hereAt||0)){M.here=R.here;M.hereAt=R.hereAt;}
+ if((R.paidAt||0)>(L.paidAt||0))['paid','payM','paidAt','paidAmt','fee','payNote'].forEach(function(k){if(R[k]===undefined)delete M[k];else M[k]=R[k];});
+ if(R.dq)M.dq=true;if((R.subs||[]).length>(L.subs||[]).length){M.subs=R.subs;M.p1=R.p1;M.p2=R.p2;}return M;}
+function pApply(t,pl,S){var Lp=t.parts||[],Lm={},out=[],seen={},pb=pl.pb,chg=0;Lp.forEach(function(p){Lm[p.id]=p;});
+ pl.p.forEach(function(R){seen[R.id]=1;var L=Lm[R.id],hr=h32(JSON.stringify(R)),base=pb[R.id];
+  if(!L){var kn=S['rp|'+R.id]!==undefined?S['rp|'+R.id]:S['rd|'+R.id];if(kn!==undefined&&base!==undefined&&hr===base){return;}out.push(R);S['rp|'+R.id]=hr;chg++;return;}
+  var hl=h32(JSON.stringify(L));if(hl===hr){out.push(L);S['rp|'+R.id]=hr;return;}
+  if(base!==undefined&&hr===base){out.push(L);return;}
+  if(base!==undefined&&hl===base){out.push(R);S['rp|'+R.id]=hr;chg++;return;}
+  out.push(pMerge(L,R));S['rp|'+R.id]=hr;chg++;});
+ Lp.forEach(function(L){if(seen[L.id])return;var b=pb[L.id];if(b!==undefined&&h32(JSON.stringify(L))===b){S['rd|'+L.id]=b;delete S['rp|'+L.id];chg++;return;}out.push(L);});
+ t.parts=out;return chg;}
+function syStatCard(){var t=cur(),sz=0;try{sz=(localStorage.getItem(KEY)||'').length;}catch(e){}var sv=+localStorage.getItem('dxo_savedat')||0,bk=+localStorage.getItem(BKEY)||0,gd=0;try{gd=+gdCfg('last')||0;}catch(e){}
+ var h='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Status HP & Sinkron</h2>'+
+  '<div class="row" style="align-items:center"><div class="grow"><b>'+esc(devName()||'HP ini (belum diberi nama)')+'</b><br><span class="mut" style="font-size:12px">Kode perangkat …'+esc(devId().slice(-4))+'</span></div><button class="sm sec" id="devNameBtn">Ubah nama</button></div>'+
+  '<p style="margin:10px 0 0;font-size:13.5px">💾 Terakhir tersimpan di HP: <b>'+(sv?audTime(sv).slice(0,16):'—')+'</b><br>📦 Ukuran data: '+Math.round(sz/1024)+' KB'+(sz>3.5*1024*1024?' <b style="color:#a11b24">(hampir penuh, segera backup)</b>':'')+'<br>🗂️ Backup file terakhir: '+(bk?audTime(bk).slice(0,16):'belum pernah')+(gd?'<br>☁️ Google Drive terakhir: '+audTime(gd).slice(0,16):'')+'</p>';
+ var T=(db.tours||[]).filter(function(x){return x.sync&&x.sync.room;});
+ T.forEach(function(x){var on=syOn(x),p=0;try{p=on?Object.keys(syDiff(x).ch).length:0;}catch(e){}var room=x.sync.room,P=syPeers(),peers=Object.keys(P).map(function(k){return P[k];}).filter(function(o){return o.room===room;}).sort(function(a,b){return b.at-a.at;}),dif=syDiffPeers(x),dd={};dif.forEach(function(d){dd[d.dev]=d;});
+  h+='<div style="border-top:1px dashed var(--ln2);margin-top:12px;padding-top:10px"><b>'+esc(x.name)+'</b> <span class="mut" style="font-size:12px">kode '+esc(room)+'</span><br><span style="font-size:13px">'+(on?(p?'⏳ '+p+' perubahan belum terkirim':'✅ Semua perubahan sudah terkirim')+(SY.lastOk?' · sinkron terakhir '+audTime(SY.lastOk).slice(11,16):''):'⏸️ Sinkron dimatikan di HP ini')+'</span>'+
+   (peers.length?'<div class="list" style="margin-top:6px">'+peers.map(function(o){var d=dd[o.dev],same=o.dg&&!d&&on&&!p;return '<div class="it" style="padding:6px 0"><div class="nm grow"><b>'+esc(o.dn||('HP '+o.dev.slice(-4)))+'</b><span class="mut" style="font-size:12px">terlihat '+audTime(o.at).slice(0,16)+(o.dg?' · '+o.dg.n+' hasil':'')+'</span></div>'+(d?'<span class="pill wo">BEDA</span>':same?'<span class="pill ok">SAMA</span>':'<span class="pill">—</span>')+'</div>';}).join('')+'</div>':'<p class="mut" style="margin:4px 0 0;font-size:12.5px">Belum ada HP lain yang terlihat.</p>')+
+   (dif.length?'<div class="warn" style="margin-top:6px;font-size:12.5px">⚠ Data HP ini ('+dif[0].mine.n+' hasil) berbeda dengan '+esc(dif.map(function(d){return d.name+' ('+d.theirs.n+' hasil)';}).join(', '))+'. Periksa konflik skor, atau minta HP tersebut menekan "Sinkron sekarang".</div>':'')+'</div>';});
+ var H=syHist().slice(0,15);h+='<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">Riwayat sinkron ('+syHist().length+')</summary>'+(H.length?'<div class="list">'+H.map(function(e){return '<div class="it" style="padding:6px 0"><div class="nm grow"><span>'+(e.dir==='out'?'⬆️ Kirim ':'⬇️ Terima ')+e.n+' item'+(e.dir==='in'?' dari <b>'+esc(e.dn||('HP '+String(e.dev||'?').slice(-4)))+'</b>':'')+(e.kf?' · ⚠ '+e.kf+' konflik':'')+'</span><span class="mut" style="font-size:12px">'+audTime(e.at)+' · '+esc(e.tn||'')+'</span></div></div>';}).join('')+'</div>':'<p class="mut">Belum ada.</p>')+'</details></div>';
+ return h;}
+function syStatBind(){var b=$('devNameBtn');if(b)b.onclick=function(){if(typeof OPS!=='undefined'&&OPS.cur){toast('🚫 Hanya admin utama.');return;}dialog('<h3 style="margin:0 0 8px">Nama HP ini</h3><p class="mut" style="margin-top:0">Ditampilkan di HP lain saat sinkron dan di Riwayat aktivitas. Contoh: HP Zona 1, Meja Skor Utama.</p><input id="dnIn" maxlength="30" value="'+esc(devName())+'"><div class="row" style="margin-top:10px"><button class="ghost grow" data-c>Batal</button><button class="grow" data-s>Simpan</button></div>',
+ function(x,close){x.querySelector('[data-c]').onclick=close;x.querySelector('[data-s]').onclick=function(){var v=$('dnIn').value.trim().slice(0,30);try{localStorage.setItem('dxo_devname',v);}catch(e){}close();audEvent('nama_hp','Nama HP diubah menjadi '+(v||'(kosong)'),{module:'sinkron'});render();toast('✓ Nama HP disimpan');};});};}
+/* peserta: basis awal untuk ruang lama */
+function syPBase(t){var room=t.sync.room;SY.kfp=SY.kfp||{};if(SY.kfp[room])return;SY.kfp[room]=1;var S=sigLoad(room);if(S['P']===h32(JSON.stringify(t.parts||[]))){var ch=false;(t.parts||[]).forEach(function(p){if(S['rp|'+p.id]===undefined){S['rp|'+p.id]=h32(JSON.stringify(p));ch=true;}});if(ch)sigSave(room);}}
 
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 
@@ -1026,7 +1125,7 @@ function render(){try{thReady(cur());}catch(e){}head();var t=cur(),h='';
  else if(V==='peserta')h=vPeserta(t);else if(V==='jadwal')h=vJadwal(t);else if(V==='klasemen')h=vKlasemen(t);else if(V==='ko')h=vKO(t);else if(V==='rekap')h=vRekap();else h=vLain(t);
  if(V==='lain'&&!t)h=vLain(null);
  if(t&&myZ(t)!=null){if(V==='home')h=vZoneHome(t);else if(V!=='lain')h=zoneBanner(t)+h;}
- if(t&&V!=='ops'&&V!=='audit')h=kfBanner(t)+h;if(OPS.cur&&V!=='ops')h=opBanner()+h;$('view').innerHTML=h;bind();try{audBind();}catch(e){}try{lcBind();}catch(e){}try{opBind();}catch(e){}[].forEach.call(document.querySelectorAll('[data-konf]'),function(el){el.onclick=kfDialog;});}
+ if(t&&V!=='ops'&&V!=='audit')h=kfBanner(t)+h;if(OPS.cur&&V!=='ops')h=opBanner()+h;$('view').innerHTML=h;bind();try{audBind();}catch(e){}try{lcBind();}catch(e){}try{opBind();}catch(e){}if(V==='lain'){safeFill();syStatBind();}[].forEach.call(document.querySelectorAll('[data-konf]'),function(el){el.onclick=kfDialog;});}
 function vZoneHome(t){var z=myZ(t),gs=zGroups(t,z),Pz=zProg(t,z),h=zoneBanner(t);
  h+='<div class="card"><h2>'+esc(t.name)+'</h2><p class="mut" style="margin-top:0">'+esc(zName(t,z))+' · '+gs.length+' grup · '+t.parts.filter(function(p){return p.zone===z;}).length+' pasangan</p><div class="list">'+gs.map(function(g){var gm=(t.matches||[]).filter(function(m){return m.stage==='group'&&m.group===g;});return '<div class="it"><div class="nm"><b>Grup '+esc(g)+'</b><span class="mut">'+gm.filter(isDone).length+'/'+gm.length+' partai</span></div></div>';}).join('')+'</div>'+
   '<p style="margin:10px 0 0"><b>Bagan zona:</b> '+(Pz.champ?'selesai · Juara '+esc(pname(t,Pz.champ)):Pz.ko?'berjalan ('+koProgK(t,(t.kos||[])[z])+' partai)':'belum dibuat')+'</p>'+
@@ -1297,8 +1396,8 @@ function vKO(t){if(t.format==='ko'&&!t.ko)return '<div class="card empty"><b>Bag
  return h+staleBox(t,t.ko,'')+koSection(t,t.ko,'',t.format!=='ko');}
 
 function vLain(t){var all=vLainAll(t),w=all.split('<div class="card"><h2>'),top=w.shift(),G={bagikan:[],data:[],atur:[]},
-  ORD=['Live Center','Bagikan ke grup WA','Technical','ID card','Flyer','Laporan','Layar TV','Rekap','Backup','Sinkron online','Kirim','Terima','Google Drive','Riwayat','Suara pemanggil','Wasit','Tema','Operator','PIN','Pembaca skor','Mode offline','Tentang'];
- w.forEach(function(c){var tt=c.slice(0,c.indexOf('</h2>')).replace(/<[^>]+>/g,''),k=/Live Center|Bagikan ke grup|Flyer|Laporan|Layar TV|Rekap|Technical|ID card/.test(tt)?'bagikan':/Backup|Kirim|Terima|Google Drive|Sinkron|Riwayat/.test(tt)?'data':'atur';
+  ORD=['Live Center','Bagikan ke grup WA','Technical','ID card','Flyer','Laporan','Layar TV','Rekap','Backup','Sinkron online','Kirim','Terima','Google Drive','Salinan','Riwayat','Suara pemanggil','Wasit','Tema','Operator','PIN','Pembaca skor','Mode offline','Tentang'];
+ w.forEach(function(c){var tt=c.slice(0,c.indexOf('</h2>')).replace(/<[^>]+>/g,''),k=/Live Center|Bagikan ke grup|Flyer|Laporan|Layar TV|Rekap|Technical|ID card/.test(tt)?'bagikan':/Backup|Kirim|Terima|Google Drive|Sinkron|Riwayat|Salinan/.test(tt)?'data':'atur';
   var o=ORD.findIndex(function(x){return tt.indexOf(x)>=0;});G[k].push({o:o<0?99:o,h:'<div class="card"><h2>'+c});});
  var ls=F.ls||'bagikan',TABS=[['bagikan','Bagikan & cetak'],['data','Data & backup'],['atur','Pengaturan']];
  return top+'<div class="seg seg3" role="tablist">'+TABS.map(function(x){return '<button role="tab" aria-selected="'+(ls===x[0])+'" class="'+(ls===x[0]?'on':'')+'" data-ls="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'+
@@ -1323,6 +1422,8 @@ function vLainAll(t){var h=backupWarn();
  else h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>Terima dari HP lain</h2><button class="sec" style="width:100%" onclick="DX.recvTour()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Terima turnamen dari file</button></div>';
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live Center</h2><p class="mut" style="margin-top:0">Pantau semua meja dalam satu halaman: partai berjalan, menunggu, selesai, terlambat, antrean, dan progres turnamen.</p><button class="sec" style="width:100%" onclick="DX.go(\'live\')">Buka Live Center</button></div>';
  h+=gdCard();
+ h+=safeCard();
+ h+=syStatCard();
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 11l2 2 3-4"/></svg>Operator & hak akses</h2><p class="mut" style="margin-top:0">Buat akun petugas (operator skor, operator peserta, wasit) dengan PIN masing-masing, tanpa membagikan PIN admin.</p><button class="sec" style="width:100%" onclick="DX.go(\'ops\')">Kelola operator</button></div>';
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Riwayat aktivitas</h2><p class="mut" style="margin-top:0">Siapa mengubah apa dan kapan: skor, meja, peserta, jadwal, backup, dan sinkron. Hanya untuk admin.</p><button class="sec" style="width:100%" onclick="DX.go(\'audit\')">Buka riwayat</button></div>';
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>Backup & Pulihkan</h2><p class="mut">Semua data hanya ada di perangkat ini. Backup rutin ke file, simpan di Google Drive atau kirim ke WA sendiri.</p>'+
@@ -1637,7 +1738,7 @@ var DX=window.DX={
    if(mn&&t.qual>=mn){toast('⚠ Lolos per grup ('+t.qual+') '+(t.qual>mn?'lebih besar dari':'sama dengan')+' isi grup terkecil ('+mn+' pasangan). Periksa lagi pengaturannya.',6000);render();return;}}
   toast('✓ Pengaturan disimpan');render();},
  delTour:async function(){var t=cur();if(!(await confirmBox('Hapus turnamen "'+t.name+'" beserta semua datanya? Tidak bisa dibatalkan.','Hapus')))return;
-  db.tours=db.tours.filter(function(x){return x.id!==t.id;});db.cur=db.tours[0]?db.tours[0].id:null;save();render();},
+  if(!(await safeSnapT('hapus_turnamen','Sebelum hapus turnamen: '+t.name)))return;db.tours=db.tours.filter(function(x){return x.id!==t.id;});db.cur=db.tours[0]?db.tours[0].id:null;save();render();toast('Turnamen dihapus. Bisa dikembalikan lewat Lainnya → Data & backup → Salinan pengaman.',5000);},
  addPart:function(){var t=cur(),p1=$('pP1').value.trim(),p2=$('pP2').value.trim(),n=$('pName').value.trim()||[p1,p2].filter(Boolean).join(' / ');if(!n){toast('Isi nama pemain atau nama pasangan.');return;}
   if(t.parts.some(function(p){return p.name.toLowerCase()===n.toLowerCase();})){toast('Nama sudah ada.');return;}
   var club=$('pClub').value.trim();t.parts.push({id:uid(),name:n,p1:p1,p2:p2,club:club,seed:+$('pSeed').value||null,group:null});var am=afterAdd(t);save();render();if(am)toast('✓ '+n+am,4500);var x=$('pP1');if(x)x.focus();var c2=$('pClub');if(c2)c2.value=club;},
@@ -2087,11 +2188,13 @@ DX.__flyer=drawFlyer;DX.__cert=drawCert;DX.__win=winners;
 /* ---------------- Pulihkan dari objek backup ---------------- */
 async function restoreObj(o){var d=o&&o.db;if(o&&o.tour)d={tours:[o.tour]};
  if(!d||!Array.isArray(d.tours))throw new Error('Bukan file backup DominoX Offline.');
- var mode=await new Promise(function(res){dialog('<h3 style="margin:0 0 8px">Pulihkan '+d.tours.length+' turnamen</h3><p class="mut">Dari backup '+esc(String(o.at||'').slice(0,16).replace('T',' '))+'.</p><div style="display:grid;gap:8px"><button data-m="merge">Gabungkan (turnamen sama ditimpa)</button><button class="danger" data-m="replace">Ganti semua data di perangkat ini</button><button class="ghost" data-m="">Batal</button></div>',
+ var chk=bkCheck(d,o);if(chk.err.length){bkErr(chk);return false;}
+ var mode=await new Promise(function(res){dialog('<h3 style="margin:0 0 8px">Pulihkan '+d.tours.length+' turnamen</h3><p class="mut">Dari backup '+esc(String(o.at||'').slice(0,16).replace('T',' '))+'. Data di HP ini disimpan dulu sebagai salinan pengaman.</p>'+bkSumHTML(d,chk)+'<div style="display:grid;gap:8px"><button data-m="merge">Gabungkan (turnamen sama ditimpa)</button><button class="danger" data-m="replace">Ganti semua data di perangkat ini</button><button class="ghost" data-m="">Batal</button></div>',
   function(b,close){[].forEach.call(b.querySelectorAll('[data-m]'),function(x){x.onclick=function(){close();res(x.dataset.m);};});});});
  if(!mode)return false;
+ if(!(await safeSnapT('restore','Sebelum restore '+(mode==='replace'?'ganti semua':'gabungkan')+' dari backup '+String(o.at||'').slice(0,16).replace('T',' '))))return false;
  if(mode==='replace')db={v:1,tours:d.tours,cur:d.cur||null,seasons:d.seasons||[]};else{if(d.seasons){db.seasons=db.seasons||[];d.seasons.forEach(function(x){if(!db.seasons.some(function(y){return y.id===x.id;}))db.seasons.push(x);});}d.tours.forEach(function(t){var i=db.tours.findIndex(function(x){return x.id===t.id;});if(i>=0)db.tours[i]=t;else db.tours.push(t);});}
- if(!cur())db.cur=db.tours[0]?db.tours[0].id:null;var ni=0;try{ni=await audImport(o.audit);}catch(e){}audSrc('restore','Restore ('+(mode==='replace'?'ganti semua':'gabungkan')+') · '+d.tours.length+' turnamen dari backup '+String(o.at||'').slice(0,16).replace('T',' ')+(ni?' · '+ni+' catatan riwayat diimpor':''));save();toast('✓ Data dipulihkan');render();return true;}
+ if(!cur())db.cur=db.tours[0]?db.tours[0].id:null;var ni=0;try{ni=await audImport(o.audit);}catch(e){}audSrc('restore','Restore ('+(mode==='replace'?'ganti semua':'gabungkan')+') · '+d.tours.length+' turnamen dari backup '+String(o.at||'').slice(0,16).replace('T',' ')+(ni?' · '+ni+' catatan riwayat diimpor':''));var off=safeSyncOff(d.tours.map(function(x){return db.tours.find(function(y){return y.id===x.id;});}));save();toast('✓ Data dipulihkan. Kondisi sebelumnya tersimpan di Salinan pengaman.'+safeSyncMsg(off),off.length?9000:4000);render();return true;}
 
 /* ---------------- Backup ke Google Drive ---------------- */
 var GD={tok:null,exp:0,client:null,busy:false,timer:null,GIS:'https://accounts.google.com/gsi/client',FOLDER:'DominoX Offline Backup'};
@@ -2194,7 +2297,7 @@ function syItems(t){var o={};(t.matches||[]).forEach(function(m){o['m:'+m.id]=m;
  o['P']=t.parts||[];o['W']=t.wait||[];o['T']=syMeta(t);return o;}
 function sigLoad(room){if(!SY.sig[room]){try{SY.sig[room]=JSON.parse(localStorage.getItem('dxo_sig_'+room)||'{}');}catch(e){SY.sig[room]={};}}return SY.sig[room];}
 function sigSave(room){try{localStorage.setItem('dxo_sig_'+room,JSON.stringify(SY.sig[room]||{}));}catch(e){}}
-function sigInit(t){var room=t.sync.room,it=syItems(t),S={};Object.keys(it).forEach(function(k){S[k]=h32(JSON.stringify(it[k]));});(t.matches||[]).forEach(function(m){S['r|'+m.id]=kfRh(m);});[t.ko,t.kop].concat(t.kos||[]).forEach(function(K){kfAllKO(K).forEach(function(m){S['r|'+m.id]=kfRh(m);});});SY.sig[room]=S;sigSave(room);}
+function sigInit(t){var room=t.sync.room,it=syItems(t),S={};Object.keys(it).forEach(function(k){S[k]=h32(JSON.stringify(it[k]));});(t.matches||[]).forEach(function(m){S['r|'+m.id]=kfRh(m);});[t.ko,t.kop].concat(t.kos||[]).forEach(function(K){kfAllKO(K).forEach(function(m){S['r|'+m.id]=kfRh(m);});});(t.parts||[]).forEach(function(p){S['rp|'+p.id]=h32(JSON.stringify(p));});SY.sig[room]=S;sigSave(room);}
 function syLast(room,v){if(v!=null){try{localStorage.setItem('dxo_last_'+room,String(v));}catch(e){}return v;}return +localStorage.getItem('dxo_last_'+room)||0;}
 function syDiff(t){var S=sigLoad(t.sync.room),it=syItems(t),ch={};Object.keys(it).forEach(function(k){var h=h32(JSON.stringify(it[k]));if(S[k]!==h)ch[k]=h;});return {it:it,ch:ch};}
 function syPending(){var n=0;syTours().forEach(function(t){n+=Object.keys(syDiff(t).ch).length;});return n;}
@@ -2202,14 +2305,14 @@ function kMax(K){var w=0;if(!K)return 0;K.rounds.forEach(function(r){r.forEach(f
 async function syPush(t){var room=t.sync.room,D=syDiff(t),keys=Object.keys(D.ch);if(!keys.length)return 0;
  var ms=[],rest={},n=0;keys.forEach(function(k){if(k.indexOf('m:')===0)ms.push(k);else rest[k]=1;});
  var batches=[];for(var i=0;i<ms.length;i+=300)batches.push(ms.slice(i,i+300));if(!batches.length)batches.push([]);
- for(var b=0;b<batches.length;b++){var pl={v:1,fz:myZ(t)},sent=batches[b].slice();pl.m=batches[b].map(function(k){return D.it[k];});var S0=sigLoad(room),KC=kfLoad()[t.id]||{};pl.mb={};pl.m.forEach(function(m){if(KC['m:'+m.id])pl.mb[m.id]=kfRh(m);else if(S0['r|'+m.id]!==undefined)pl.mb[m.id]=S0['r|'+m.id];});
-  if(b===batches.length-1){Object.keys(rest).forEach(function(k){if(k==='MI')pl.mi=D.it.MI;else if(k==='P')pl.p=D.it.P;else if(k==='W')pl.w=D.it.W;else if(k==='T')pl.t=D.it.T;else{pl.k=pl.k||{};pl.k[k]=D.it[k];}sent.push(k);});}
+ for(var b=0;b<batches.length;b++){var pl={v:1,fz:myZ(t),dn:devName()||undefined,dg:syDigest(t)},sent=batches[b].slice();pl.m=batches[b].map(function(k){return D.it[k];});var S0=sigLoad(room),KC=kfLoad()[t.id]||{};pl.mb={};pl.m.forEach(function(m){if(KC['m:'+m.id])pl.mb[m.id]=kfRh(m);else if(S0['r|'+m.id]!==undefined)pl.mb[m.id]=S0['r|'+m.id];});
+  if(b===batches.length-1){Object.keys(rest).forEach(function(k){if(k==='MI')pl.mi=D.it.MI;else if(k==='P'){pl.p=D.it.P;pl.pb={};Object.keys(S0).forEach(function(q){if(q.indexOf('rp|')===0)pl.pb[q.slice(3)]=S0[q];});}else if(k==='W')pl.w=D.it.W;else if(k==='T')pl.t=D.it.T;else{pl.k=pl.k||{};pl.k[k]=D.it[k];}sent.push(k);});}
   if(pl.k){pl.kb={};Object.keys(pl.k).forEach(function(k){var tg=kfTag(k);kfAllKO(pl.k[k]).forEach(function(m){if(KC['k:'+tg+':'+m.id])pl.kb[m.id]=kfRh(m);else if(S0['r|'+m.id]!==undefined)pl.kb[m.id]=S0['r|'+m.id];});});}
   if(!pl.m.length)delete pl.m;var id=await rpc('dxo_push',{p_room:room,p_dev:devId(),p_payload:pl});
-  var S=sigLoad(room);sent.forEach(function(k){S[k]=D.ch[k];});(pl.m||[]).forEach(function(m){S['r|'+m.id]=kfRh(m);});if(pl.k)Object.keys(pl.k).forEach(function(k){kfAllKO(pl.k[k]).forEach(function(m){S['r|'+m.id]=kfRh(m);});});sigSave(room);n++;wsSend(room,id);
+  var S=sigLoad(room);sent.forEach(function(k){S[k]=D.ch[k];});if(pl.p){var pids={};pl.p.forEach(function(x){pids[x.id]=1;S['rp|'+x.id]=h32(JSON.stringify(x));});Object.keys(S).forEach(function(q){if(q.indexOf('rp|')===0&&!pids[q.slice(3)]){S['rd|'+q.slice(3)]=S[q];delete S[q];}});}SY.lastPush=SY.lastPush||{};SY.lastPush[room]=Date.now();syHistAdd({dir:'out',n:sent.length,room:room,tn:t.name});(pl.m||[]).forEach(function(m){S['r|'+m.id]=kfRh(m);});if(pl.k)Object.keys(pl.k).forEach(function(k){kfAllKO(pl.k[k]).forEach(function(m){S['r|'+m.id]=kfRh(m);});});sigSave(room);n++;wsSend(room,id);
   var A=localStorage.getItem('dxo_adm_'+room);if(A){var cnt=(+localStorage.getItem('dxo_snapc_'+room)||0)+1;if(cnt>=40){cnt=0;rpc('dxo_snap',{p_room:room,p_admin:A,p_snap:t,p_event:id}).catch(function(){});}try{localStorage.setItem('dxo_snapc_'+room,String(cnt));}catch(e){}}}
  return n;}
-function syApply(t,pl,dev){var kfSrc='HP '+String(dev||'?').slice(-4);var room=t.sync.room,S=sigLoad(room),cur=syItems(t),un=function(k){return cur[k]!==undefined&&h32(JSON.stringify(cur[k]))!==S[k];},hit=0;
+function syApply(t,pl,dev){var kfSrc=pl.dn||('HP '+String(dev||'?').slice(-4));try{syPeerSet(t.sync.room,dev,pl);}catch(e){}var room=t.sync.room,S=sigLoad(room),cur=syItems(t),un=function(k){return cur[k]!==undefined&&h32(JSON.stringify(cur[k]))!==S[k];},hit=0;
  (pl.m||[]).forEach(function(m){var k='m:'+m.id,L=(t.matches||[]).find(function(x){return x.id===m.id;});
   if(L){var dd=kfDecide(L,m,pl.mb?pl.mb[m.id]:undefined);if(dd==='keep')return;if(dd==='conflict'){kfAdd(t,'m:'+m.id,L,m,kfSrc);S['r|'+m.id]=kfRh(m);hit++;return;}if(dd==='legacy'&&un(k)&&mWhen(L)>mWhen(m))return;}
   if(L){Object.keys(L).forEach(function(q){delete L[q];});Object.assign(L,m);}else{t.matches=t.matches||[];t.matches.push(m);}S[k]=h32(JSON.stringify(m));S['r|'+m.id]=kfRh(m);kfDel(t,'m:'+m.id);hit++;});
@@ -2223,18 +2326,20 @@ function syApply(t,pl,dev){var kfSrc='HP '+String(dev||'?').slice(-4);var room=t
      if(dd==='legacy'&&mWhen(x)>=mWhen(R2))return;Object.keys(x).forEach(function(q){delete x[q];});Object.assign(x,R2);S['r|'+R2.id]=kfRh(R2);kfDel(t,'k:'+tg+':'+R2.id);any++;});
     Object.keys(v).forEach(function(q){if(q!=='rounds'&&q!=='third')L[q]=v[q];});S[k]=h32(JSON.stringify(v));if(any)hit++;return;}}
   if(L&&v&&un(k)&&kMax(L)>kMax(v))return;if(k==='K:ko')t.ko=v;else if(k==='K:kop')t.kop=v;else{t.kos=t.kos||[];t.kos[+k.split(':')[2]]=v;}S[k]=h32(JSON.stringify(v));kfAllKO(v).forEach(function(m){S['r|'+m.id]=kfRh(m);});hit++;});
- if(pl.p){if(un('P')){var have={};pl.p.forEach(function(x){have[x.id]=1;});var extra=(t.parts||[]).filter(function(x){return !have[x.id];});t.parts=pl.p.concat(extra);}else t.parts=pl.p;S['P']=h32(JSON.stringify(pl.p));hit++;}
+ if(pl.p&&pl.pb){var pc=pApply(t,pl,S);S['P']=h32(JSON.stringify(pl.p));if(pc)hit++;}
+ else if(pl.p){if(un('P')){var have={};pl.p.forEach(function(x){have[x.id]=1;});var extra=(t.parts||[]).filter(function(x){return !have[x.id];});t.parts=pl.p.concat(extra);}else t.parts=pl.p;S['P']=h32(JSON.stringify(pl.p));(t.parts||[]).forEach(function(x){S['rp|'+x.id]=h32(JSON.stringify(x));});hit++;}
  if(pl.w&&!un('W')){t.wait=pl.w;S['W']=h32(JSON.stringify(pl.w));hit++;}
  if(pl.t&&!un('T')){var sy=t.sync;Object.keys(syMeta(t)).forEach(function(k){if(!(k in pl.t))delete t[k];});Object.assign(t,pl.t);t.sync=sy;S['T']=h32(JSON.stringify(syMeta(t)));hit++;}
  if(pl.fz!=null&&myZ(t)==null){t.zsync=t.zsync||{};t.zsync[pl.fz]=Date.now();}
  return hit;}
-async function syPull(t){var room=t.sync.room,last=syLast(room),got=0;
+async function syPull(t){var room=t.sync.room,last=syLast(room),got=0,agg={};
  for(var guard0=0;guard0<50;guard0++){var rows=await rpc('dxo_pull',{p_room:room,p_after:last,p_limit:300});if(!rows||!rows.length)break;
-  rows.forEach(function(r){if(r.dev!==devId())got+=syApply(t,r.payload,r.dev);last=r.id;});syLast(room,last);if(rows.length<300)break;}
+  rows.forEach(function(r){if(r.dev!==devId()){var k0=kfList(t).length,hh=syApply(t,r.payload,r.dev);got+=hh;if(hh){var g=agg[r.dev]=agg[r.dev]||{n:0,kf:0,dn:r.payload&&r.payload.dn};g.n+=hh;g.kf+=Math.max(0,kfList(t).length-k0);}}last=r.id;});syLast(room,last);if(rows.length<300)break;}
+ Object.keys(agg).forEach(function(d){syHistAdd({dir:'in',n:agg[d].n,kf:agg[d].kf,dev:d,dn:agg[d].dn,room:room,tn:t.name});});
  if(got)sigSave(room);return got;}
 async function syRun(){if(SY.busy){SY.again=true;return;}if(SY.tvwin)return;var T=syTours();if(!T.length){wsClose();return;}
  if(!navigator.onLine){SY.err='offline';syBadge();return;}SY.busy=true;var changed=0;
- try{for(var i=0;i<T.length;i++){var t=T[i];try{kfInitBase(t);}catch(e){}await syPush(t);changed+=await syPull(t);}SY.lastOk=Date.now();SY.err='';}
+ try{for(var i=0;i<T.length;i++){var t=T[i];try{kfInitBase(t);syPBase(t);}catch(e){}var np=await syPush(t);if(!np){SY.hb2=SY.hb2||{};if(Date.now()-(SY.hb2[t.sync.room]||0)>180000){SY.hb2[t.sync.room]=Date.now();await rpc('dxo_push',{p_room:t.sync.room,p_dev:devId(),p_payload:{v:1,fz:myZ(t),dn:devName()||undefined,dg:syDigest(t),ping:1}});}}changed+=await syPull(t);}SY.lastOk=Date.now();SY.err='';}
  catch(e){SY.err=e.message||String(e);}
  finally{SY.busy=false;}
  if(changed){audSrc('sinkron_masuk','Sinkron masuk: '+changed+' item dari perangkat lain',{module:'sinkron',force:false});save(true);var ae=document.activeElement;if(!document.querySelector('.dlg')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){var y=window.scrollY;if(TV.on)tvDraw(true);else render();window.scrollTo(0,y);}}
@@ -2246,7 +2351,7 @@ function syBadge(){var t=cur();[].forEach.call(document.querySelectorAll('[data-
 function syStatHTML(t){if(!syOn(t))return '';var p=0;try{p=Object.keys(syDiff(t).ch).length;}catch(e){}
  if(!navigator.onLine||SY.err==='offline')return '⏳ Tidak ada sinyal'+(p?' · '+p+' perubahan menunggu':'')+' — tersimpan di HP';
  if(SY.err)return '⚠ Sinkron gagal: '+esc(SY.err)+(p?' · '+p+' menunggu':'');
- var s=SY.lastOk?Math.max(0,Math.round((Date.now()-SY.lastOk)/1000)):null;return '🔄 Tersinkron otomatis'+(s!=null?' · '+(s<5?'baru saja':s+' dtk lalu'):'')+(SY.wsOk?' · live':'')+(p?' · '+p+' menunggu':'');}
+ var s=SY.lastOk?Math.max(0,Math.round((Date.now()-SY.lastOk)/1000)):null;return '🔄 Tersinkron otomatis'+(s!=null?' · '+(s<5?'baru saja':s+' dtk lalu'):'')+(SY.wsOk?' · live':'')+(p?' · '+p+' menunggu':'')+(function(){var d=[];try{d=syDiffPeers(t);}catch(e){}return d.length?' · ⚠ data beda dengan '+esc(d.map(function(x){return x.name;}).join(', ')):'';})();}
 setInterval(syBadge,5000);
 /* websocket Supabase Realtime (broadcast) hanya sebagai "bel" agar perangkat lain segera menarik data */
 function wsEnsure(){if(SY.tvwin)return;var T=syTours();if(!T.length){wsClose();return;}
@@ -2283,7 +2388,7 @@ DX.syJoin=function(){dialog('<h3 style="margin:0 0 6px">Gabung sinkron</h3><p cl
 async function syJoinCode(c){if(!navigator.onLine){toast('Butuh sinyal untuk gabung.');return;}toast('Mengambil data turnamen…');
  try{var r=await rpc('dxo_room_get',{p_room:c});r=r&&r[0];if(!r||!r.snap){toast('Kode tidak ditemukan.');return;}
   var R=r.snap;R.sync={room:c,at:Date.now()};var L=db.tours.find(function(x){return x.id===R.id;});
-  if(L)db.tours[db.tours.indexOf(L)]=R;else db.tours.unshift(R);db.cur=R.id;sigInit(R);syLast(c,r.snap_event||0);try{localStorage.removeItem('dxo_syoff_'+c);}catch(e){}audSrc('sinkron_gabung','Gabung sinkron kode '+c+' · '+(R.name||''),{module:'sinkron'});save(true);
+  if(L&&!(await safeSnapT('gabung_sinkron','Sebelum gabung sinkron: '+L.name)))return;if(L)db.tours[db.tours.indexOf(L)]=R;else db.tours.unshift(R);db.cur=R.id;sigInit(R);syLast(c,r.snap_event||0);try{localStorage.removeItem('dxo_syoff_'+c);}catch(e){}audSrc('sinkron_gabung','Gabung sinkron kode '+c+' · '+(R.name||''),{module:'sinkron'});save(true);
   var z=null;if(isZ(R)){z=await new Promise(function(res){dialog('<h3 style="margin:0 0 6px">'+esc(R.name)+'</h3><p class="mut" style="margin-top:0">Perangkat ini dipakai sebagai apa?</p><div style="display:grid;gap:8px"><button data-z="">Layar TV / pantau semua zona</button>'+Array.from({length:zCount(R)},function(_,i){return '<button class="sec" data-z="'+i+'">Admin '+esc(zName(R,i))+'</button>';}).join('')+'</div>',function(b,close){[].forEach.call(b.querySelectorAll('[data-z]'),function(x){x.onclick=function(){close();res(x.dataset.z===''?null:+x.dataset.z);};});});});}
   if(z!=null){try{localStorage.setItem(ZKEY,JSON.stringify({tid:R.id,z:z}));}catch(e){}}
   render();toast('✓ Tergabung · '+R.name);syKick(200);}
@@ -2299,6 +2404,8 @@ DX.zoneExit=async function(){var t=cur();if(guard())return;if(!(await confirmBox
 DX.recvTour=function(){var inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
  inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;var rd=new FileReader();rd.onload=async function(){try{var o=JSON.parse(rd.result),list=[];
    if(o&&o.tour)list=[o.tour];else if(o&&o.db&&Array.isArray(o.db.tours))list=o.db.tours;else throw new Error('Bukan file DominoX Offline.');
+   var chk0=bkCheck({tours:list},o);if(chk0.err.length){bkErr(chk0,'File tidak bisa diterima');return;}
+   if(!(await safeSnapT('terima_file','Sebelum terima file: '+list.map(function(x){return x.name;}).join(', '))))return;
    var msgs=[];
    for(var i=0;i<list.length;i++){var R=list[i],L=db.tours.find(function(x){return x.id===R.id;});
     if(o.role==='zone'&&o.zone!=null&&list.length===1){var zz=o.zone;if(!L){db.tours.unshift(R);L=null;}else{mergeTour(L,R);}
@@ -3170,6 +3277,7 @@ DX.pinSetup=function(){if(OPS.cur){toast('🚫 Hanya admin utama.');return;}var 
  askPin('Masukkan PIN lama',async function(v){if(await pinHash(v)!==localStorage.getItem('dxo_pin')){toast('PIN salah.');return;}
   dialog('<h3 style="margin:0 0 10px">PIN admin</h3><div style="display:grid;gap:8px"><button data-a="ch">Ganti PIN</button><button class="danger" data-a="rm">Hapus PIN</button><button class="ghost" data-a="">Batal</button></div>',function(b,close){[].forEach.call(b.querySelectorAll('[data-a]'),function(x){x.onclick=function(){close();if(x.dataset.a==='ch')doSet();else if(x.dataset.a==='rm'){localStorage.removeItem('dxo_pin');UNLOCKED=false;lockUI();render();toast('PIN dihapus.');}};});});});};
 /* tombol pengubah data dikunci saat mode lihat */
+DX.safeRestore=safeRestore;
 ['syJoin','syToggle','__zone__','koRebuild','liveDraw','ldNext','ldAuto','ldAll','ldEnd','refAdd','refTb','refEdit','unwaitAll','scan','tmRules','annSave','stepSkip','stepDone','unwait','delWait','tableSetup','drawLots','addLate','koEdit','woAbsent','roundTimes','sponsors','presets','seasonEdit','gdRestore','gdSetup','newTour','saveSet','delTour','addPart','bulk','draw','makeSched','resetSched','makeKOD','makeKO','resetKO','restorePick','recvTour','importFile','setTables','callAll','flyerSetup'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(guard()||zoneDeny(k)||opDeny(k))return;return f.apply(this,arguments);};});
 ['backup','gdNow','sendTour','sendZone','pubOn','pubOff','pubNow','zoneExit','theme','themeSetup','syNow','gdSetup','restorePick','recvTour'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(opDeny(k))return;return f.apply(this,arguments);};});
 var _saveScore=saveScore;saveScore=function(){if(guard())return;return _saveScore.apply(this,arguments);};
