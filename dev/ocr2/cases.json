@@ -1,0 +1,110 @@
+[
+{
+"f": "img/kertas0.jpg",
+"a": 90,
+"b": 63,
+"jenis": "kertas"
+},
+{
+"f": "img/kertas1.jpg",
+"a": 129,
+"b": 33,
+"jenis": "kertas"
+},
+{
+"f": "img/kertas2.jpg",
+"a": 64,
+"b": 123,
+"jenis": "kertas"
+},
+{
+"f": "img/kertas3.jpg",
+"a": 101,
+"b": 71,
+"jenis": "kertas"
+},
+{
+"f": "img/kertas4.jpg",
+"a": 41,
+"b": 126,
+"jenis": "kertas"
+},
+{
+"f": "img/kertas5.jpg",
+"a": 126,
+"b": 147,
+"jenis": "kertas"
+},
+{
+"f": "img/papan0.jpg",
+"a": 64,
+"b": 45,
+"jenis": "papan"
+},
+{
+"f": "img/papan1.jpg",
+"a": 124,
+"b": 94,
+"jenis": "papan"
+},
+{
+"f": "img/papan2.jpg",
+"a": 36,
+"b": 63,
+"jenis": "papan"
+},
+{
+"f": "img/papan3.jpg",
+"a": 87,
+"b": 142,
+"jenis": "papan"
+},
+{
+"f": "img/papan4.jpg",
+"a": 110,
+"b": 76,
+"jenis": "papan"
+},
+{
+"f": "img/papan5.jpg",
+"a": 136,
+"b": 104,
+"jenis": "papan"
+},
+{
+"f": "img/layar0.jpg",
+"a": 86,
+"b": 38,
+"jenis": "layar"
+},
+{
+"f": "img/layar1.jpg",
+"a": 92,
+"b": 41,
+"jenis": "layar"
+},
+{
+"f": "img/layar2.jpg",
+"a": 91,
+"b": 35,
+"jenis": "layar"
+},
+{
+"f": "img/layar3.jpg",
+"a": 80,
+"b": 61,
+"jenis": "layar"
+},
+{
+"f": "img/layar4.jpg",
+"a": 42,
+"b": 99,
+"jenis": "layar"
+},
+{
+"f": "img/layar5.jpg",
+"a": 153,
+"b": 38,
+"jenis": "layar"
+}
+]
