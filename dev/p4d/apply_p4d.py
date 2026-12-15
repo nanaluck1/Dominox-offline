@@ -1,0 +1,26 @@
+import sys,os
+src,dst=sys.argv[1],sys.argv[2]
+here=os.path.dirname(os.path.abspath(__file__))
+s=open(src,encoding='utf-8').read();mod=open(os.path.join(here,'sy4d.js'),encoding='utf-8').read()
+def R(a,b,n=1):
+    global s
+    c=s.count(a);assert c==n,(c,a[:80]);s=s.replace(a,b)
+R("try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}",mod+"\ntry{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}")
+R("try{localStorage.setItem(KEY,js);}catch(e){alert('Gagal menyimpan ke perangkat: '+e.message+'\\nSegera lakukan Backup.');}","try{localStorage.setItem(KEY,js);localStorage.setItem('dxo_savedat',String(Date.now()));}catch(e){alert('Gagal menyimpan ke perangkat: '+e.message+'\\nSegera lakukan Backup.');}")
+R("var pl={v:1,fz:myZ(t)}","var pl={v:1,fz:myZ(t),dn:devName()||undefined,dg:syDigest(t)}")
+R("else if(k==='P')pl.p=D.it.P;","else if(k==='P'){pl.p=D.it.P;pl.pb={};Object.keys(S0).forEach(function(q){if(q.indexOf('rp|')===0)pl.pb[q.slice(3)]=S0[q];});}")
+R("sent.forEach(function(k){S[k]=D.ch[k];});","sent.forEach(function(k){S[k]=D.ch[k];});if(pl.p){var pids={};pl.p.forEach(function(x){pids[x.id]=1;S['rp|'+x.id]=h32(JSON.stringify(x));});Object.keys(S).forEach(function(q){if(q.indexOf('rp|')===0&&!pids[q.slice(3)]){S['rd|'+q.slice(3)]=S[q];delete S[q];}});}SY.lastPush=SY.lastPush||{};SY.lastPush[room]=Date.now();syHistAdd({dir:'out',n:sent.length,room:room,tn:t.name});")
+R("function syApply(t,pl,dev){var kfSrc='HP '+String(dev||'?').slice(-4);","function syApply(t,pl,dev){var kfSrc=pl.dn||('HP '+String(dev||'?').slice(-4));try{syPeerSet(t.sync.room,dev,pl);}catch(e){}")
+R("S['P']=h32(JSON.stringify(pl.p));hit++;}","S['P']=h32(JSON.stringify(pl.p));(t.parts||[]).forEach(function(x){S['rp|'+x.id]=h32(JSON.stringify(x));});hit++;}")
+R("if(pl.p){if(un('P')){","if(pl.p&&pl.pb){var pc=pApply(t,pl,S);S['P']=h32(JSON.stringify(pl.p));if(pc)hit++;}\n else if(pl.p){if(un('P')){")
+R("[t.ko,t.kop].concat(t.kos||[]).forEach(function(K){kfAllKO(K).forEach(function(m){S['r|'+m.id]=kfRh(m);});});","[t.ko,t.kop].concat(t.kos||[]).forEach(function(K){kfAllKO(K).forEach(function(m){S['r|'+m.id]=kfRh(m);});});(t.parts||[]).forEach(function(p){S['rp|'+p.id]=h32(JSON.stringify(p));});")
+R("async function syPull(t){var room=t.sync.room,last=syLast(room),got=0;","async function syPull(t){var room=t.sync.room,last=syLast(room),got=0,agg={};")
+R("rows.forEach(function(r){if(r.dev!==devId())got+=syApply(t,r.payload,r.dev);last=r.id;});","rows.forEach(function(r){if(r.dev!==devId()){var k0=kfList(t).length,hh=syApply(t,r.payload,r.dev);got+=hh;if(hh){var g=agg[r.dev]=agg[r.dev]||{n:0,kf:0,dn:r.payload&&r.payload.dn};g.n+=hh;g.kf+=Math.max(0,kfList(t).length-k0);}}last=r.id;});")
+R(" if(got)sigSave(room);return got;}"," Object.keys(agg).forEach(function(d){syHistAdd({dir:'in',n:agg[d].n,kf:agg[d].kf,dev:d,dn:agg[d].dn,room:room,tn:t.name});});\n if(got)sigSave(room);return got;}")
+R("try{kfInitBase(t);}catch(e){}await syPush(t);","try{kfInitBase(t);syPBase(t);}catch(e){}var np=await syPush(t);if(!np){SY.hb2=SY.hb2||{};if(Date.now()-(SY.hb2[t.sync.room]||0)>180000){SY.hb2[t.sync.room]=Date.now();await rpc('dxo_push',{p_room:t.sync.room,p_dev:devId(),p_payload:{v:1,fz:myZ(t),dn:devName()||undefined,dg:syDigest(t),ping:1}});}}")
+R("(SY.wsOk?' · live':'')+(p?' · '+p+' menunggu':'');}","(SY.wsOk?' · live':'')+(p?' · '+p+' menunggu':'')+(function(){var d=[];try{d=syDiffPeers(t);}catch(e){}return d.length?' · ⚠ data beda dengan '+esc(d.map(function(x){return x.name;}).join(', ')):'';})();}")
+R(" h+=safeCard();\n"," h+=safeCard();\n h+=syStatCard();\n")
+R("if(V==='lain')safeFill();","if(V==='lain'){safeFill();syStatBind();}")
+R("s+=' · '+(e.dev===devId()?'HP ini':'HP '+String(e.dev||'?').slice(-4));","s+=' · '+(e.dev===devId()?(devName()?devName()+' (HP ini)':'HP ini'):devLabel(e.dev));")
+R("konflik_selesai:'Konflik diputuskan'};","konflik_selesai:'Konflik diputuskan',nama_hp:'Nama HP'};")
+open(dst,'w',encoding='utf-8').write(s);print('ok',len(s))
