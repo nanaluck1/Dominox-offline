@@ -317,8 +317,8 @@ function toast(m,ms,force){if(!force&&toast.lockUntil&&Date.now()<toast.lockUnti
 var db;
 var UNDO=[],lastJSON=null;
 function load(){try{db=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){db=null;}
- if(!db||!Array.isArray(db.tours))db={v:1,tours:[],cur:null};lastJSON=JSON.stringify(db);UNDO=[];if(typeof undoBtn==='function')undoBtn();audReset();}
-function save(silent){var js=JSON.stringify(db),audCh=lastJSON!==js;if(!silent&&audCh&&lastJSON&&typeof OPS!=='undefined'&&OPS.cur){var why=null;try{why=opCheck();}catch(e){why='perubahan tidak dikenali';}if(why){db=JSON.parse(lastJSON);opDenied(why);return;}}if(lastJSON&&lastJSON!==js){try{if(!localStorage.getItem(CKEY))localStorage.setItem(CKEY,String(Date.now()));}catch(e){}}if(!silent&&lastJSON&&lastJSON!==js){var ue=null;try{ue=undoMake(lastJSON);}catch(e){ue=null;AUD.snapCache=null;}UNDO.push(ue||{j:lastJSON,at:Date.now()});if(UNDO.length>30)UNDO.shift();}lastJSON=js;
+ if(!db||!Array.isArray(db.tours))db={v:1,tours:[],cur:null};var _om=!db.orgs;if(orgEnsure()){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}if(_om&&db.tours.length)setTimeout(function(){audEvent('komunitas','Data lama dimasukkan ke komunitas '+orgCurObj().name+' ('+db.tours.length+' turnamen)',{module:'komunitas'});},0);}lastJSON=JSON.stringify(db);UNDO=[];if(typeof undoBtn==='function')undoBtn();audReset();}
+function save(silent){try{orgEnsure();}catch(e){}var js=JSON.stringify(db),audCh=lastJSON!==js;if(!silent&&audCh&&lastJSON&&typeof OPS!=='undefined'&&OPS.cur){var why=null;try{why=opCheck();}catch(e){why='perubahan tidak dikenali';}if(why){db=JSON.parse(lastJSON);opDenied(why);return;}}if(lastJSON&&lastJSON!==js){try{if(!localStorage.getItem(CKEY))localStorage.setItem(CKEY,String(Date.now()));}catch(e){}}if(!silent&&lastJSON&&lastJSON!==js){var ue=null;try{ue=undoMake(lastJSON);}catch(e){ue=null;AUD.snapCache=null;}if(ue!==false)UNDO.push(ue||{j:lastJSON,at:Date.now()});if(UNDO.length>30)UNDO.shift();}lastJSON=js;
  try{localStorage.setItem(KEY,js);localStorage.setItem('dxo_savedat',String(Date.now()));}catch(e){alert('Gagal menyimpan ke perangkat: '+e.message+'\nSegera lakukan Backup.');}undoBtn();if(!silent&&typeof gdSchedule==='function')gdSchedule();if(typeof syKick==='function'&&db&&db.tours&&db.tours.some(function(x){return x.sync;}))syKick();if(audCh||(AUD.src&&AUD.src.force))audTrack(silent);else AUD.src=null;}
 function undoBtn(){var b=document.getElementById('undoBtn');if(b)b.style.display=UNDO.length&&!isLocked()&&!OPS.cur?'':'none';}
 function doUndo(){if(!UNDO.length||isLocked()||OPS.cur)return;var u=UNDO.pop();
@@ -339,7 +339,7 @@ function pname(t,id){var p=P(t,id);return p?p.name+(p.dq?' (DQ)':''):(id?'?':'�
    orang yang menguasai perangkat tetap bisa menulis ulang seluruh rantai. */
 var AUD={ready:null,db:null,q:Promise.resolve(),last:null,prev:null,src:null,err:'',mem:[],MAX:10000,PRUNE:1000,VMAX:2000,CMAX:40};
 var AUD_SKIP={timeUp:1};
-var AUD_LBL={turnamen_baru:'Turnamen dibuat',turnamen_hapus:'Turnamen dihapus',peserta_tambah:'Peserta ditambah',peserta_hapus:'Peserta dihapus',peserta_ubah:'Data peserta diubah',checkin:'Check-in',pembayaran:'Pembayaran',grup_zona:'Grup/zona diubah',pelanggaran:'Pelanggaran',skor_input:'Skor diisi',skor_ubah:'Skor diubah',hasil_batal:'Hasil dibatalkan',panggil_meja:'Partai dipanggil ke meja',meja_ubah:'Meja diubah',jadwal_buat:'Jadwal dibuat',jadwal_hapus:'Jadwal dihapus',jadwal_ubah:'Jadwal diubah',bagan_buat:'Bagan KO dibuat',bagan_hapus:'Bagan KO dihapus',bagan_ubah:'Bagan KO diubah',klasemen_ubah:'Pengaturan klasemen/undian',konfigurasi_ubah:'Konfigurasi diubah',antrean_ubah:'Antrean diubah',sinkron_ubah:'Pengaturan sinkron',publik_ubah:'Link publik',rekap_ubah:'Rekap musim',undo:'Undo',restore:'Restore',backup:'Backup',terima_file:'Terima file',sinkron_masuk:'Sinkron masuk',sinkron_gabung:'Gabung sinkron',lain:'Perubahan lain',verifikasi_riwayat:'Periksa riwayat',ekspor_riwayat:'Ekspor riwayat',operator_masuk:'Operator masuk',operator_keluar:'Operator keluar',operator_tambah:'Operator ditambah',operator_ubah:'Operator diubah',operator_pin:'PIN operator',konflik_skor:'Konflik skor',konflik_selesai:'Konflik diputuskan',nama_hp:'Nama HP'};
+var AUD_LBL={turnamen_baru:'Turnamen dibuat',turnamen_hapus:'Turnamen dihapus',peserta_tambah:'Peserta ditambah',peserta_hapus:'Peserta dihapus',peserta_ubah:'Data peserta diubah',checkin:'Check-in',pembayaran:'Pembayaran',grup_zona:'Grup/zona diubah',pelanggaran:'Pelanggaran',skor_input:'Skor diisi',skor_ubah:'Skor diubah',hasil_batal:'Hasil dibatalkan',panggil_meja:'Partai dipanggil ke meja',meja_ubah:'Meja diubah',jadwal_buat:'Jadwal dibuat',jadwal_hapus:'Jadwal dihapus',jadwal_ubah:'Jadwal diubah',bagan_buat:'Bagan KO dibuat',bagan_hapus:'Bagan KO dihapus',bagan_ubah:'Bagan KO diubah',klasemen_ubah:'Pengaturan klasemen/undian',konfigurasi_ubah:'Konfigurasi diubah',antrean_ubah:'Antrean diubah',sinkron_ubah:'Pengaturan sinkron',publik_ubah:'Link publik',rekap_ubah:'Rekap musim',undo:'Undo',restore:'Restore',backup:'Backup',terima_file:'Terima file',sinkron_masuk:'Sinkron masuk',sinkron_gabung:'Gabung sinkron',lain:'Perubahan lain',verifikasi_riwayat:'Periksa riwayat',ekspor_riwayat:'Ekspor riwayat',operator_masuk:'Operator masuk',operator_keluar:'Operator keluar',operator_tambah:'Operator ditambah',operator_ubah:'Operator diubah',operator_pin:'PIN operator',konflik_skor:'Konflik skor',konflik_selesai:'Konflik diputuskan',nama_hp:'Nama HP',komunitas:'Komunitas'};
 var AUD_PRI=['hasil_batal','skor_ubah','skor_input','turnamen_hapus','turnamen_baru','peserta_hapus','peserta_tambah','pelanggaran','grup_zona','peserta_ubah','pembayaran','checkin','bagan_hapus','bagan_buat','jadwal_hapus','jadwal_buat','jadwal_ubah','bagan_ubah','meja_ubah','klasemen_ubah','konfigurasi_ubah','rekap_ubah','sinkron_ubah','publik_ubah','panggil_meja','antrean_ubah','lain'];
 function idbReq(r){return new Promise(function(res,rej){r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
 function idbDone(tx){return new Promise(function(res,rej){tx.oncomplete=function(){res();};tx.onerror=function(){rej(tx.error);};tx.onabort=function(){rej(tx.error||new Error('dibatalkan'));};});}
@@ -658,7 +658,7 @@ function unJ(v){return v===undefined?null:JSON.stringify(v===undefined?null:v);}
 /* buat langkah Undo dari potret sebelum (AUD.prev) dan sesudah (db sekarang) */
 function undoMake(beforeJs){var A=AUD.prev;if(!A)return null;var B=audSnap(db);AUD.snapCache=B;var keys={},tours={},kos={},units=[],D0=null;
  Object.keys(A).forEach(function(k){keys[k]=1;});Object.keys(B).forEach(function(k){keys[k]=1;});
- var ch=Object.keys(keys).filter(function(k){return A[k]!==B[k];});if(!ch.length)return null;
+ var ch=Object.keys(keys).filter(function(k){return A[k]!==B[k];});if(!ch.length)return false;
  ch.forEach(function(k){var bar=k.indexOf('|');if(bar<0)return;var tid=k.slice(2,bar),sub=k.slice(bar+1);if(sub==='@')tours[tid]=1;else if(sub.indexOf('K:')===0)kos[tid+'|'+sub.slice(2)]=1;});
  var bef=function(){return D0||(D0=JSON.parse(beforeJs));};
  Object.keys(tours).forEach(function(tid){var t0=unTour(bef(),tid),t1=unTour(db,tid);units.push({u:'tour',tid:tid,b:t0?JSON.stringify(t0):null,a:t1?JSON.stringify(t1):null,i:t0?bef().tours.indexOf(t0):0});});
@@ -780,7 +780,7 @@ async function safeRestore(id){if(guard()||(typeof opDeny==='function'&&opDeny('
  if(!(await confirmBox('Kembalikan SEMUA data di HP ini ke kondisi '+audTime(e.at).slice(0,16)+' ('+(SAFE_R[e.reason]||e.reason)+')? Data saat ini disimpan dulu sebagai salinan pengaman.','Kembalikan')))return;
  var D;try{D=JSON.parse(e.db);}catch(x){toast('Salinan rusak.');return;}var chk=bkCheck(D);if(chk.err.length){bkErr(chk,'Salinan tidak bisa dipakai');return;}
  if(!(await safeSnapT('kembalikan','Kondisi sebelum mengembalikan salinan '+audTime(e.at).slice(0,16))))return;
- db={v:1,tours:D.tours,cur:D.cur||null,seasons:D.seasons||[]};if(!cur())db.cur=db.tours[0]?db.tours[0].id:null;var off=safeSyncOff(db.tours);
+ db={v:1,tours:D.tours,cur:D.cur||null,seasons:D.seasons||[],orgs:D.orgs,orgCur:D.orgCur,tourOrg:D.tourOrg};orgEnsure();if(!cur())db.cur=db.tours[0]?db.tours[0].id:null;var off=safeSyncOff(db.tours);
  audSrc('restore','Kembalikan salinan pengaman '+audTime(e.at).slice(0,16)+' ('+(SAFE_R[e.reason]||e.reason)+')');save();render();
  toast('✓ Data dikembalikan ke '+audTime(e.at).slice(0,16)+'.'+safeSyncMsg(off),off.length?9000:4000);}
 
@@ -831,6 +831,43 @@ function syStatBind(){var b=$('devNameBtn');if(b)b.onclick=function(){if(typeof 
  function(x,close){x.querySelector('[data-c]').onclick=close;x.querySelector('[data-s]').onclick=function(){var v=$('dnIn').value.trim().slice(0,30);try{localStorage.setItem('dxo_devname',v);}catch(e){}close();audEvent('nama_hp','Nama HP diubah menjadi '+(v||'(kosong)'),{module:'sinkron'});render();toast('✓ Nama HP disimpan');};});};}
 /* peserta: basis awal untuk ruang lama */
 function syPBase(t){var room=t.sync.room;SY.kfp=SY.kfp||{};if(SY.kfp[room])return;SY.kfp[room]=1;var S=sigLoad(room);if(S['P']===h32(JSON.stringify(t.parts||[]))){var ch=false;(t.parts||[]).forEach(function(p){if(S['rp|'+p.id]===undefined){S['rp|'+p.id]=h32(JSON.stringify(p));ch=true;}});if(ch)sigSave(room);}}
+
+/* ---------------- Komunitas / multi-organisasi (patch T5a) ----------------
+   db.orgs      : daftar komunitas di HP ini {id,name,short,city,contact,created}
+   db.orgCur    : komunitas aktif
+   db.tourOrg   : peta idTurnamen → idKomunitas (sengaja TIDAK disimpan di objek turnamen,
+                  supaya tidak ikut sinkron/file kiriman dan tidak mengubah data turnamen)
+   season.orgId : musim/rekap milik komunitas
+   Data lama otomatis masuk satu komunitas bawaan. Backup tetap berisi semua komunitas. */
+function orgMostCommon(a){var c={},best=null;a.forEach(function(x){c[x]=(c[x]||0)+1;if(!best||c[x]>c[best])best=x;});return best;}
+function orgEnsure(){if(!db||!Array.isArray(db.tours))return false;var ch=false;
+ if(!Array.isArray(db.orgs)||!db.orgs.length){db.orgs=[{id:'org'+uid(),name:orgMostCommon(db.tours.map(function(t){return String(t.org||'').trim();}).filter(Boolean))||'Komunitas Saya',short:'',city:'',contact:'',created:Date.now()}];ch=true;}
+ if(!db.orgs.some(function(o){return o.id===db.orgCur;})){db.orgCur=db.orgs[0].id;ch=true;}
+ if(!db.tourOrg||typeof db.tourOrg!=='object'){db.tourOrg={};ch=true;}
+ var ids={};db.orgs.forEach(function(o){ids[o.id]=1;});
+ db.tours.forEach(function(t){if(!ids[db.tourOrg[t.id]]){db.tourOrg[t.id]=db.orgCur;ch=true;}});
+ var tid={};db.tours.forEach(function(t){tid[t.id]=1;});Object.keys(db.tourOrg).forEach(function(k){if(!tid[k]){delete db.tourOrg[k];ch=true;}});
+ (db.seasons||[]).forEach(function(s){if(!ids[s.orgId]){s.orgId=db.orgCur;ch=true;}});
+ return ch;}
+function orgCurObj(){return (db.orgs||[]).find(function(o){return o.id===db.orgCur;})||(db.orgs||[])[0]||{name:'Komunitas'};}
+function orgOf(tid){return (db.tourOrg||{})[tid]||db.orgCur;}
+function orgTours(){return (db.tours||[]).filter(function(t){return orgOf(t.id)===db.orgCur;});}
+function orgSeasons(){return (db.seasons||[]).filter(function(s){return (s.orgId||db.orgCur)===db.orgCur;});}
+function orgCard(){var o=orgCurObj(),L=db.orgs||[];
+ return '<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>Komunitas</h2>'+
+  '<p style="margin:0 0 4px"><b style="font-size:17px">'+esc(o.name)+'</b>'+(o.short?' <span class="pill">'+esc(o.short)+'</span>':'')+'</p><p class="mut" style="margin:0 0 8px;font-size:13px">'+esc([o.city,o.contact].filter(Boolean).join(' · ')||'Profil belum dilengkapi')+' · '+orgTours().length+' turnamen</p>'+
+  '<p class="mut" style="margin:0 0 8px;font-size:12.5px">Setiap komunitas punya daftar turnamen dan rekap musim sendiri. Backup tetap berisi semua komunitas di HP ini.</p>'+
+  (L.length>1?'<div class="list">'+L.filter(function(x){return x.id!==o.id;}).map(function(x){var n=db.tours.filter(function(t){return orgOf(t.id)===x.id;}).length;return '<div class="it"><div class="nm grow"><b>'+esc(x.name)+'</b><span class="mut" style="font-size:12px">'+n+' turnamen</span></div><button class="sm sec" data-orgpick="'+esc(x.id)+'">Pakai</button></div>';}).join('')+'</div>':'')+
+  '<div class="row" style="margin-top:10px"><button class="sec grow" onclick="DX.orgEdit()">Ubah profil</button><button class="ghost grow" onclick="DX.orgNew()">+ Komunitas baru</button></div></div>';}
+function orgForm(o,cb){dialog('<h3 style="margin:0 0 8px">'+(o.id?'Profil komunitas':'Komunitas baru')+'</h3><label>Nama komunitas</label><input id="ogN" maxlength="60" value="'+esc(o.name||'')+'"><label>Singkatan</label><input id="ogS" maxlength="12" value="'+esc(o.short||'')+'" placeholder="mis. PCC"><label>Kota</label><input id="ogC" maxlength="40" value="'+esc(o.city||'')+'"><label>Kontak</label><input id="ogK" maxlength="60" value="'+esc(o.contact||'')+'" placeholder="mis. nomor WA panitia">'+
+  '<div style="display:grid;gap:8px;margin-top:12px"><button data-s>Simpan</button>'+(o.id&&(db.orgs||[]).length>1?'<button class="danger" data-del>Hapus komunitas</button>':'')+'<button class="ghost" data-c>Batal</button></div>',
+  function(b,close){b.querySelector('[data-c]').onclick=close;b.querySelector('[data-s]').onclick=function(){var n=$('ogN').value.trim();if(!n){toast('Nama wajib diisi.');return;}if((db.orgs||[]).some(function(x){return x.id!==o.id&&x.name.toLowerCase()===n.toLowerCase();})){toast('Nama komunitas sudah ada.');return;}
+    cb({name:n,short:$('ogS').value.trim(),city:$('ogC').value.trim(),contact:$('ogK').value.trim()});close();};
+   var del=b.querySelector('[data-del]');if(del)del.onclick=async function(){var n=db.tours.filter(function(t){return orgOf(t.id)===o.id;}).length;if(n){toast('Komunitas masih punya '+n+' turnamen. Pindahkan atau hapus turnamennya dulu.',4500);return;}
+    close();if(!(await confirmBox('Hapus komunitas "'+o.name+'"?','Hapus')))return;db.orgs=db.orgs.filter(function(x){return x.id!==o.id;});db.seasons=(db.seasons||[]).filter(function(s){return s.orgId!==o.id;});if(db.orgCur===o.id)orgSwitch(db.orgs[0].id,true);audEvent('komunitas','Komunitas dihapus: '+o.name,{module:'komunitas'});save();render();};});}
+function orgSwitch(id,quiet){if(!(db.orgs||[]).some(function(o){return o.id===id;}))return;db.orgCur=id;var f=orgTours()[0];db.cur=f?f.id:null;F.sid='all';if(!quiet){audEvent('komunitas','Pindah ke komunitas '+orgCurObj().name,{module:'komunitas'});save();setView('home');toast('Komunitas aktif: '+orgCurObj().name);}}
+function orgAdmin(){if(guard())return false;if(typeof OPS!=='undefined'&&OPS.cur){toast('🚫 Hanya admin utama.');return false;}return true;}
+function orgBind(){if(V!=='lain')return;[].forEach.call(document.querySelectorAll('[data-orgpick]'),function(b){b.onclick=function(){if(orgAdmin())orgSwitch(b.dataset.orgpick);};});}
 
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 
@@ -1097,7 +1134,7 @@ function brandHTML(h){return '<div class="brandmark">'+logoSVG(h)+'<div><div cla
 /* panel samping */
 function drawer(){var old=document.getElementById('drawer');if(old){old.remove();return;}
  var d=document.createElement('div');d.id='drawer';d.innerHTML='<div class="dw-bg"></div><aside class="dw"><div class="dw-h">'+brandHTML(56)+'<button class="dw-x" aria-label="Tutup">✕</button></div><div class="dw-b">'+
-  '<div class="dw-l">Turnamen</div>'+(db.tours.length?db.tours.map(function(t){return '<button class="dw-i'+(t.id===db.cur?' on':'')+'" data-t="'+esc(t.id)+'"><b>'+esc(t.name)+'</b><small>'+esc([t.date,t.parts.length+' pasangan'].filter(Boolean).join(' · '))+'</small></button>';}).join(''):'<p class="mut">Belum ada turnamen.</p>')+
+  '<div class="dw-l">Turnamen · '+esc(orgCurObj().name)+'</div>'+(orgTours().length?orgTours().map(function(t){return '<button class="dw-i'+(t.id===db.cur?' on':'')+'" data-t="'+esc(t.id)+'"><b>'+esc(t.name)+'</b><small>'+esc([t.date,t.parts.length+' pasangan'].filter(Boolean).join(' · '))+'</small></button>';}).join(''):'<p class="mut">Belum ada turnamen.</p>')+
   '<button class="dw-new" data-n>+ Turnamen baru</button><div class="dw-l">Menu</div>'+[['home','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Beranda'],['peserta','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg>Peserta'],['jadwal','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Skor'],['klasemen','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Klasemen'],['ko','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5 2-5h4l-2.5 8"/></svg>Bagan KO'],['lain','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Lainnya']].map(function(x){return '<button class="dw-i" data-v="'+x[0]+'"><b>'+x[1]+'</b></button>';}).join('')+
   '<div class="dw-f">DominoX Offline · created by Nana</div></div></aside>';
  document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add('open');});
@@ -1107,7 +1144,7 @@ function drawer(){var old=document.getElementById('drawer');if(old){old.remove()
  [].forEach.call(d.querySelectorAll('[data-v]'),function(b){b.onclick=function(){close();setView(b.dataset.v);};});
  d.querySelector('[data-n]').onclick=function(){close();DX.newTour();};}
 
-function switcher(){dialog('<h3 style="margin:0 0 10px">Pilih turnamen</h3>'+(db.tours.length?'<div style="display:grid;gap:8px">'+db.tours.map(function(t){return '<button class="'+(t.id===db.cur?'':'sec')+'" data-t="'+esc(t.id)+'" style="text-align:left">'+(t.id===db.cur?'✓ ':'')+esc(t.name)+'<br><small style="font-weight:500;opacity:.8">'+esc(t.date||'')+' · '+t.parts.length+' pasangan</small></button>';}).join('')+'</div>':'<p class="mut">Belum ada turnamen.</p>')+
+function switcher(){dialog('<h3 style="margin:0 0 4px">Pilih turnamen</h3><p class="mut" style="margin:0 0 10px">'+esc(orgCurObj().name)+'</p>'+(orgTours().length?'<div style="display:grid;gap:8px">'+orgTours().map(function(t){return '<button class="'+(t.id===db.cur?'':'sec')+'" data-t="'+esc(t.id)+'" style="text-align:left">'+(t.id===db.cur?'✓ ':'')+esc(t.name)+'<br><small style="font-weight:500;opacity:.8">'+esc(t.date||'')+' · '+t.parts.length+' pasangan</small></button>';}).join('')+'</div>':'<p class="mut">Belum ada turnamen.</p>')+
  '<div class="row" style="margin-top:12px"><button class="ghost grow" data-c>Tutup</button><button class="grow" data-n>+ Turnamen baru</button></div>',function(b,close){
  [].forEach.call(b.querySelectorAll('[data-t]'),function(x){x.onclick=function(){db.cur=x.dataset.t;save();F={group:'all',round:'all',st:'all',q:''};close();render();};});
  b.querySelector('[data-c]').onclick=close;b.querySelector('[data-n]').onclick=function(){close();DX.newTour();};});}
@@ -1125,7 +1162,7 @@ function render(){try{thReady(cur());}catch(e){}head();var t=cur(),h='';
  else if(V==='peserta')h=vPeserta(t);else if(V==='jadwal')h=vJadwal(t);else if(V==='klasemen')h=vKlasemen(t);else if(V==='ko')h=vKO(t);else if(V==='rekap')h=vRekap();else h=vLain(t);
  if(V==='lain'&&!t)h=vLain(null);
  if(t&&myZ(t)!=null){if(V==='home')h=vZoneHome(t);else if(V!=='lain')h=zoneBanner(t)+h;}
- if(t&&V!=='ops'&&V!=='audit')h=kfBanner(t)+h;if(OPS.cur&&V!=='ops')h=opBanner()+h;$('view').innerHTML=h;bind();try{audBind();}catch(e){}try{lcBind();}catch(e){}try{opBind();}catch(e){}if(V==='lain'){safeFill();syStatBind();}[].forEach.call(document.querySelectorAll('[data-konf]'),function(el){el.onclick=kfDialog;});}
+ if(t&&V!=='ops'&&V!=='audit')h=kfBanner(t)+h;if(OPS.cur&&V!=='ops')h=opBanner()+h;$('view').innerHTML=h;bind();try{audBind();}catch(e){}try{lcBind();}catch(e){}try{opBind();}catch(e){}if(V==='lain'){safeFill();syStatBind();orgBind();}[].forEach.call(document.querySelectorAll('[data-konf]'),function(el){el.onclick=kfDialog;});}
 function vZoneHome(t){var z=myZ(t),gs=zGroups(t,z),Pz=zProg(t,z),h=zoneBanner(t);
  h+='<div class="card"><h2>'+esc(t.name)+'</h2><p class="mut" style="margin-top:0">'+esc(zName(t,z))+' · '+gs.length+' grup · '+t.parts.filter(function(p){return p.zone===z;}).length+' pasangan</p><div class="list">'+gs.map(function(g){var gm=(t.matches||[]).filter(function(m){return m.stage==='group'&&m.group===g;});return '<div class="it"><div class="nm"><b>Grup '+esc(g)+'</b><span class="mut">'+gm.filter(isDone).length+'/'+gm.length+' partai</span></div></div>';}).join('')+'</div>'+
   '<p style="margin:10px 0 0"><b>Bagan zona:</b> '+(Pz.champ?'selesai · Juara '+esc(pname(t,Pz.champ)):Pz.ko?'berjalan ('+koProgK(t,(t.kos||[])[z])+' partai)':'belum dibuat')+'</p>'+
@@ -1176,8 +1213,8 @@ function vHome(t){var h=backupWarn()+(t?ldPanel(t):'');
  if(t){var lv=liveList(t);h+=stepsCard(t)+'<div class="sec-title">Aksi cepat</div><div class="qa"><button class="qa1" onclick="DX.go(\'jadwal\')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Isi skor</button><button class="sec" onclick="'+((t.tables|0)>0?'DX.callAll()':'DX.go(\'jadwal\')')+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>Panggil meja</button><button class="sec" onclick="'+(t.format==='ko'?'DX.shareKO()':'DX.shareSt()')+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 20h14"/></svg>Bagikan</button><button class="sec" onclick="DX.tv(false)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M9 21h6M12 17v4"/></svg>Layar TV</button></div>';
   if(lv.length)h+='<div class="sec-title">Sedang main</div><div class="card" style="padding:0;overflow:hidden">'+lv.sort(function(a,b){return a.m.tb-b.m.tb;}).map(function(x){return '<div class="lvr"><span class="lvt">'+x.m.tb+'</span><div class="nm"><b>'+esc(pname(t,x.a))+' <i>vs</i> '+esc(pname(t,x.b))+'</b><small>'+esc(x.label)+(x.m.ref?' · Wasit '+esc(x.m.ref):'')+'</small></div><span class="tmr" data-timer="'+(x.m.startedAt||x.m.calledAt||0)+'" data-lim="'+((t.timeLimit|0)*60)+'">'+tmrText(x.m.startedAt||x.m.calledAt,(t.timeLimit|0)*60).t+'</span></div>';}).join('')+'</div>';}
  h+='<div class="card"><div class="row"><h2 class="grow" style="margin:0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Turnamen</h2><button class="sm" onclick="DX.newTour()">+ Turnamen baru</button></div>';
- if(!db.tours.length)h+='<div class="empty"><b>Belum ada turnamen</b>Ketuk “+ Turnamen baru” untuk mulai.</div>';
- else h+='<div class="list">'+db.tours.map(function(x){var gm=(x.matches||[]).length,dn=(x.matches||[]).filter(isDone).length;
+ if(!orgTours().length)h+='<div class="empty"><b>Belum ada turnamen</b>Ketuk “+ Turnamen baru” untuk mulai.</div>';
+ else h+='<div class="list">'+orgTours().map(function(x){var gm=(x.matches||[]).length,dn=(x.matches||[]).filter(isDone).length;
   return '<div class="it"><div class="nm"><b>'+esc(x.name)+'</b><span class="mut">'+esc(x.date||'')+(x.venue?' · '+esc(x.venue):'')+' · '+x.parts.length+' pasangan · '+dn+'/'+gm+' selesai</span></div>'+
    (x.id===db.cur?'<span class="pill ok">Aktif</span>':'<button class="sm sec" data-pick="'+esc(x.id)+'">Buka</button>')+'</div>';}).join('')+'</div>';
  h+='</div>';
@@ -1396,7 +1433,7 @@ function vKO(t){if(t.format==='ko'&&!t.ko)return '<div class="card empty"><b>Bag
  return h+staleBox(t,t.ko,'')+koSection(t,t.ko,'',t.format!=='ko');}
 
 function vLain(t){var all=vLainAll(t),w=all.split('<div class="card"><h2>'),top=w.shift(),G={bagikan:[],data:[],atur:[]},
-  ORD=['Live Center','Bagikan ke grup WA','Technical','ID card','Flyer','Laporan','Layar TV','Rekap','Backup','Sinkron online','Kirim','Terima','Google Drive','Salinan','Riwayat','Suara pemanggil','Wasit','Tema','Operator','PIN','Pembaca skor','Mode offline','Tentang'];
+  ORD=['Live Center','Komunitas','Bagikan ke grup WA','Technical','ID card','Flyer','Laporan','Layar TV','Rekap','Backup','Sinkron online','Kirim','Terima','Google Drive','Salinan','Riwayat','Suara pemanggil','Wasit','Tema','Operator','PIN','Pembaca skor','Mode offline','Tentang'];
  w.forEach(function(c){var tt=c.slice(0,c.indexOf('</h2>')).replace(/<[^>]+>/g,''),k=/Live Center|Bagikan ke grup|Flyer|Laporan|Layar TV|Rekap|Technical|ID card/.test(tt)?'bagikan':/Backup|Kirim|Terima|Google Drive|Sinkron|Riwayat|Salinan/.test(tt)?'data':'atur';
   var o=ORD.findIndex(function(x){return tt.indexOf(x)>=0;});G[k].push({o:o<0?99:o,h:'<div class="card"><h2>'+c});});
  var ls=F.ls||'bagikan',TABS=[['bagikan','Bagikan & cetak'],['data','Data & backup'],['atur','Pengaturan']];
@@ -1422,6 +1459,7 @@ function vLainAll(t){var h=backupWarn();
  else h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>Terima dari HP lain</h2><button class="sec" style="width:100%" onclick="DX.recvTour()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Terima turnamen dari file</button></div>';
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live Center</h2><p class="mut" style="margin-top:0">Pantau semua meja dalam satu halaman: partai berjalan, menunggu, selesai, terlambat, antrean, dan progres turnamen.</p><button class="sec" style="width:100%" onclick="DX.go(\'live\')">Buka Live Center</button></div>';
  h+=gdCard();
+ h+=orgCard();
  h+=safeCard();
  h+=syStatCard();
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 11l2 2 3-4"/></svg>Operator & hak akses</h2><p class="mut" style="margin-top:0">Buat akun petugas (operator skor, operator peserta, wasit) dengan PIN masing-masing, tanpa membagikan PIN admin.</p><button class="sec" style="width:100%" onclick="DX.go(\'ops\')">Kelola operator</button></div>';
@@ -2193,7 +2231,7 @@ async function restoreObj(o){var d=o&&o.db;if(o&&o.tour)d={tours:[o.tour]};
   function(b,close){[].forEach.call(b.querySelectorAll('[data-m]'),function(x){x.onclick=function(){close();res(x.dataset.m);};});});});
  if(!mode)return false;
  if(!(await safeSnapT('restore','Sebelum restore '+(mode==='replace'?'ganti semua':'gabungkan')+' dari backup '+String(o.at||'').slice(0,16).replace('T',' '))))return false;
- if(mode==='replace')db={v:1,tours:d.tours,cur:d.cur||null,seasons:d.seasons||[]};else{if(d.seasons){db.seasons=db.seasons||[];d.seasons.forEach(function(x){if(!db.seasons.some(function(y){return y.id===x.id;}))db.seasons.push(x);});}d.tours.forEach(function(t){var i=db.tours.findIndex(function(x){return x.id===t.id;});if(i>=0)db.tours[i]=t;else db.tours.push(t);});}
+ if(mode==='replace')db={v:1,tours:d.tours,cur:d.cur||null,seasons:d.seasons||[],orgs:d.orgs,orgCur:d.orgCur,tourOrg:d.tourOrg};else{if(Array.isArray(d.orgs)){db.orgs=db.orgs||[];d.orgs.forEach(function(o){if(!db.orgs.some(function(x){return x.id===o.id;}))db.orgs.push(o);});}if(d.tourOrg){db.tourOrg=db.tourOrg||{};d.tours.forEach(function(t){if(d.tourOrg[t.id])db.tourOrg[t.id]=d.tourOrg[t.id];});}if(d.seasons){db.seasons=db.seasons||[];d.seasons.forEach(function(x){if(!db.seasons.some(function(y){return y.id===x.id;}))db.seasons.push(x);});}d.tours.forEach(function(t){var i=db.tours.findIndex(function(x){return x.id===t.id;});if(i>=0)db.tours[i]=t;else db.tours.push(t);});}
  if(!cur())db.cur=db.tours[0]?db.tours[0].id:null;var ni=0;try{ni=await audImport(o.audit);}catch(e){}audSrc('restore','Restore ('+(mode==='replace'?'ganti semua':'gabungkan')+') · '+d.tours.length+' turnamen dari backup '+String(o.at||'').slice(0,16).replace('T',' ')+(ni?' · '+ni+' catatan riwayat diimpor':''));var off=safeSyncOff(d.tours.map(function(x){return db.tours.find(function(y){return y.id===x.id;});}));save();toast('✓ Data dipulihkan. Kondisi sebelumnya tersimpan di Salinan pengaman.'+safeSyncMsg(off),off.length?9000:4000);render();return true;}
 
 /* ---------------- Backup ke Google Drive ---------------- */
@@ -2527,30 +2565,14 @@ function hgiCrop(im,x0,y0,x1,y1,mode,th,scale){var w=Math.round(im.naturalWidth*
  x.drawImage(im,im.naturalWidth*x0,im.naturalHeight*y0,w,h,pad,pad,w*scale,h*scale);var d=x.getImageData(pad,pad,w*scale,h*scale),p=d.data;
  for(var i=0;i<p.length;i+=4){var v=mode==='g'?p[i+1]:(p[i]*.299+p[i+1]*.587+p[i+2]*.114),k=v>th?0:255;p[i]=p[i+1]=p[i+2]=k;}x.putImageData(d,pad,pad);return c;}
 async function hgiRec(w,c,psm,wl){await w.setParameters({tessedit_pageseg_mode:String(psm),tessedit_char_whitelist:wl||''});var r=await w.recognize(c);return String((r&&r.data&&r.data.text)||'').trim();}
-async function hgiRead(im,w){var ar=im.naturalWidth/im.naturalHeight;if(ar<1.6||ar>2.6)return null; /* bukan screenshot HGI mendatar */
- var sc=null,tries=[[100,7],[90,7],[120,7],[100,8]];
- for(var i=0;i<tries.length&&!sc;i++){var t=await hgiRec(w,hgiCrop(im,.43,.40,.57,.56,'g',tries[i][0],2),tries[i][1],'0123456789:');var m=/(\d{1,2})\s*:\s*(\d{1,2})/.exec(t);if(m)sc=[+m[1],+m[2]];}
- if(!sc)return null;
- var box={L1:[.205,.30],L2:[.355,.44],R1:[.625,.71],R2:[.77,.86]},nm={};
- for(var k in box){try{nm[k]=(await hgiRec(w,hgiCrop(im,box[k][0],.285,box[k][1],.36,'l',150,3),6,'')).split('\n')[0].replace(/\.{2,}.*$/,'').trim();}catch(e){nm[k]='';}}
- return {a:sc[0],b:sc[1],L:[nm.L1,nm.L2],R:[nm.R1,nm.R2]};}
+
 function nrm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
 function lev(a,b){var m=a.length,n=b.length,d=[];for(var i=0;i<=m;i++)d[i]=[i];for(var j=0;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n];}
 function simN(o,t){o=nrm(o);t=nrm(t);if(o.length<2||t.length<2)return 0;var n=Math.min(o.length,t.length);return Math.max(0,1-lev(o.slice(0,n),t.slice(0,n))/n)*(n>=4?1:.7);}
 function bestN(ns,ts){var s=0;ns.forEach(function(o){ts.forEach(function(t){s=Math.max(s,simN(o,t));});});return s;}
 function pairTargets(t,id){var p=P(t,id);if(!p)return [];var o=[p.p1,p.p2].filter(Boolean);String(p.name||'').split(/[\/&,]| dan /i).forEach(function(x){x=x.trim();if(x)o.push(x);});return o;}
 function hgiMap(r,tA,tB){var keep=bestN(r.L,tA)+bestN(r.R,tB),swap=bestN(r.L,tB)+bestN(r.R,tA);if(Math.abs(keep-swap)<.35)return null;return keep>swap?{sa:r.a,sb:r.b}:{sa:r.b,sb:r.a};}
-/* kembalikan daftar angka {n,x,y,h,conf} */
-async function ocrNumbers(file){var im=await ocrImg(file),w=await ocrWorker(),c=ocrPrep(im,null),out=[];
- await w.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:'0123456789'});
- var r=await w.recognize(c),words=(r&&r.data&&r.data.words)||[];
- words.forEach(function(wd){var t=String(wd.text||'').replace(/\D/g,''),b=wd.bbox||{};if(!t)return;
-  var parts=[t];if(t.length>4&&t.length<=8&&t.length%2===0)parts=[t.slice(0,t.length/2),t.slice(t.length/2)]; /* dua skor besar yang menempel */
-  else if(t.length>4)return;
-  parts.forEach(function(q,k){var w0=(b.x1-b.x0)/parts.length,x0=b.x0+w0*k;out.push({n:+q,x:(x0+w0/2)/c.width,y:(b.y0+b.y1)/2/c.height,h:(b.y1-b.y0)/c.height,conf:wd.confidence||0});});});
- /* angka yang sama di posisi berdekatan digabung */
- out=out.filter(function(o){return o.conf>=35||o.h>.04;});
- return {nums:out,thumb:c.toDataURL('image/jpeg',.6)};}
+
 /* tebakan: angka terbesar (paling tinggi hurufnya) di sisi kiri & kanan; bila sama tinggi pilih yang paling bawah (total di kertas skor) */
 function ocrGuess(nums){function pick(arr){if(!arr.length)return null;var mh=Math.max.apply(null,arr.map(function(o){return o.h;}));var big=arr.filter(function(o){return o.h>=mh*.8;});big.sort(function(a,b){return b.y-a.y;});return big[0];}
  var L=nums.filter(function(o){return o.x<.5;}),R=nums.filter(function(o){return o.x>=.5;});return {a:pick(L),b:pick(R)};}
@@ -2559,8 +2581,7 @@ function ocrIds(t,card){var id=card.dataset.mid,ko=card.dataset.ko;if(!t)return 
  if(!ko){var m=(t.matches||[]).find(function(z){return z.id===id;});return m?{a:m.a,b:m.b}:null;}
  var x=playables(t).find(function(y){return y.m.id===id;});if(x)return {a:x.a,b:x.b};
  var R=resolveKO(t),f=null;R.rounds.forEach(function(arr){arr.forEach(function(y){if(y.m.id===id)f=y;});});if(!f&&R.third&&R.third.m.id===id)f=R.third;return f&&f.a&&f.b?{a:f.a,b:f.b}:null;}
-function ocrPick(card){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
- inp.onchange=function(){var f=inp.files&&inp.files[0];if(f)ocrRun(f,card);};inp.click();}
+
 async function ocrRun(file,card){var nA=nmText(card.querySelector('.n.r'))||'Kiri',nB=nmText(card.querySelectorAll('.sc .n')[1])||'Kanan',sa=card.querySelector('[data-sa]'),sb=card.querySelector('[data-sb]');
  if(!sa){for(var si=0;si<3;si++){var ia=card.querySelector('[data-s'+si+'a]');if(ia&&ia.value===''){sa=ia;sb=card.querySelector('[data-s'+si+'b]');break;}}if(!sa){sa=card.querySelector('[data-s0a]');sb=card.querySelector('[data-s0b]');}}
  if(card.querySelector('.sgh b')){nA=nmText(card.querySelectorAll('.sgh b')[0]);nB=nmText(card.querySelectorAll('.sgh b')[1]);}
@@ -2597,6 +2618,100 @@ async function ocrRun(file,card){var nA=nmText(card.querySelector('.n.r'))||'Kir
    body.querySelector('[data-ok]').onclick=function(){fill(uniq[selA].n,uniq[selB].n,'');};}
   draw();
  }catch(e){if(!document.body.contains(d))return;body.innerHTML='<p style="color:#a11b24">⚠ '+esc(e.message||e)+'</p><button class="ghost" style="width:100%" data-c>Tutup</button>';body.querySelector('[data-c]').onclick=function(){d.remove();};}}
+/* ---------------- Baca skor: perbaikan OCR + kamera langsung (patch OCR2) ----------------
+   - Foto: dua cara pembersihan gambar (kontras global & kontras lokal untuk cahaya tidak rata),
+     hasil digabung; gambar kecil diperbesar.
+   - Screenshot HGI: rentang rasio layar diperluas dan posisi skor dicari sedikit ke atas/bawah.
+   - Kamera langsung: arahkan kamera ke layar/kertas skor; angka di kotak kiri dan kanan dibaca
+     berulang, skor dipakai setelah terbaca sama dua kali berturut-turut. */
+function ocrGray(c){var x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),p=d.data,g=new Uint8Array(c.width*c.height);for(var i=0,j=0;i<p.length;i+=4,j++)g[j]=(p[i]*.299+p[i+1]*.587+p[i+2]*.114)|0;return {g:g,d:d,x:x};}
+function ocrOtsu(g){var h=new Array(256).fill(0);for(var j=0;j<g.length;j++)h[g[j]]++;var tot=g.length,sum=0,t;for(t=0;t<256;t++)sum+=t*h[t];var sB=0,wB=0,best=0,th=128;for(t=0;t<256;t++){wB+=h[t];if(!wB)continue;var wF=tot-wB;if(!wF)break;sB+=t*h[t];var mB=sB/wB,mF=(sum-sB)/wF,bw=wB*wF*(mB-mF)*(mB-mF);if(bw>best){best=bw;th=t;}}return th;}
+/* kontras lokal (rata-rata jendela) — tahan bayangan & pantulan pada foto kamera */
+function ocrPrepA(im){var k=Math.min(2.5,1600/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),w=Math.round((im.naturalWidth||im.width)*k),h=Math.round((im.naturalHeight||im.height)*k),c=document.createElement('canvas');c.width=w;c.height=h;
+ c.getContext('2d').drawImage(im,0,0,w,h);var G=ocrGray(c),g=G.g,p=G.d.data,I=new Float64Array((w+1)*(h+1)),r=Math.max(12,Math.round(Math.min(w,h)/14));
+ for(var y=0;y<h;y++){var s=0;for(var x=0;x<w;x++){s+=g[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+s;}}
+ var on=new Uint8Array(w*h),cnt=0;for(y=0;y<h;y++){var y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);for(x=0;x<w;x++){var x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),a=(x1-x0)*(y1-y0),m=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/a,v=g[y*w+x];
+  if(v<m*.85){on[y*w+x]=1;cnt++;}}}
+ /* bila mayoritas "gelap", berarti tulisan terang di latar gelap → balik dengan aturan kebalikannya */
+ if(cnt>w*h*.5){cnt=0;for(y=0;y<h;y++){var yy0=Math.max(0,y-r),yy1=Math.min(h,y+r+1);for(x=0;x<w;x++){var xx0=Math.max(0,x-r),xx1=Math.min(w,x+r+1),aa=(xx1-xx0)*(yy1-yy0),mm=(I[yy1*(w+1)+xx1]-I[yy0*(w+1)+xx1]-I[yy1*(w+1)+xx0]+I[yy0*(w+1)+xx0])/aa;on[y*w+x]=g[y*w+x]>mm*1.15?1:0;}}}
+ for(var i=0,j=0;i<p.length;i+=4,j++){p[i]=p[i+1]=p[i+2]=on[j]?0:255;}G.x.putImageData(G.d,0,0);return c;}
+/* gambar diperkecil/diperbesar ke panjang sisi "target", hitam-putih (Otsu), latar gelap dibalik */
+function ocrPrepS(im,target){var W0=im.naturalWidth||im.width,H0=im.naturalHeight||im.height,k=Math.min(2.5,target/Math.max(W0,H0)),w=Math.max(1,Math.round(W0*k)),h=Math.max(1,Math.round(H0*k)),c=document.createElement('canvas');c.width=w;c.height=h;
+ c.getContext('2d').drawImage(im,0,0,w,h);var G=ocrGray(c),g=G.g,p=G.d.data,th=ocrOtsu(g),dark=0;for(var j=0;j<g.length;j++)if(g[j]<=th)dark++;var inv=dark>g.length/2;
+ for(var i=0;i<p.length;i+=4){var q=i/4,on=inv?g[q]>th:g[q]<=th;p[i]=p[i+1]=p[i+2]=on?0:255;}G.x.putImageData(G.d,0,0);return c;}
+async function ocrWords(w,c){await w.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:'0123456789'});var r=await w.recognize(c),words=(r&&r.data&&r.data.words)||[],out=[];
+ words.forEach(function(wd){var t=String(wd.text||'').replace(/\D/g,''),b=wd.bbox||{},bw=(b.x1-b.x0),bh=(b.y1-b.y0)||1;if(!t)return;var parts=[t];
+  /* dua skor yang menempel jadi satu kata: dipisah bila panjangnya genap dan kotaknya lebar */
+  if(t.length>=4&&t.length<=8&&t.length%2===0&&(t.length>4||bw/bh>t.length*.75))parts=[t.slice(0,t.length/2),t.slice(t.length/2)];else if(t.length>3)return;
+  parts.forEach(function(q,k){var w0=bw/parts.length,x0=b.x0+w0*k;out.push({n:+q,x:(x0+w0/2)/c.width,y:(b.y0+b.y1)/2/c.height,h:bh/c.height,ar:w0/bh/q.length,conf:wd.confidence||0});});});
+ /* buang coretan: tinggi sangat kecil, bentuk tidak wajar, atau keyakinan rendah */
+ return out.filter(function(o){return o.ar>.25&&o.ar<1.3&&(o.conf>=55||(o.conf>=35&&o.h>.05));});}
+/* gabungkan hasil beberapa cara: angka di posisi yang sama → ambil yang paling yakin */
+function ocrMerge(lists){var all=[];lists.forEach(function(L){L.forEach(function(o){var hit=all.find(function(a){return Math.abs(a.x-o.x)<.04&&Math.abs(a.y-o.y)<.04;});if(!hit)all.push(o);else if(o.conf>hit.conf||(o.conf>=hit.conf-10&&String(o.n).length>String(hit.n).length)){Object.assign(hit,o);}});});return all;}
+/* potong separuh kiri/kanan gambar → skor kiri & kanan tidak tergabung jadi satu angka, dan cahaya tiap sisi dinilai sendiri */
+function ocrHalf(im,side){var W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,c=document.createElement('canvas');c.width=Math.round(W/2);c.height=H;c.getContext('2d').drawImage(im,side?W-c.width:0,0,c.width,H,0,0,c.width,H);return c;}
+async function ocrNumbers(file,prog){var im=await ocrImg(file),w=await ocrWorker(),c1=ocrPrepS(im,1600),L=[];
+ var passes=[[function(){return c1;},null],[function(){return ocrPrepS(ocrHalf(im,0),800);},0],[function(){return ocrPrepS(ocrHalf(im,1),800);},1],[function(){return ocrPrepA(im);},null]];
+ for(var i=0;i<passes.length;i++){if(prog)prog(i+1,passes.length);try{var r=await ocrWords(w,passes[i][0]()),sd=passes[i][1];if(sd!=null)r.forEach(function(o){o.x=sd*.5+o.x*.5;});L.push(r);}catch(e){}}
+ return {nums:ocrMerge(L),thumb:c1.toDataURL('image/jpeg',.6)};}
+/* sasaran isian skor di kartu partai */
+function ocrTargets(card){var nA=nmText(card.querySelector('.n.r'))||'Kiri',nB=nmText(card.querySelectorAll('.sc .n')[1])||'Kanan',sa=card.querySelector('[data-sa]'),sb=card.querySelector('[data-sb]');
+ if(!sa){for(var si=0;si<3;si++){var ia=card.querySelector('[data-s'+si+'a]');if(ia&&ia.value===''){sa=ia;sb=card.querySelector('[data-s'+si+'b]');break;}}if(!sa){sa=card.querySelector('[data-s0a]');sb=card.querySelector('[data-s0b]');}}
+ if(card.querySelector('.sgh b')){nA=nmText(card.querySelectorAll('.sgh b')[0]);nB=nmText(card.querySelectorAll('.sgh b')[1]);}return {nA:nA,nB:nB,sa:sa,sb:sb};}
+function ocrPick(card){var cam=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.isSecureContext);
+ dialog('<h3 style="margin:0 0 8px">Baca skor</h3><div style="display:grid;gap:8px">'+(cam?'<button data-k="cam">📷 Kamera langsung<br><small style="font-weight:600;opacity:.8">Arahkan ke layar HP/kertas skor</small></button>':'')+'<button class="sec" data-k="file">🖼️ Pilih foto / screenshot HGI</button><button class="ghost" data-k="">Batal</button></div>'+(cam?'':'<p class="leg">Kamera langsung butuh alamat https dan izin kamera.</p>'),
+  function(b,close){[].forEach.call(b.querySelectorAll('[data-k]'),function(x){x.onclick=function(){close();if(x.dataset.k==='cam')ocrCam(card);else if(x.dataset.k==='file'){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=function(){var f=inp.files&&inp.files[0];if(f)ocrRun(f,card);};inp.click();}};});});}
+/* potong satu kotak dari bingkai video, perbesar, hitam-putih */
+function ocrCamCrop(v,rx,ry,rw,rh){var vw=v.videoWidth,vh=v.videoHeight,sw=vw*rw,sh=vh*rh,k=Math.max(1,Math.min(4,180/sh)),pad=16,c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);
+ c.getContext('2d').drawImage(v,vw*rx,vh*ry,sw,sh,0,0,c.width,c.height);
+ var G=ocrGray(c),g=G.g,p=G.d.data,th=ocrOtsu(g),dark=0;for(var j=0;j<g.length;j++)if(g[j]<=th)dark++;var inv=dark>g.length/2;
+ for(var i=0;i<p.length;i+=4){var q=i/4,on=inv?g[q]>th:g[q]<=th;p[i]=p[i+1]=p[i+2]=on?0:255;}G.x.putImageData(G.d,0,0);
+ /* tepi putih ditambahkan SETELAH hitam-putih, supaya tidak ikut terbalik */
+ var o=document.createElement('canvas');o.width=c.width+pad*2;o.height=c.height+pad*2;var ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);ox.drawImage(c,pad,pad);return o;}
+function ocrCamNum(t){var m=String(t||'').replace(/[^\d\s]/g,' ').trim().split(/\s+/).filter(function(s){return s.length>=1&&s.length<=3;});if(!m.length)return null;m.sort(function(a,b){return b.length-a.length;});return +m[0];}
+async function ocrCam(card){var T=ocrTargets(card),stream=null,alive=true,busy=false,hist=[],last=null,tmr=null;
+ var d=dialog('<h3 style="margin:0 0 6px">📷 Baca skor dari kamera</h3><div style="position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3"><video id="ocV" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover;display:block"></video>'+
+  '<div style="position:absolute;left:4%;top:30%;width:43%;height:40%;border:3px solid #f1c24b;border-radius:10px"><span style="position:absolute;top:-24px;left:0;color:#fff;font-weight:800;font-size:12px;text-shadow:0 1px 2px #000">'+esc(T.nA)+'</span></div>'+
+  '<div style="position:absolute;right:4%;top:30%;width:43%;height:40%;border:3px solid #f1c24b;border-radius:10px"><span style="position:absolute;top:-24px;right:0;color:#fff;font-weight:800;font-size:12px;text-shadow:0 1px 2px #000">'+esc(T.nB)+'</span></div></div>'+
+  '<p class="mut" style="margin:8px 0 4px;font-size:12.5px">Letakkan skor <b>'+esc(T.nA)+'</b> di kotak kiri dan <b>'+esc(T.nB)+'</b> di kotak kanan. Tahan HP tetap diam.</p>'+
+  '<div id="ocS" style="text-align:center;font:900 34px/1.2 var(--cond);margin:4px 0">… – …</div><div id="ocM" class="mut" style="text-align:center;font-size:12.5px">Menyiapkan kamera…</div>'+
+  '<div style="display:grid;gap:8px;margin-top:10px"><button id="ocUse" disabled>Pakai skor ini</button><div class="row"><button class="sec grow" id="ocSnap">Foto & baca penuh</button><button class="ghost grow" id="ocTorch" style="display:none">💡 Lampu</button></div><button class="ghost" id="ocX">Tutup</button></div>');
+ var v=d.querySelector('#ocV'),S=d.querySelector('#ocS'),M=d.querySelector('#ocM'),U=d.querySelector('#ocUse');
+ function stop(){alive=false;clearTimeout(tmr);if(stream)stream.getTracks().forEach(function(tr){tr.stop();});}
+ function close(){stop();d.remove();}
+ d.querySelector('#ocX').onclick=close;
+ U.onclick=function(){if(!last)return;T.sa.value=last[0];T.sb.value=last[1];close();card.style.outline='3px solid var(--gd)';setTimeout(function(){card.style.outline='';},1500);toast('Skor terisi (kamera): '+last[0]+' – '+last[1]+'. Periksa lalu tekan Simpan.',4200);};
+ d.querySelector('#ocSnap').onclick=function(){if(!v.videoWidth)return;var c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(function(b){close();if(b)ocrRun(b,card);},'image/jpeg',.92);};
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false});}
+ catch(e){M.innerHTML='<span style="color:#a11b24">Kamera tidak bisa dibuka'+(e&&e.name==='NotAllowedError'?' (izin kamera ditolak — izinkan di pengaturan browser)':'')+'. Pakai "Pilih foto" sebagai gantinya.</span>';return;}
+ if(!alive){stop();return;}v.srcObject=stream;try{await v.play();}catch(e){}
+ try{var tr=stream.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};if(cap.torch){var tb=d.querySelector('#ocTorch'),on=false;tb.style.display='';tb.onclick=function(){on=!on;tr.applyConstraints({advanced:[{torch:on}]}).catch(function(){});};}}catch(e){}
+ M.textContent=localStorage.getItem('dxo_ocr_ready')?'Membaca…':'Menyiapkan pembaca skor (pertama kali butuh internet ±4 MB)…';
+ var w;try{w=await ocrWorker();}catch(e){M.innerHTML='<span style="color:#a11b24">'+esc(e.message||e)+'</span>';return;}
+ async function tick(){if(!alive)return;if(busy||!v.videoWidth){tmr=setTimeout(tick,300);return;}busy=true;
+  try{/* kotak tampilan memakai object-fit:cover; hitung bagian video yang terlihat */
+   var vw=v.videoWidth,vh=v.videoHeight,bw=v.clientWidth||4,bh=v.clientHeight||3,sc=Math.max(bw/vw,bh/vh),ox=(vw*sc-bw)/2/(vw*sc),oy=(vh*sc-bh)/2/(vh*sc),fx=bw/(vw*sc),fy=bh/(vh*sc),
+    box=function(l,tp,ww,hh){return [ox+l*fx,oy+tp*fy,ww*fx,hh*fy];},A=box(.04,.30,.43,.40),B=box(.53,.30,.43,.40);
+   await w.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789'});
+   var ra=await w.recognize(ocrCamCrop(v,A[0],A[1],A[2],A[3])),rb=await w.recognize(ocrCamCrop(v,B[0],B[1],B[2],B[3]));if(!alive)return;
+   var cf=function(r){var W=(r&&r.data&&r.data.words)||[];return W.length?Math.min.apply(null,W.map(function(x){return x.confidence||0;})):0;},a=ocrCamNum(ra&&ra.data&&ra.data.text),b=ocrCamNum(rb&&rb.data&&rb.data.text);if(cf(ra)<60)a=null;if(cf(rb)<60)b=null;
+   S.textContent=(a!=null?a:'…')+' – '+(b!=null?b:'…');
+   if(a!=null&&b!=null){hist.push(a+'-'+b);if(hist.length>3)hist.shift();var n=hist.length,st=n>=3&&hist[n-1]===hist[n-2]&&hist[n-2]===hist[n-3];
+    if(st){last=[a,b];U.disabled=false;U.textContent='Pakai skor '+a+' – '+b;S.style.color='var(--mr)';M.textContent='✓ Terbaca stabil. Periksa angkanya, lalu ketuk Pakai.';}
+    else{S.style.color='';M.textContent='Membaca… tahan HP tetap diam.';}}
+   else{hist=[];M.textContent='Angka belum terbaca. Dekatkan, luruskan, atau nyalakan lampu.';}}
+  catch(e){M.textContent='⚠ '+(e.message||e);}
+  finally{busy=false;if(alive)tmr=setTimeout(tick,500);}}
+ tick();}
+/* screenshot HGI: rasio layar lebih longgar dan posisi skor dicari sedikit ke atas/bawah */
+async function hgiRead(im,w){var ar=im.naturalWidth/im.naturalHeight;if(ar<1.3||ar>2.9)return null;
+ var sc=null,dy=0,offs=[0,-.025,.025],tries=[[100,7],[90,7],[120,7],[100,8]];
+ for(var o=0;o<offs.length&&!sc;o++)for(var i=0;i<tries.length&&!sc;i++){var t=await hgiRec(w,hgiCrop(im,.43,.40+offs[o],.57,.56+offs[o],'g',tries[i][0],2),tries[i][1],'0123456789:');var m=/(\d{1,2})\s*:\s*(\d{1,2})/.exec(t);if(m){sc=[+m[1],+m[2]];dy=offs[o];}}
+ if(!sc)return null;
+ var box={L1:[.205,.30],L2:[.355,.44],R1:[.625,.71],R2:[.77,.86]},nm={};
+ for(var k in box){try{nm[k]=(await hgiRec(w,hgiCrop(im,box[k][0],.285+dy,box[k][1],.36+dy,'l',150,3),6,'')).split('\n')[0].replace(/\.{2,}.*$/,'').trim();}catch(e){nm[k]='';}}
+ return {a:sc[0],b:sc[1],L:[nm.L1,nm.L2],R:[nm.R1,nm.R2]};}
+
 DX.__ocrTest=function(f){return ocrNumbers(f);};DX.__ocrRunTest=function(f){return ocrRun(f,document.querySelector('.match[data-mid]'));};
 DX.ocrPrepare=async function(){var b=$('ocrPrepBtn');if(b){b.disabled=true;b.textContent='⏳ Mengunduh pembaca skor…';}
  try{var w=await ocrWorker();var c=document.createElement('canvas');c.width=200;c.height=80;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,200,80);x.fillStyle='#000';x.font='bold 48px sans-serif';x.fillText('150',40,60);
@@ -3201,8 +3316,8 @@ function seasonTable(tours,mode,pts){var T={};pts=pts||PTS_DEF;
   keys.forEach(function(nm){var k=nkey(nm);if(!k)return;var o=T[k]=T[k]||{name:nm,club:{},t:0,M:0,W:0,D:0,L:0,g1:0,g2:0,g3:0,pts:0};o.t++;var r=rc[p.id]||{M:0,W:0,D:0,L:0};o.M+=r.M;o.W+=r.W;o.D+=r.D;o.L+=r.L;
    var pc=pl[p.id];if(pc===1)o.g1++;if(pc===2)o.g2++;if(pc===3)o.g3++;o.pts+=(+pts[pc]||0);if(p.club)o.club[p.club]=1;});});});
  return Object.keys(T).map(function(k){var o=T[k];o.club=Object.keys(o.club).join(', ');return o;}).sort(function(a,b){return (b.pts-a.pts)||(b.g1-a.g1)||(b.W-a.W)||a.name.localeCompare(b.name,'id');});}
-function vRekap(){var seasons=db.seasons||[],sid=F.sid||'all',S=seasons.find(function(x){return x.id===sid;}),mode=F.rm||'player';
- var tours=S?db.tours.filter(function(t){return S.tours.indexOf(t.id)>=0;}):db.tours,pts=S&&S.pts||PTS_DEF,rows=seasonTable(tours,mode,pts);
+function vRekap(){var seasons=orgSeasons(),sid=F.sid||'all',S=seasons.find(function(x){return x.id===sid;}),mode=F.rm||'player';
+ var tours=S?db.tours.filter(function(t){return S.tours.indexOf(t.id)>=0;}):orgTours(),pts=S&&S.pts||PTS_DEF,rows=seasonTable(tours,mode,pts);
  var h='<div class="card"><div class="row"><h2 class="grow" style="margin:0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5 2-5h4l-2.5 8"/></svg>Rekap & Musim</h2><button class="sm sec adm" onclick="DX.seasonEdit()">+ Musim</button></div>'+
   '<div class="chips" style="margin-top:10px"><button data-sid="all" class="'+(sid==='all'?'on':'')+'">Semua turnamen</button>'+seasons.map(function(x){return '<button data-sid="'+esc(x.id)+'" class="'+(sid===x.id?'on':'')+'">'+esc(x.name)+'</button>';}).join('')+'</div>'+
   '<div class="chips" style="margin-top:6px">'+[['player','Pemain'],['pair','Pasangan'],['club','Klub']].map(function(x){return '<button data-rm="'+x[0]+'" class="'+(mode===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
@@ -3213,12 +3328,12 @@ function vRekap(){var seasons=db.seasons||[],sid=F.sid||'all',S=seasons.find(fun
  return h;}
 DX.seasonEdit=function(id){var S=(db.seasons||[]).find(function(x){return x.id===id;})||{id:null,name:'',tours:[],pts:Object.assign({},PTS_DEF)},P2=S.pts;
  dialog('<h3 style="margin:0 0 6px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5 2-5h4l-2.5 8"/></svg>'+(S.id?'Ubah musim':'Musim baru')+'</h3><label>Nama musim</label><input id="snN" value="'+esc(S.name)+'" placeholder="mis. Musim 1 — 2026">'+
-  '<label>Turnamen yang masuk musim</label><div style="display:grid;gap:4px;max-height:200px;overflow:auto">'+db.tours.map(function(t){return '<label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" data-st="'+esc(t.id)+'" style="width:22px;min-height:22px" '+(S.tours.indexOf(t.id)>=0?'checked':'')+'> '+esc(t.name)+' <small class="mut">'+esc(t.date||'')+'</small></label>';}).join('')+'</div>'+
+  '<label>Turnamen yang masuk musim</label><div style="display:grid;gap:4px;max-height:200px;overflow:auto">'+orgTours().map(function(t){return '<label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" data-st="'+esc(t.id)+'" style="width:22px;min-height:22px" '+(S.tours.indexOf(t.id)>=0?'checked':'')+'> '+esc(t.name)+' <small class="mut">'+esc(t.date||'')+'</small></label>';}).join('')+'</div>'+
   '<label>Poin per peringkat</label><div class="grid3">'+[[1,'Juara 1'],[2,'Juara 2'],[3,'Juara 3'],['4','Semifinal/4'],['qf','Perempat'],['ikut','Ikut']].map(function(x){return '<div><small class="mut">'+x[1]+'</small><input type="number" min="0" data-sp="'+x[0]+'" value="'+(P2[x[0]]||0)+'"></div>';}).join('')+'</div>'+
   '<div class="row" style="margin-top:12px">'+(S.id?'<button class="danger" data-del>Hapus</button>':'')+'<button class="ghost grow" data-c>Batal</button><button class="grow" data-s>Simpan</button></div>',function(b,close){b.querySelector('[data-c]').onclick=close;
   var del=b.querySelector('[data-del]');if(del)del.onclick=function(){if(guard())return;db.seasons=db.seasons.filter(function(x){return x.id!==S.id;});F.sid='all';save();close();render();};
   b.querySelector('[data-s]').onclick=function(){if(guard())return;var n=$('snN').value.trim();if(!n){toast('Isi nama musim.');return;}S.name=n;S.tours=[].map.call(b.querySelectorAll('[data-st]:checked'),function(x){return x.dataset.st;});
-   [].forEach.call(b.querySelectorAll('[data-sp]'),function(x){S.pts[x.dataset.sp]=+x.value||0;});if(!S.id){S.id=uid();(db.seasons=db.seasons||[]).push(S);}F.sid=S.id;save();close();render();};});};
+   [].forEach.call(b.querySelectorAll('[data-sp]'),function(x){S.pts[x.dataset.sp]=+x.value||0;});if(!S.id){S.id=uid();S.orgId=db.orgCur;(db.seasons=db.seasons||[]).push(S);}F.sid=S.id;save();close();render();};});};
 DX.shareSeason=function(){var S=(db.seasons||[]).find(function(x){return x.id===F.sid;});if(!S)return;var mode=F.rm||'player',rows=seasonTable(db.tours.filter(function(t){return S.tours.indexOf(t.id)>=0;}),mode,S.pts).slice(0,30);
  var H=260+rows.length*50+80,c=canvasBase({org:'',name:S.name,date:'',venue:''},'KLASEMEN MUSIM · '+(mode==='club'?'KLUB':mode==='pair'?'PASANGAN':'PEMAIN'),H),x=c.x,W=c.W,y=200;
  var cols=[[50,'#','c'],[100,'NAMA','l'],[640,'TUR','c'],[720,'M','c'],[800,'🥇','c'],[870,'🥈','c'],[940,'🥉','c'],[1020,'POIN','c']];
@@ -3278,6 +3393,8 @@ DX.pinSetup=function(){if(OPS.cur){toast('🚫 Hanya admin utama.');return;}var 
   dialog('<h3 style="margin:0 0 10px">PIN admin</h3><div style="display:grid;gap:8px"><button data-a="ch">Ganti PIN</button><button class="danger" data-a="rm">Hapus PIN</button><button class="ghost" data-a="">Batal</button></div>',function(b,close){[].forEach.call(b.querySelectorAll('[data-a]'),function(x){x.onclick=function(){close();if(x.dataset.a==='ch')doSet();else if(x.dataset.a==='rm'){localStorage.removeItem('dxo_pin');UNLOCKED=false;lockUI();render();toast('PIN dihapus.');}};});});});};
 /* tombol pengubah data dikunci saat mode lihat */
 DX.safeRestore=safeRestore;
+DX.orgEdit=function(){if(!orgAdmin())return;var o=orgCurObj();orgForm(o,function(v){Object.assign(o,v);audEvent('komunitas','Profil komunitas diubah: '+o.name,{module:'komunitas'});save();render();});};
+DX.orgNew=function(){if(!orgAdmin())return;orgForm({},function(v){var o=Object.assign({id:'org'+uid(),created:Date.now()},v);db.orgs.push(o);audEvent('komunitas','Komunitas baru: '+o.name,{module:'komunitas'});orgSwitch(o.id);});};
 ['syJoin','syToggle','__zone__','koRebuild','liveDraw','ldNext','ldAuto','ldAll','ldEnd','refAdd','refTb','refEdit','unwaitAll','scan','tmRules','annSave','stepSkip','stepDone','unwait','delWait','tableSetup','drawLots','addLate','koEdit','woAbsent','roundTimes','sponsors','presets','seasonEdit','gdRestore','gdSetup','newTour','saveSet','delTour','addPart','bulk','draw','makeSched','resetSched','makeKOD','makeKO','resetKO','restorePick','recvTour','importFile','setTables','callAll','flyerSetup'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(guard()||zoneDeny(k)||opDeny(k))return;return f.apply(this,arguments);};});
 ['backup','gdNow','sendTour','sendZone','pubOn','pubOff','pubNow','zoneExit','theme','themeSetup','syNow','gdSetup','restorePick','recvTour'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(opDeny(k))return;return f.apply(this,arguments);};});
 var _saveScore=saveScore;saveScore=function(){if(guard())return;return _saveScore.apply(this,arguments);};
