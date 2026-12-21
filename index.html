@@ -475,7 +475,7 @@ function audTourOf(tid){return (db.tours||[]).find(function(x){return x.id===tid
 function audChange(c,A,B){var k=c.k,bar=k.indexOf('|'),tid=bar>0?k.slice(2,bar):null,sub=bar>0?k.slice(bar+1):k,kind=sub.charAt(0),bo=c.op==='add'?null:JSON.parse(A[k]),ao=c.op==='del'?null:JSON.parse(B[k]),D=audFields(bo,ao),type='lain',ref=sub.indexOf(':')>0?sub.slice(sub.indexOf(':')+1):null,ctx=null,t=tid?audTourOf(tid):null;
  if(D.f&&D.f.length&&D.f.every(function(f){return AUD_SKIP[f];}))return null;
  if(sub==='@')type=c.op==='add'?'turnamen_baru':c.op==='del'?'turnamen_hapus':'lain';
- else if(kind==='T')type=ref==='viol'&&dnOnly(bo,ao)?'denda':audClassT(ref);
+ else if(kind==='T')type=ref==='viol'&&dnOnly(bo,ao)?'denda':ref==='violDel'?vmDelType(bo,ao):audClassT(ref);
  else if(kind==='p'){type=c.op==='add'?'peserta_tambah':c.op==='del'?'peserta_hapus':audClassP(D.f||[]);var pp=ao||bo;ctx={nama:pp&&pp.name};}
  else if(kind==='m'||kind==='k'){var mm=ao||bo;type=c.op==='add'?'jadwal_buat':c.op==='del'?'jadwal_hapus':audClassM(bo,ao,D.f||[]);
   if(kind==='k'&&c.op!=='upd')type=c.op==='add'?'bagan_buat':'bagan_hapus';if(kind==='k')ref=ref.split(':').pop();
@@ -1163,7 +1163,7 @@ function dnForm(vid){if(guard()||!SKX)return;var t=cur(),x=skxFind(t,SKX.id,SKX.
    if(ok2)toast('⚠ Denda '+(E?'dikoreksi':'dicatat')+': '+(st.side==='r'?'Merah ':'Biru ')+dnFmt(o.tot)+' poin',3000);dnDraw();var yy=window.scrollY;render();window.scrollTo(0,yy);};});}
 async function dnDel(vid){if(guard())return;var t=cur(),v=(t.viol||[]).find(function(z){return z.id===vid;});if(!v)return;
  if(!(await confirmBox('Hapus catatan denda "'+v.kind+(v.n>1?' ×'+v.n:'')+'" ('+dnFmt(+v.tot||0)+' poin)?','Hapus')))return;
- var t2=cur();t2.viol=(t2.viol||[]).filter(function(z){return z.id!==vid;});save();toast('Catatan denda dihapus.');dnDraw();var yy=window.scrollY;render();window.scrollTo(0,yy);}
+ var t2=cur();vmTomb(t2,(t2.viol||[]).find(function(z){return z.id===vid;}));t2.viol=(t2.viol||[]).filter(function(z){return z.id!==vid;});save();toast('Catatan denda dihapus.');dnDraw();var yy=window.scrollY;render();window.scrollTo(0,yy);}
 /* pengaturan admin */
 function dnSettings(){var t=cur();if(!t)return;if(!isAdmin()){toast('Pengaturan denda hanya untuk admin.');return;}if(guard())return;
  var c=dnCfg(t),L=c.types.map(function(y){return Object.assign({},y);});
@@ -1188,6 +1188,29 @@ function dnCard(t){var c=dnCfg(t),n=c.types.filter(function(y){return y.on;}).le
  return '<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Denda / Pelanggaran</h2><p class="mut" style="margin-top:0">'+n+' jenis aktif'+(c.custom?'':' (daftar bawaan)')+' · '+(c.mode==='kurang'?'denda <b>mengurangi skor</b> hasil':'denda <b>hanya dicatat</b>, skor tidak berubah')+'. Operator mencatat denda di Penghitung skor.</p><button class="sec adm" style="width:100%" data-dn="cfg">Atur jenis & nilai denda</button></div>';}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-dn]');if(!b)return;var a=b.dataset.dn;
  if(a==='cfg')dnSettings();else if(a==='add')dnForm();else if(a==='ed')dnForm(b.dataset.v);else if(a==='del')dnDel(b.dataset.v);});
+
+/* ---------------- Sinkron pelanggaran & denda per catatan (patch T8) ----------------
+   Sebelumnya t.viol ikut sinkron sebagai satu paket di data pengaturan turnamen ('T'): bila dua HP mencatat
+   bersamaan, daftar salah satu HP bisa tertimpa. Sekarang daftar digabung PER CATATAN:
+   - catatan baru dari kedua HP disatukan;
+   - catatan yang sama diubah di dua HP → yang paling baru (ed / at) dipakai;
+   - catatan dihapus → penanda hapus t.violDel[id] = {at, s:sanksi}, ikut sinkron, sehingga hapus juga terkirim.
+   Format t.viol tidak berubah; HP versi lama tetap bisa membaca. */
+function vmWhen(v){return +(v&&(v.ed||v.at))||0;}
+function vmMerge(L,R){var dl=L.violDel||{},dr=R.violDel||{},del={},ids=[],by={};
+ Object.keys(dl).concat(Object.keys(dr)).forEach(function(id){var a=dl[id],b=dr[id],x=!a?b:!b?a:((+b.at||0)>(+a.at||0)?b:a);del[id]=x;});
+ (L.viol||[]).forEach(function(v){if(v&&v.id&&!by[v.id]){by[v.id]=v;ids.push(v.id);}});
+ (R.viol||[]).forEach(function(v){if(!v||!v.id)return;if(!by[v.id]){by[v.id]=v;ids.push(v.id);}else if(vmWhen(v)>vmWhen(by[v.id]))by[v.id]=v;});
+ var viol=ids.filter(function(id){var d=del[id];return !d||vmWhen(by[id])>(+d.at||0);}).map(function(id){return by[id];});
+ var key=function(a,d){return JSON.stringify([a.map(function(v){return v.id+':'+vmWhen(v)+':'+h32(JSON.stringify(v));}).sort(),Object.keys(d||{}).sort()]);};
+ return {viol:viol,del:del,sameR:key(viol,del)===key(R.viol||[],dr)};}
+function vmSet(t,M){var b=JSON.stringify([t.viol||[],t.violDel||{}]);
+ if(M.viol.length||t.viol)t.viol=M.viol;if(Object.keys(M.del).length)t.violDel=M.del;else delete t.violDel;
+ return JSON.stringify([t.viol||[],t.violDel||{}])!==b;}
+function vmTomb(t,v){if(!v||!v.id)return;(t.violDel=t.violDel||{})[v.id]={at:Date.now(),s:v.sanksi||''};}
+/* jenis Riwayat untuk perubahan penanda hapus */
+function vmDelType(B,A){var b=B||{},a=A||{},ch=Object.keys(Object.assign({},b,a)).filter(function(k){return JSON.stringify(b[k])!==JSON.stringify(a[k]);});
+ return ch.length&&ch.every(function(k){return ((a[k]||b[k])||{}).s==='denda';})?'denda':'pelanggaran';}
 
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 
@@ -1981,7 +2004,7 @@ function bind(){
  bindVdel(document);bindMore();
 }
 function bindVdel(root,closeFn){ [].forEach.call(root.querySelectorAll('[data-vdel]'),function(b){b.onclick=async function(){if(closeFn)closeFn();if(guard())return;var t=cur(),v=(t.viol||[]).find(function(x){return x.id===b.dataset.vdel;});if(!v)return;if(!(await confirmBox('Hapus catatan ini?'+(v.sanksi==='dq'?' Status DQ dicabut (hasil WO yang sudah tercatat tidak berubah).':''),'Hapus')))return;
-  t.viol=t.viol.filter(function(x){return x!==v;});if(v.sanksi==='dq'&&!t.viol.some(function(x){return x.pid===v.pid&&x.sanksi==='dq';})){var p=P(t,v.pid);if(p)p.dq=false;}save();render();};});}
+  vmTomb(t,v);t.viol=t.viol.filter(function(x){return x!==v;});if(v.sanksi==='dq'&&!t.viol.some(function(x){return x.pid===v.pid&&x.sanksi==='dq';})){var p=P(t,v.pid);if(p)p.dq=false;}save();render();};});}
 function bindMore(){
  var hBy=$('hBy');if(hBy)hBy.onchange=function(){if(guard())return;var t=cur();t.hereBy=hBy.value;save();render();};
  var hReq=$('hReq');if(hReq)hReq.onchange=function(){if(guard())return;var t=cur();t.reqHere=hReq.value==='1';save();render();};
@@ -2614,7 +2637,7 @@ function mergeTour(L,R){var st={newRes:0,upd:0,parts:0,note:[]};
  /* peserta: tambah yang belum ada */
  var pid={};L.parts.forEach(function(p){pid[p.id]=p;});R.parts.forEach(function(p){var q=pid[p.id];if(!q){L.parts.push(p);st.parts++;return;}if(!q.p1&&p.p1){q.p1=p.p1;q.p2=p.p2;}if(!q.club&&p.club)q.club=p.club;
   if((p.hereAt||0)>(q.hereAt||0)){q.here=p.here;q.hereAt=p.hereAt;}if((p.paidAt||0)>(q.paidAt||0)){['paid','payM','paidAt','paidAmt','fee','payNote'].forEach(function(k){q[k]=p[k];});}if(p.dq)q.dq=true;if((p.subs||[]).length>(q.subs||[]).length){q.subs=p.subs;q.p1=p.p1;q.p2=p.p2;}});
- var vid={};(L.viol=L.viol||[]).forEach(function(v){vid[v.id]=1;});(R.viol||[]).forEach(function(v){if(!vid[v.id])L.viol.push(v);});var eid={};(L.expenses=L.expenses||[]).forEach(function(e){eid[e.id]=1;});(R.expenses||[]).forEach(function(e){if(!eid[e.id])L.expenses.push(e);});
+ vmSet(L,vmMerge(L,R));L.viol=L.viol||[];var eid={};(L.expenses=L.expenses||[]).forEach(function(e){eid[e.id]=1;});(R.expenses||[]).forEach(function(e){if(!eid[e.id])L.expenses.push(e);});
  var sid0={};(L.sponsors=L.sponsors||[]).forEach(function(x){sid0[x.id]=1;});(R.sponsors||[]).forEach(function(x){if(!sid0[x.id])L.sponsors.push(x);});
  if(R.lots){L.lots=L.lots||{};Object.keys(R.lots).forEach(function(g){if(!L.lots[g])L.lots[g]=R.lots[g];});}if(R.lotLog&&!(L.lotLog||[]).length)L.lotLog=R.lotLog;if(R.kocok){L.kocok=L.kocok||{};Object.keys(R.kocok).forEach(function(g){if(!L.kocok[g])L.kocok[g]=R.kocok[g];});}if(R.kocokLog&&!(L.kocokLog||[]).length)L.kocokLog=R.kocokLog;
  ['bn','refs','pratama','prizeP','regEnd','regEndTime','bank','accNo','accName','regUrl','mapUrl','feeAmt','hereBy','startTime','roundMins','preset','drawShared','tmDone','skip','tmRules','ann','tableMode','tableBorrow','tableMap','tableMapManual','crit','stCols','theme'].forEach(function(k){if(L[k]==null&&R[k]!=null)L[k]=R[k];});if(!L.roundTimes&&R.roundTimes)L.roundTimes=R.roundTimes;
@@ -2687,7 +2710,7 @@ function syApply(t,pl,dev){var kfSrc=pl.dn||('HP '+String(dev||'?').slice(-4));t
  if(pl.p&&pl.pb){var pc=pApply(t,pl,S);S['P']=h32(JSON.stringify(pl.p));if(pc)hit++;}
  else if(pl.p){if(un('P')){var have={};pl.p.forEach(function(x){have[x.id]=1;});var extra=(t.parts||[]).filter(function(x){return !have[x.id];});t.parts=pl.p.concat(extra);}else t.parts=pl.p;S['P']=h32(JSON.stringify(pl.p));(t.parts||[]).forEach(function(x){S['rp|'+x.id]=h32(JSON.stringify(x));});hit++;}
  if(pl.w&&!un('W')){t.wait=pl.w;S['W']=h32(JSON.stringify(pl.w));hit++;}
- if(pl.t&&!un('T')){var sy=t.sync;Object.keys(syMeta(t)).forEach(function(k){if(!(k in pl.t))delete t[k];});Object.assign(t,pl.t);t.sync=sy;S['T']=h32(JSON.stringify(syMeta(t)));hit++;}
+ if(pl.t){var VM=vmMerge(t,pl.t);if(!un('T')){var sy=t.sync;Object.keys(syMeta(t)).forEach(function(k){if(!(k in pl.t))delete t[k];});Object.assign(t,pl.t);t.sync=sy;vmSet(t,VM);S['T']=VM.sameR?h32(JSON.stringify(syMeta(t))):'';hit++;}else if(vmSet(t,VM))hit++;}
  if(pl.fz!=null&&myZ(t)==null){t.zsync=t.zsync||{};t.zsync[pl.fz]=Date.now();}
  return hit;}
 async function syPull(t){var room=t.sync.room,last=syLast(room),got=0,agg={};
