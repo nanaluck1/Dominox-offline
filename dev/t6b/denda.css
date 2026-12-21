@@ -1,0 +1,23 @@
+/* patch T6b: timer satu tombol + denda */
+button.skx-tmn{display:block;width:100%;background:transparent;border:2px dashed transparent;box-shadow:none;border-radius:14px;padding:4px 0;min-height:0;cursor:pointer;color:var(--ink)}
+button.skx-tmn.idle{border-color:var(--ln2)}button.skx-tmn:active{transform:none}
+.skx-tmn span{font-size:84px;letter-spacing:.02em}.skx-tmn i{display:block;margin:2px 0 0;font-size:13px;font-weight:800;color:var(--mr)}
+.skx-tmd{grid-template-columns:repeat(2,1fr)}.skx-tmc{grid-template-columns:1fr}
+.dn-box{background:var(--panel);border:1.5px solid #e3a4a8;border-radius:16px;padding:10px;margin:12px 0;color:var(--ink)}
+.dn-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dn-h b{flex:1;font-family:var(--cond);font-size:17px;letter-spacing:.05em;color:#b3121c}.dn-h button{min-height:34px;padding:4px 8px;font-size:12.5px}
+.dn-sd{border-radius:12px;border:1px solid var(--ln);margin-bottom:8px;overflow:hidden}.dn-sh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-weight:900;font-size:13px;color:#fff;background:#6b5d5a}
+.dn-sd.r .dn-sh{background:#8e1b22}.dn-sd.b .dn-sh{background:#1d3e8a}.dn-sh b{font-size:15px}
+.dn-sd .mut{margin:6px 10px;font-size:12.5px}
+.dn-it{display:flex;align-items:center;gap:6px;padding:6px 8px;border-top:1px solid var(--ln)}.dn-it:first-of-type{border-top:0}
+.dn-it b{display:block;font-size:13.5px}.dn-it span{display:block;font-size:11.5px;color:var(--mut)}.dn-it i{font-style:normal;font-weight:900;color:#c41a1a;font-size:16px;min-width:30px;text-align:right}
+.dn-it button{width:38px;min-height:38px;padding:0}
+.dn-add{width:100%;min-height:50px;font-weight:900;background:#fff;color:#b3121c;border:1.5px solid #d98b91;box-shadow:none}
+.dn-cl{margin-top:8px;font-size:12.5px;color:#8a1a1f;background:#fdeeee;border:1px solid #f0c4c6;border-radius:10px;padding:6px 10px}.dn-cl b.r{color:#8e1b22}.dn-cl b.b{color:#1d3e8a}
+.dn-sum{border:1px solid #f0c4c6;background:#fdf3f3;border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:13.5px;display:grid;gap:3px;color:var(--ink)}.dnr,.dnr b{color:#c41a1a}
+.dn-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}.dn-pick button{min-height:58px;border-radius:12px;color:#fff;font-weight:800;font-size:13px;opacity:.45;box-shadow:none;border:3px solid transparent;line-height:1.2}
+.dn-pick button small{display:block;font-size:10.5px;letter-spacing:.1em;font-weight:900}.dn-pick .r{background:#8e1b22}.dn-pick .b{background:#1d3e8a}.dn-pick button.on{opacity:1;border-color:#e2b94e}
+.dn-v{display:flex;justify-content:space-between;align-items:center;margin:8px 0 0;font-size:14px}.dn-v b{font-size:18px}
+.dn-n{display:grid;grid-template-columns:52px 1fr 52px;gap:8px}.dn-n input{text-align:center;font-size:22px;font-weight:900}.dn-n button{min-height:46px;font-size:22px;padding:0}
+button.danger-f{background:#b3121c;border-color:#8a0d15;color:#fff}
+.dn-cf{border:1px solid var(--ln);border-radius:12px;padding:8px;margin:8px 0}.dn-cf .row{gap:8px;align-items:center}.dn-on input{width:24px;height:24px;min-height:0}
+.dn-cf2{display:grid;grid-template-columns:70px 1fr 104px;gap:6px;margin-top:6px}.dn-cf2 label{font-size:11.5px;margin:0}.dn-cf2 input,.dn-cf2 select{min-height:40px;padding:6px 8px;font-size:15px}
