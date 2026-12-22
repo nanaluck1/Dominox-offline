@@ -968,11 +968,11 @@ function skxFind(t,id,ko){if(!t)return null;var x=playables(t).find(function(y){
  var f=null;koList(t).forEach(function(o){var R=resolveKO(t,o.K),pre=o.label?o.label+' · ':'';R.rounds.forEach(function(arr,ri){arr.forEach(function(y){if(y.m.id===id&&y.a&&y.b)f={m:y.m,a:y.a,b:y.b,ko:'1',label:pre+roundName(o.K.size,ri+1)+' · Partai '+(y.m.i+1)};});});
   if(R.third&&R.third.m.id===id&&R.third.a&&R.third.b)f={m:R.third.m,a:R.third.a,b:R.third.b,ko:'3',label:pre+'Perebutan Juara 3'};});return f;}
 /* ringkasan kecil di kartu partai yang selesai lewat penghitung */
-function skxCardLine(t,m,a,b){if(!skxRdOk(m,a,b))return '';var d=m.rd,bk=d.bk?d.r.reduce(function(s,x){return s+(+x[2]||0);},0):null;
- return '<button class="ghost sm skx-rdb" data-rdv="'+esc(m.id)+'">📋 '+d.r.length+' putaran'+(bk!=null?' · '+bk+' balak':'')+(d.dn&&d.raw?' · skor asli '+d.raw[0]+'–'+d.raw[1]:'')+' · rincian</button>';}
+function skxCardLine(t,m,a,b){if(!skxRdOk(m,a,b))return '';var d=m.rd,bk=d.bk?skxBkLast(d.r):null;
+ return '<button class="ghost sm skx-rdb" data-rdv="'+esc(m.id)+'">📋 '+d.r.length+' putaran'+(bk!=null?' · balak terakhir '+bk:'')+(d.dn&&d.raw?' · skor asli '+d.raw[0]+'–'+d.raw[1]:'')+' · rincian</button>';}
 function skxHistTable(r,bk,act){return '<table class="skx-tb"><thead><tr><th>#</th><th class="r">Merah</th><th class="b">Biru</th>'+(bk?'<th>Balak</th>':'')+(act?'<th></th>':'')+'</tr></thead><tbody>'+
- r.map(function(x,i){return '<tr'+(act&&SKX&&SKX.ed===i?' class="ed"':'')+'><td>'+(i+1)+'</td><td class="r">'+x.a+'</td><td class="b">'+x.b+'</td>'+(bk?'<td>'+(x.k||0)+'</td>':'')+(act?'<td class="ac"><button class="sm sec" data-ske="'+i+'" aria-label="Koreksi putaran '+(i+1)+'">✎</button><button class="sm ghost" data-skd="'+i+'" aria-label="Hapus putaran '+(i+1)+'">🗑</button></td>':'')+'</tr>';}).join('')+
- '</tbody><tfoot><tr><td>TOTAL</td><td class="r">'+skxSum(r,'a')+'</td><td class="b">'+skxSum(r,'b')+'</td>'+(bk?'<td>'+skxSum(r,'k')+'</td>':'')+(act?'<td></td>':'')+'</tr></tfoot></table>';}
+ r.map(function(x,i){return '<tr'+(act&&SKX&&SKX.ed===i?' class="ed"':'')+'><td>'+(i+1)+'</td><td class="r">'+x.a+'</td><td class="b">'+x.b+'</td>'+(bk?'<td>'+(x.k==null?'–':x.k)+'</td>':'')+(act?'<td class="ac"><button class="sm sec" data-ske="'+i+'" aria-label="Koreksi putaran '+(i+1)+'">✎</button><button class="sm ghost" data-skd="'+i+'" aria-label="Hapus putaran '+(i+1)+'">🗑</button></td>':'')+'</tr>';}).join('')+
+ '</tbody><tfoot><tr><td>TOTAL</td><td class="r">'+skxSum(r,'a')+'</td><td class="b">'+skxSum(r,'b')+'</td>'+(bk?'<td></td>':'')+(act?'<td></td>':'')+'</tr></tfoot></table>';}
 function skxRdDialog(id){var t=cur();if(!t)return;var m=(t.matches||[]).find(function(z){return z.id===id;})||findKO(t,id);if(!m||!m.rd)return;var d=m.rd;
  var r=d.r.map(function(x){return {a:x[0],b:x[1],k:x[2]};});
  dialog('<h3 style="margin:0 0 6px">Rincian putaran</h3><div class="skx-vs"><span class="skx-c r">'+esc(pname(t,d.a)||d.na)+'</span><span class="skx-c b">'+esc(pname(t,d.b)||d.nb)+'</span></div>'+skxHistTable(r,d.bk,false)+
@@ -1007,7 +1007,7 @@ function skxOpen(id,ko,force){if(guard())return;var t=cur(),x=skxFind(t,id,ko);i
  if(d&&(d.a!==x.a||d.b!==x.b)&&!force){confirmBox('Susunan tim partai ini berubah sejak draf dibuat (draf: '+(d.na||'?')+' vs '+(d.nb||'?')+'; sekarang: '+pname(t,x.a)+' vs '+pname(t,x.b)+'). Draf lama dibuang dan mulai dari awal?','Buang draf').then(function(ok){if(ok){skxPut(key,null);skxOpen(id,ko,true);}});return;}
  var note='';
  if(!d){d={v:1,a:x.a,b:x.b,na:pname(t,x.a),nb:pname(t,x.b),bk:skxPref().bk,bka:skxPref().bka,r:[],at:Date.now()};
-  if(skxRdOk(x.m,x.a,x.b)){d.bk=!!x.m.rd.bk;d.bka=!!x.m.rd.ba;d.r=x.m.rd.r.map(function(y){return {a:+y[0]||0,b:+y[1]||0,k:y[2]==null?null:+y[2]};});note='Rincian putaran hasil tersimpan dimuat untuk koreksi.';}
+  if(skxRdOk(x.m,x.a,x.b)){d.bk=!!x.m.rd.bk;d.bka=!!x.m.rd.ba;d.r=x.m.rd.r.map(function(y){return {a:+y[0]||0,b:+y[1]||0,k:y[2]==null?null:+y[2]};});skxBkRe(d);note='Rincian putaran hasil tersimpan dimuat untuk koreksi.';}
   else if(x.m.st==='done')note='Partai ini sudah punya hasil '+x.m.sa+'–'+x.m.sb+'. Menyimpan dari penghitung akan menggantinya.';
   else if(x.m.st!=='pending')note='Partai ini tercatat WO. Menyimpan dari penghitung akan menggantinya dengan skor.';}
  else note='Draf putaran sebelumnya dipulihkan ('+d.r.length+' putaran).';
@@ -1020,42 +1020,46 @@ function skxOpen(id,ko,force){if(guard())return;var t=cur(),x=skxFind(t,id,ko);i
   '<div class="skx-tmd">'+SKX_DUR.map(function(s){return '<button class="sm sec" data-skt="'+s+'">'+s+' detik</button>';}).join('')+'</div><div class="skx-tmc"><button class="sec" data-skx="reset">RESET</button></div></div>'+
   '<div class="skx-pn"><div class="skx-p r"><small>TIM MERAH</small><b>'+esc(pname(t,x.a))+'</b>'+(skxPlayers(t,x.a)?'<span>'+esc(skxPlayers(t,x.a))+'</span>':'')+'<div class="skx-tot" id="skxTA">0</div><input id="skxA" inputmode="numeric" pattern="[0-9]*" placeholder="0" aria-label="Skor putaran Tim Merah"></div>'+
   '<div class="skx-p b"><small>TIM BIRU</small><b>'+esc(pname(t,x.b))+'</b>'+(skxPlayers(t,x.b)?'<span>'+esc(skxPlayers(t,x.b))+'</span>':'')+'<div class="skx-tot" id="skxTB">0</div><input id="skxB" inputmode="numeric" pattern="[0-9]*" placeholder="0" aria-label="Skor putaran Tim Biru"></div></div>'+
-  '<div class="skx-bk"><label class="skx-sw"><input type="checkbox" id="skxBk"><span>BALAK BERJALAN: <b id="skxBkT">OFF</b></span></label><label class="skx-sw skx-bka" id="skxBaL"><input type="checkbox" id="skxBa"><span>OTOMATIS <small>(+1 balak tiap input skor)</small></span></label><div id="skxBkIn" class="skx-bki"><span>Balak putaran ini</span><button class="sec sm" data-skx="bk-">−</button><input id="skxK" inputmode="numeric" pattern="[0-9]*" value="0" aria-label="Jumlah balak putaran ini"><button class="sec sm" data-skx="bk+">+</button></div></div>'+
+  '<div class="skx-bk"><label class="skx-sw"><input type="checkbox" id="skxBk"><span>BALAK BERJALAN: <b id="skxBkT">OFF</b></span></label><label class="skx-sw skx-bka" id="skxBaL"><input type="checkbox" id="skxBa"><span>OTOMATIS <small>(putaran 1 = balak 0, lalu 1, 2 … 6, kembali 0)</small></span></label><div id="skxBkIn" class="skx-bki"><span>Balak putaran ini</span><button class="sec sm" data-skx="bk-">−</button><input id="skxK" inputmode="numeric" pattern="[0-9]*" value="0" aria-label="Balak putaran ini (0 sampai 6)"><button class="sec sm" data-skx="bk+">+</button></div></div>'+
   '<div class="skx-add"><button class="grow" data-skx="add" id="skxAdd">+ TAMBAH PUTARAN</button><button class="ghost" data-skx="edc" id="skxEdc" style="display:none">Batal koreksi</button></div>'+
   '<div class="skx-st" id="skxSt"></div><div id="skxH"></div><div id="dnBox"></div>'+
   '<div class="skx-ft"><button class="ghost" data-skx="wipe">Hapus semua</button><button class="grow" data-skx="sum">SELESAI · RINGKASAN</button></div></div>';
  document.body.appendChild(el);document.body.classList.add('skx-on');
- $('skxBa').onchange=function(){SKX.d.bka=this.checked;skxPrefSet('bka',this.checked);skxPersist();skxDraw();};$('skxBk').checked=!!d.bk;$('skxBk').onchange=function(){SKX.d.bk=this.checked;skxPrefSet('bk',this.checked);skxPersist();skxDraw();};
+ $('skxBa').onchange=function(){SKX.d.bka=this.checked;skxBkRe(SKX.d);SKX.kn=null;skxPrefSet('bka',this.checked);skxPersist();skxDraw();};$('skxBk').checked=!!d.bk;$('skxBk').onchange=function(){SKX.d.bk=this.checked;skxBkRe(SKX.d);SKX.kn=null;skxPrefSet('bk',this.checked);skxPersist();skxDraw();};
  [].forEach.call(el.querySelectorAll('#skxA,#skxB,#skxK'),function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(i.id==='skxA')$('skxB').focus();else skxAdd();}});});
  el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!el.contains(b))return;
   if(b.dataset.skt){sktSet(+b.dataset.skt);return;}if(b.dataset.ske!=null){skxEdit(+b.dataset.ske);return;}if(b.dataset.skd!=null){skxDel(+b.dataset.skd);return;}
   var a=b.dataset.skx;if(a==='close')skxClose();else if(a==='tap')sktStart();else if(a==='reset'){sktReset();sktStart();}
   else if(a==='snd'){skxPrefSet('snd',!skxPref().snd);if(skxPref().snd){try{beepCtx=beepCtx||new (window.AudioContext||window.webkitAudioContext)();if(beepCtx.resume)beepCtx.resume();}catch(e2){}}skxDraw();}
-  else if(a==='bk-'||a==='bk+'){var k=$('skxK'),v=Math.max(0,(parseInt(k.value,10)||0)+(a==='bk+'?1:-1));k.value=v;}
+  else if(a==='bk-'||a==='bk+'){var k=$('skxK'),v=((parseInt(k.value,10)||0)+(a==='bk+'?1:-1)+7)%7;k.value=v;}
   else if(a==='add')skxAdd();else if(a==='edc'){SKX.ed=-1;skxClearIn();skxDraw();}else if(a==='wipe')skxWipe();else if(a==='sum')skxSummary();});
  if(!SKT.iv)SKT.iv=setInterval(sktTick,200);skxDraw();sktDraw();setTimeout(function(){var i=$('skxA');if(i)i.focus();},60);}
 function skxKey(t,id){return t.id+'|'+id;}
 function skxPersist(){if(!SKX)return;SKX.d.at=Date.now();if(!skxPut(SKX.key,SKX.d))toast('⚠ Draf putaran tidak bisa disimpan di HP ini (memori penuh?).',4500,true);}
-function skxClearIn(){$('skxA').value='';$('skxB').value='';$('skxK').value='0';}
+function skxClearIn(){$('skxA').value='';$('skxB').value='';$('skxK').value='0';if(SKX)SKX.kn=null;}
+/* T10: Balak Berjalan = balak pembuka tiap putaran: putaran 1 = balak 0, putaran 2 = balak 1, … balak 6, lalu kembali ke 0 */
+function skxBkNext(r){var l=r.length?r[r.length-1].k:null;return (l==null||isNaN(+l))?r.length%7:((+l)+1)%7;}
+function skxBkRe(d){if(d&&d.bk&&d.bka)d.r.forEach(function(x,i){x.k=i%7;});}
+function skxBkLast(r){var l=r.length?r[r.length-1]:null;l=l&&(l.k!=null?l.k:l[2]);return l==null?'–':l;}
 function skxDraw(){if(!SKX||!$('skx'))return;var d=SKX.d,r=d.r,A=skxSum(r,'a'),B=skxSum(r,'b'),df=A-B;
  $('skxTA').textContent=A;$('skxTB').textContent=B;$('skxBkT').textContent=d.bk?(d.bka?'ON · OTOMATIS':'ON'):'OFF';$('skxBkIn').style.display=d.bk&&!d.bka?'':'none';$('skxBaL').style.display=d.bk?'':'none';$('skxBa').checked=!!d.bka;
- $('skxSt').innerHTML='<span>Putaran <b>'+r.length+'</b></span><span>Selisih <b>'+(df===0?'0':(df>0?'Merah +'+df:'Biru +'+(-df)))+'</b></span>'+(d.bk?'<span>Total balak <b>'+skxSum(r,'k')+'</b></span>':'');
+ $('skxSt').innerHTML='<span>Putaran <b>'+r.length+'</b></span><span>Selisih <b>'+(df===0?'0':(df>0?'Merah +'+df:'Biru +'+(-df)))+'</b></span>'+(d.bk?'<span>Balak berikut <b>'+skxBkNext(r)+'</b></span>':'');var kn=r.length+'|'+d.bk+'|'+d.bka;if(SKX.ed<0&&SKX.kn!==kn){SKX.kn=kn;$('skxK').value=skxBkNext(r);}
  $('skxH').innerHTML=r.length?skxHistTable(r,d.bk,true):'<p class="mut" style="text-align:center;margin:8px 0">Belum ada putaran. Isi skor Merah dan/atau Biru (yang kosong = 0) lalu ketuk Tambah putaran.</p>';
  var ed=SKX.ed>=0;$('skxAdd').textContent=ed?'SIMPAN KOREKSI PUTARAN '+(SKX.ed+1):'+ TAMBAH PUTARAN';$('skxEdc').style.display=ed?'':'none';
  dnDraw();var sn=$('sktSnd');if(sn)sn.textContent=skxPref().snd?'🔔 Suara ON':'🔕 Suara OFF';}
 function skxRead(){var a=$('skxA').value.trim(),b=$('skxB').value.trim(),k=$('skxK').value.trim();
  if(a===''&&b===''){toast('Isi skor putaran minimal satu tim.',3500);return null;}if(a==='')a='0';if(b==='')b='0';
  if(!/^\d+$/.test(a)||!/^\d+$/.test(b)){toast('Skor harus angka bulat, tanpa minus atau koma.',3500);return null;}
- if(SKX.d.bk&&!/^\d*$/.test(k)){toast('Jumlah balak harus angka bulat.',3500);return null;}
- return {a:+a,b:+b,k:SKX.d.bk?(SKX.d.bka?1:(+k||0)):null};}
+ if(SKX.d.bk&&!SKX.d.bka&&!/^[0-6]$/.test(k)){toast('Balak harus angka 0 sampai 6.',3500);return null;}
+ return {a:+a,b:+b,k:SKX.d.bk?(SKX.d.bka?skxBkNext(SKX.d.r):+k):null};}
 async function skxAdd(){if(!SKX)return;var v=skxRead();if(!v)return;
  if((v.a>SKOR_MAKS||v.b>SKOR_MAKS)&&!(await confirmBox('Skor putaran '+v.a+' – '+v.b+' di atas '+SKOR_MAKS+'. Yakin tidak salah ketik?','Ya, benar')))return;
  var r=SKX.d.r;if(SKX.ed>=0&&r[SKX.ed]){var o=r[SKX.ed];if(!SKX.d.bk||SKX.d.bka)v.k=o.k;r[SKX.ed]=v;toast('✓ Putaran '+(SKX.ed+1)+' dikoreksi');SKX.ed=-1;}
  else{r.push(v);toast('✓ Putaran '+r.length+' dicatat',1600);}
- skxPersist();skxClearIn();skxDraw();var i=$('skxA');if(i)i.focus();}
+ skxBkRe(SKX.d);skxPersist();skxClearIn();skxDraw();var i=$('skxA');if(i)i.focus();}
 function skxEdit(i){var x=SKX&&SKX.d.r[i];if(!x)return;SKX.ed=i;$('skxA').value=x.a;$('skxB').value=x.b;$('skxK').value=x.k||0;skxDraw();$('skxA').focus();}
 async function skxDel(i){var x=SKX&&SKX.d.r[i];if(!x)return;if(!(await confirmBox('Hapus putaran '+(i+1)+' (Merah '+x.a+' – Biru '+x.b+')?','Hapus')))return;
- SKX.d.r.splice(i,1);if(SKX.ed===i){SKX.ed=-1;skxClearIn();}else if(SKX.ed>i)SKX.ed--;skxPersist();skxDraw();toast('Putaran dihapus. Total dihitung ulang.');}
+ SKX.d.r.splice(i,1);skxBkRe(SKX.d);if(SKX.ed===i){SKX.ed=-1;skxClearIn();}else if(SKX.ed>i)SKX.ed--;skxPersist();skxDraw();toast('Putaran dihapus. Total dihitung ulang.');}
 async function skxWipe(){if(!SKX||!SKX.d.r.length)return;if(!(await confirmBox('Hapus SEMUA '+SKX.d.r.length+' putaran di penghitung ini? Hasil resmi yang sudah tersimpan tidak berubah.','Hapus semua')))return;SKX.d.r=[];SKX.ed=-1;skxClearIn();skxPersist();skxDraw();}
 function skxClose(){var el=$('skx');if(el)el.remove();document.body.classList.remove('skx-on');if(afterSave&&afterSave.skx)afterSave=null;SKX=null;sktReset();}
 /* pemenang mengikuti aturan yang sudah ada: grup = skor lebih besar menang, sama = seri; KO tidak boleh seri */
@@ -1067,7 +1071,7 @@ function skxSummary(){if(!SKX)return;SKX.busy=false;var t=cur();if(!t||t.id!==SK
  var tie=ko&&A===B;
  dialog('<h3 style="margin:0 0 4px">Ringkasan hasil</h3><p class="mut" style="margin:0 0 10px">'+esc(t.name)+' · '+esc(x.label)+'<br>Meja: <b>'+(x.m.tb?esc(x.m.tb):'—')+'</b></p>'+
   '<div class="skx-sm"><div class="r"><small>TIM MERAH</small><b>'+esc(pname(t,x.a))+'</b>'+(skxPlayers(t,x.a)?'<span>'+esc(skxPlayers(t,x.a))+'</span>':'')+'<i>'+A+'</i></div><div class="b"><small>TIM BIRU</small><b>'+esc(pname(t,x.b))+'</b>'+(skxPlayers(t,x.b)?'<span>'+esc(skxPlayers(t,x.b))+'</span>':'')+'<i>'+B+'</i></div></div>'+
-  dnSumHTML(t,A0,B0,dq,ded,A,B)+'<div class="skx-st"><span>Selisih <b>'+Math.abs(df)+'</b></span><span>Putaran <b>'+r.length+'</b></span>'+(SKX.d.bk?'<span>Total balak <b>'+skxSum(r,'k')+'</b></span>':'')+'</div>'+
+  dnSumHTML(t,A0,B0,dq,ded,A,B)+'<div class="skx-st"><span>Selisih <b>'+Math.abs(df)+'</b></span><span>Putaran <b>'+r.length+'</b></span>'+(SKX.d.bk?'<span>Balak terakhir <b>'+skxBkLast(r)+'</b></span>':'')+'</div>'+
   (tie?'<div class="warn" style="margin:8px 0">Babak KO tidak boleh seri. Kembali dan koreksi putaran.</div>':'<p style="margin:8px 0;font-weight:800">Pemenang: '+esc(win)+'</p>')+
   (x.m.st!=='pending'?'<p class="mut" style="font-size:12.5px;margin:0 0 8px">Hasil tersimpan sekarang: '+esc(kfScore(x.m))+' — akan diganti.</p>':'')+
   '<div style="display:grid;gap:8px"><button data-y'+(tie?' disabled':'')+'>KONFIRMASI SIMPAN</button><button class="sec" data-k>KEMBALI UNTUK KOREKSI</button><button class="ghost" data-n>BATAL</button></div>',
