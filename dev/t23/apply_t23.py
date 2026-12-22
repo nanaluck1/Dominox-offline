@@ -41,4 +41,14 @@ R("  if(LV){var lt='● LIVE'",
 R("slot=BRLV?boxH+12:","slot=BRLV?boxH+12+(koMode(t)==='2'?16:0):")
 # nama juara 3 turun 16 px pada mode 2 set (di bawah label AGREGAT)
 R("tx+boxW/2,ty+boxH+38);}","tx+boxW/2,ty+boxH+38+(BRLV&&koMode(t)==='2'?16:0));}")
+# mode 2 set di layar TV: skor per set ditulis langsung (Set 1, Set 2, Set 3 bila ada), label MENANG POIN bila menang agregat
+R("boxW=mir?(BRLV?264:300)","boxW=mir?(BRLV?(koMode(t)==='2'?300:264):300)")
+R("   var s2=res&&res.bye?'':(lvv?",
+  "   var SS=BRLV&&koMode(t)==='2'&&!lvv&&!(res&&res.bye)&&xm.m.st==='done'&&xm.m.sets?xm.m.sets.filter(function(z){return z&&z[0]!=null;}):null;\n"
+  "   if(SS&&SS.length){x.textAlign='right';SS.forEach(function(z,j){var v=r[1]==='a'?z[0]:z[1],o=r[1]==='a'?z[1]:z[0],cx=bx+boxW-14-(SS.length-1-j)*50;x.font=(v>o?'900 ':'600 ')+'28px \"Barlow Condensed\",\"Arial Narrow\",sans-serif';x.fillStyle=v>o?IMG.sW:IMG.sL;x.fillText(String(v),cx,yy);});return;}\n"
+  "   var s2=res&&res.bye?'':(lvv?")
+R("x.fillText(cut(nm,boxW-(BRLV?66:80)),bx+14,yy);","x.fillText(cut(nm,boxW-(BRLV?(koMode(t)==='2'&&!lvv&&xm.m.st==='done'&&xm.m.sets?28+50*xm.m.sets.filter(function(z){return z&&z[0]!=null;}).length:66):80)),bx+14,yy);")
+R("am.agg?'AGREGAT '+aggTxt(am):(res&&!res.bye&&am.st==='done'&&am.sets&&am.sets[2]&&am.sets[2][0]!=null&&koMode(t)==='2'?'SET PENENTU '+am.sets[2][0]+'–'+am.sets[2][1]:'')",
+  "am.agg?'MENANG POIN '+aggTxt(am):''")
+R("if(koMode(t)!=='1')x.fillText('angka = set dimenangkan'","if(koMode(t)!=='1')x.fillText(BRLV&&koMode(t)==='2'?'angka = skor set 1 · set 2 (· set penentu)':'angka = set dimenangkan'")
 open(dst,'w',encoding='utf-8').write(s);print('ok',dst)
