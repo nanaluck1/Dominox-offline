@@ -1,6 +1,6 @@
 # Server DominoX di Cloudflare (pengganti Supabase)
 
-Worker `dominox-offline-api` + database D1 `dominox-offline` (ea695a60-e605-4d8b-9e51-09779988283a, tabel sudah dibuat).
+Worker `dominox-offline-api` (https://dominox-offline-api.ceper.workers.dev, terpasang 22 Des 2026) + database D1 `dominox-offline` (ea695a60-e605-4d8b-9e51-09779988283a, tabel sudah dibuat).
 Terpisah dari Worker/database aplikasi lain di akun yang sama.
 
 Isi: sinkron antar-HP (`dxo_room_create`, `dxo_room_get`, `dxo_push`, `dxo_pull`, `dxo_snap`),
