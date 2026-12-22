@@ -1,0 +1,10 @@
+/* ---- Aturan ORADO (patch T11) ---- */
+.or-sh{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:6px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--ln);font-size:13px}
+.or-sh b{letter-spacing:.5px}.or-sh span{font-weight:900;font-size:16px}.or-sh em{font-style:normal;margin-left:auto;font-size:12px;color:var(--mut)}
+.or-sh.a{border-color:#8e1b22}.or-sh.a em{color:#8e1b22;font-weight:800}.or-sh.b{border-color:#1d3e8a}.or-sh.b em{color:#1d3e8a;font-weight:800}
+.or-x{text-align:center;font-weight:800;font-size:12.5px}.or-pn{margin:2px 0 6px;font-size:12px;color:var(--mut)}
+.or-done{margin:8px 0;padding:10px;border-radius:12px;background:#e8f6ec;border:1px solid #3a9b57;color:#1d5f32;font-weight:900;text-align:center}
+.or-hp{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 10px}.or-hp button{flex:1 1 30%;min-height:40px;font-size:12.5px}
+.skx-tmc .or-wt{margin-left:8px;color:#d01515}.or-g{font-style:normal;font-weight:900;color:#d01515}
+.or-rl{display:grid;gap:6px;max-height:50vh;overflow:auto}.or-rl div{display:flex;flex-direction:column;font-size:13px}.or-rl span{color:var(--mut);font-size:12px}
+.or-ss{display:grid;gap:4px;margin:8px 0;font-size:13.5px}.or-ss small{color:var(--mut)}
