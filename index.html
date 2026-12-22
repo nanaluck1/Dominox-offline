@@ -437,6 +437,12 @@ select.vp-hid{position:absolute!important;opacity:0;width:1px;height:1px;min-hei
 .ke-f b{display:block;font-family:var(--cond,inherit);font-size:44px;line-height:1.05;font-weight:900}
 .ke-f.on{border-color:#d4a72c;background:#22252c}
 .kp-f [data-kq=no]{background:transparent;border:1.5px solid #5a5f69;color:#fff}.kp-f [data-kq=ok]{background:#8e1b22;color:#fff;border:0}.kp-f [data-kq=ok]:disabled{background:#3a3e46;color:#8a8f99}
+#tv .tv-lv{display:inline-block;background:#e0262d;color:#fff;font-family:Inter,sans-serif;font-size:1.7vmin;font-weight:800;letter-spacing:.2vmin;line-height:1.5;padding:0 1vmin;border-radius:.6vmin;vertical-align:middle;animation:tvLv 1.2s ease-in-out infinite}
+#tv .tv-st .tv-lv{font-size:1.6vmin;margin-left:.8vmin}
+#tv .tv-res .rw.lv{border-left-color:#e0262d;box-shadow:inset 0 0 0 .25vmin rgba(224,38,45,.6)}
+#tv .tv-res .rw.lv .s{color:#e0262d;line-height:1.1}
+#tv .tv-res .rw.dn{opacity:.75}
+@keyframes tvLv{50%{opacity:.4}}
 </style>
 </head>
 <body>
@@ -494,7 +500,7 @@ function pname(t,id){var p=P(t,id);return p?p.name+(p.dq?' (DQ)':''):(id?'?':'�
    (SHA-256 bila tersedia). Rantai hash hanya MENDETEKSI perubahan/penghapusan catatan;
    orang yang menguasai perangkat tetap bisa menulis ulang seluruh rantai. */
 var AUD={ready:null,db:null,q:Promise.resolve(),last:null,prev:null,src:null,err:'',mem:[],MAX:10000,PRUNE:1000,VMAX:2000,CMAX:40};
-var AUD_SKIP={timeUp:1};
+var AUD_SKIP={timeUp:1,lv:1};
 var AUD_LBL={denda:'Denda pelanggaran',turnamen_baru:'Turnamen dibuat',turnamen_hapus:'Turnamen dihapus',peserta_tambah:'Peserta ditambah',peserta_hapus:'Peserta dihapus',peserta_ubah:'Data peserta diubah',checkin:'Check-in',pembayaran:'Pembayaran',grup_zona:'Grup/zona diubah',pelanggaran:'Pelanggaran',skor_input:'Skor diisi',skor_ubah:'Skor diubah',hasil_batal:'Hasil dibatalkan',panggil_meja:'Partai dipanggil ke meja',meja_ubah:'Meja diubah',jadwal_buat:'Jadwal dibuat',jadwal_hapus:'Jadwal dihapus',jadwal_ubah:'Jadwal diubah',bagan_buat:'Bagan KO dibuat',bagan_hapus:'Bagan KO dihapus',bagan_ubah:'Bagan KO diubah',klasemen_ubah:'Pengaturan klasemen/undian',konfigurasi_ubah:'Konfigurasi diubah',antrean_ubah:'Antrean diubah',sinkron_ubah:'Pengaturan sinkron',publik_ubah:'Link publik',rekap_ubah:'Rekap musim',undo:'Undo',restore:'Restore',backup:'Backup',terima_file:'Terima file',sinkron_masuk:'Sinkron masuk',sinkron_gabung:'Gabung sinkron',lain:'Perubahan lain',verifikasi_riwayat:'Periksa riwayat',ekspor_riwayat:'Ekspor riwayat',operator_masuk:'Operator masuk',operator_keluar:'Operator keluar',operator_tambah:'Operator ditambah',operator_ubah:'Operator diubah',operator_pin:'PIN operator',konflik_skor:'Konflik skor',konflik_selesai:'Konflik diputuskan',nama_hp:'Nama HP',komunitas:'Komunitas'};
 var AUD_PRI=['hasil_batal','skor_ubah','skor_input','turnamen_hapus','turnamen_baru','peserta_hapus','peserta_tambah','pelanggaran','denda','grup_zona','peserta_ubah','pembayaran','checkin','bagan_hapus','bagan_buat','jadwal_hapus','jadwal_buat','jadwal_ubah','bagan_ubah','meja_ubah','klasemen_ubah','konfigurasi_ubah','rekap_ubah','sinkron_ubah','publik_ubah','panggil_meja','antrean_ubah','lain'];
 function idbReq(r){return new Promise(function(res,rej){r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
@@ -1160,7 +1166,13 @@ function skxDraw(){if(!SKX||!$('skx'))return;var d=SKX.d,r=d.r,A=skxSum(r,'a'),B
  $('skxSt').innerHTML='<span>Ronde <b>'+r.length+'</b></span><span>Selisih <b>'+(df===0?'0':(df>0?'Merah +'+df:'Biru +'+(-df)))+'</b></span>'+'';var kn=r.length+'|'+d.bk+'|'+d.bka;if(SKX.ed<0&&SKX.kn!==kn){SKX.kn=kn;$('skxK').value=skxBkNext(r);}
  $('skxH').innerHTML=r.length?skxHistTable(r,d.bk,true):'<p class="mut" style="text-align:center;margin:8px 0">Belum ada ronde. Ketuk angka skor Tim Merah atau Tim Biru untuk input poin ronde.</p>';
  var ed=SKX.ed>=0;$('skx').classList.toggle('skx-ed',ed);$('skxAdd').textContent=ed?'SIMPAN KOREKSI RONDE '+(SKX.ed+1):'+ TAMBAH RONDE';$('skxEdc').style.display=ed?'':'none';
- if(!SKX.or)skxBcDraw(skxBkNext(r),r.length+1);orDraw();dnDraw();var sn=$('sktSnd');if(sn)sn.textContent=skxPref().snd?'🔔 Suara ON':'🔕 Suara OFF';}
+ if(!SKX.or)skxBcDraw(skxBkNext(r),r.length+1);orDraw();dnDraw();var sn=$('sktSnd');if(sn)sn.textContent=skxPref().snd?'🔔 Suara ON':'🔕 Suara OFF';skxLive();}
+function skxLive(){if(!SKX)return;var t=cur();if(!t||t.id!==SKX.t)return;var m=(t.matches||[]).find(function(z){return z.id===SKX.id;})||findKO(t,SKX.id);if(!m||isDone(m))return;
+ var r=SKX.d.r,v=null;
+ if(SKX.or){var C=orNow();if(C){var s0=C.sets[C.cur]||{A:0,B:0};if(r.length||orViol(t,SKX.id).length)v={a:s0.A,b:s0.B,s:C.cur+1,wa:C.wins.a,wb:C.wins.b,n:r.length};}}
+ else if(r.length)v={a:skxSum(r,'a'),b:skxSum(r,'b'),n:r.length};
+ var o1=m.lv?JSON.stringify(Object.assign({},m.lv,{at:0})):'',o2=v?JSON.stringify(Object.assign({},v,{at:0})):'';if(o1===o2)return;
+ if(v){v.at=Date.now();m.lv=v;}else delete m.lv;save(true);}
 function skxRead(){var a=$('skxA').value.trim(),b=$('skxB').value.trim(),k=$('skxK').value.trim();
  if(a===''&&b===''){toast('Isi skor ronde minimal satu tim.',3500);return null;}if(a==='')a='0';if(b==='')b='0';
  if(!/^\d+$/.test(a)||!/^\d+$/.test(b)){toast('Skor harus angka bulat, tanpa minus atau koma.',3500);return null;}
@@ -1626,6 +1638,10 @@ function genSchedule(t){
 }
 /* status: pending | done | woa (A tidak hadir) | wob | wo2 (dua-duanya) */
 function isDone(m){return m.st!=='pending';}
+/* T20: partai sedang berlangsung = dipanggil ke meja atau penghitung skor sudah berjalan (m.lv, dikirim lewat sinkron) */
+function lvOf(m){if(!m||isDone(m))return null;var v=m.lv;return v&&Date.now()-(+v.at||0)<216e5?v:null;}
+function isLiveM(m){return !!m&&!isDone(m)&&(!!m.live||!!lvOf(m));}
+var BRLV=false;
 function setWinner(m){ if(m.st==='woa')return 'b';if(m.st==='wob')return 'a';if(m.st==='wo2')return null;if(m.st!=='done')return undefined;
  var a=+m.sa||0,b=+m.sb||0;return a>b?'a':(b>a?'b':'d');}
 function meetings(t,rows){
@@ -2401,7 +2417,7 @@ function saveScore(id,ko,patch,card){var t=cur(),m;setTimeout(function(){var t2=
    if(dep.length){confirmBox('Pemenang partai ini berubah dari '+pname(t,oldW)+(newW?' menjadi '+pname(t,newW):' menjadi kosong')+'. '+dep.length+' hasil babak berikutnya yang sudah diisi akan batal dan harus diisi ulang. Lanjutkan?','Ya, ubah').then(function(ok){if(ok){patch._ok=true;saveScore(id,ko,patch,card);}});return;}}
   delete patch._ok;patch.pa=x.a;patch.pb=x.b;if(patch.st==='pending'){patch.pa=null;patch.pb=null;}}
  else m=(t.matches||[]).find(function(z){return z.id===id;});
- if(!m)return;if(!('rd' in patch))delete m.rd;if(patch.st&&patch.st!=='pending'){patch.at=Date.now();var st0=m.startedAt||m.calledAt;if(m.live&&st0&&/^(done)$/.test(patch.st))patch.dur=Date.now()-st0;}else if(patch.st==='pending')patch.at=null;Object.assign(m,patch);var freed=0,msg=patch.st==='pending'?'Hasil dikosongkan.':'✓ Tersimpan';
+ if(!m)return;delete m.lv;if(!('rd' in patch))delete m.rd;if(patch.st&&patch.st!=='pending'){patch.at=Date.now();var st0=m.startedAt||m.calledAt;if(m.live&&st0&&/^(done)$/.test(patch.st))patch.dur=Date.now()-st0;}else if(patch.st==='pending')patch.at=null;Object.assign(m,patch);var freed=0,msg=patch.st==='pending'?'Hasil dikosongkan.':'✓ Tersimpan';
  if(patch.st!=='pending'&&m.live){freed=m.tb;m.live=false;msg='✓ Tersimpan · Meja '+freed+' kosong';
   if(t.autoCall){var nx=nextFor(t,freed);if(nx){callMatch(t,nx,freed);msg='✓ Tersimpan · Meja '+freed+': '+pname(t,nx.a)+' vs '+pname(t,nx.b)+' dipanggil';}}}
  if(!ko&&isG(t)&&groupStageDone(t)&&(isZ(t)?!(t.kos||[]).filter(Boolean).length:!t.ko)&&patch.st!=='pending')msg+=' · Fase grup selesai! Buka Bagan KO.';else if(!ko&&t.format==='league'&&groupStageDone(t)&&patch.st!=='pending')msg+=' · Liga selesai! 🏆';
@@ -2719,13 +2735,16 @@ function drawBracket(t,K0,sub){var K=K0||t.ko,R=resolveKO(t,K),OFF=0;while(OFF<R
  function cut(s,max){s=String(s||'');if(x.measureText(s).width<=max)return s;while(s.length>2&&x.measureText(s+'…').width>max)s=s.slice(0,-1);return s+'…';}
  function sc(m,side){if(!m||m.st==='pending')return '';if(m.st==='woa')return side==='a'?'WO':'';if(m.st==='wob')return side==='b'?'WO':'';if(m.st==='wo2')return 'WO';return String(side==='a'?m.sa:m.sb);}
  function box(bx,by,xm,label){var res=xm.res,win=res?res.w:null,rows=[[xm.a,'a'],[xm.b,'b']];
-  x.fillStyle=IMG.boxBg;x.strokeStyle=xm.m.live?IMG.live:IMG.boxStroke;x.lineWidth=xm.m.live?4:2;x.beginPath();x.roundRect?x.roundRect(bx,by,boxW,boxH,12):x.rect(bx,by,boxW,boxH);x.fill();x.stroke();
+  var LV=BRLV&&!res&&xm.a&&xm.b&&isLiveM(xm.m),lvv=LV?lvOf(xm.m):null;
+  x.fillStyle=IMG.boxBg;x.strokeStyle=xm.m.live||LV?IMG.live:IMG.boxStroke;x.lineWidth=xm.m.live||LV?4:2;x.beginPath();x.roundRect?x.roundRect(bx,by,boxW,boxH,12):x.rect(bx,by,boxW,boxH);x.fill();x.stroke();
   x.strokeStyle=IMG.boxDiv;x.lineWidth=1;x.beginPath();x.moveTo(bx+10,by+boxH/2);x.lineTo(bx+boxW-10,by+boxH/2);x.stroke();
   rows.forEach(function(r,i){var id=r[0],yy=by+(i?boxH*.75:boxH*.25)+9,isW=win&&id===win,isL=win&&id&&id!==win;
    if(isW){x.fillStyle=IMG.win;x.fillRect(bx+3,by+(i?boxH/2:0)+3,boxW-6,boxH/2-6);}
    var nm=id?pTitle(t,id):(res&&res.bye?'BYE':(xm.empty?'—':'…')),cl=id?clubOf(t,id):'';if(cl){yy-=9;x.font='600 15px Inter,sans-serif';x.fillStyle=isL?IMG.lose:(IMG.boxClub||'#9b762b');x.textAlign='left';x.fillText(cut(cl,boxW-80).toUpperCase(),bx+14,yy+21);}x.font=(isW?'800 ':'600 ')+'22px Inter,sans-serif';x.fillStyle=isL?IMG.lose:(id?IMG.name:IMG.lose);x.textAlign='left';x.fillText(cut(nm,boxW-80),bx+14,yy);
-   var s2=res&&res.bye?'':sc(xm.m,r[1]);if(s2){x.textAlign='right';x.font='900 26px "Barlow Condensed","Arial Narrow",sans-serif';x.fillStyle=isW?IMG.sW:IMG.sL;x.fillText(s2,bx+boxW-14,yy);}});
-  if(label){x.textAlign='left';x.fillStyle=IMG.sub;x.font='600 17px Inter,sans-serif';x.fillText(label,bx+4,by-8);}}
+   var s2=res&&res.bye?'':(lvv?String(r[1]==='a'?lvv.a:lvv.b):sc(xm.m,r[1]));if(s2){x.textAlign='right';x.font='900 26px "Barlow Condensed","Arial Narrow",sans-serif';x.fillStyle=lvv?IMG.live:isW?IMG.sW:IMG.sL;x.fillText(s2,bx+boxW-14,yy);}});
+  if(label){x.textAlign='left';x.fillStyle=IMG.sub;x.font='600 17px Inter,sans-serif';x.fillText(label,bx+4,by-8);}
+  if(LV){var lt='● LIVE'+(lvv&&lvv.s?' · SET '+lvv.s+' ('+lvv.wa+'–'+lvv.wb+')':'');x.font='800 16px Inter,sans-serif';var lw=x.measureText(lt).width+20,lx=bx+boxW-lw-8,ly=by-13;
+   x.fillStyle=IMG.live;x.beginPath();x.roundRect?x.roundRect(lx,ly,lw,26,13):x.rect(lx,ly,lw,26);x.fill();x.fillStyle='#fff';x.textAlign='left';x.fillText(lt,lx+10,ly+19);}}
  function hline(pts){x.strokeStyle=IMG.line;x.lineWidth=3;x.beginPath();pts.forEach(function(s){x.moveTo(s[0],s[1]);x.lineTo(s[2],s[3]);});x.stroke();}
  function rtitle(s,cx){x.textAlign='center';x.fillStyle=IMG.round;x.font='900 '+(mir?26:30)+'px "Barlow Condensed","Arial Narrow",sans-serif';x.fillText(s,cx,top-28);x.fillStyle=IMG.roundLine;x.fillRect(cx-boxW/2+10,top-16,boxW-20,2);}
  var fx,fy,champX,champY,tx,ty;
@@ -2986,7 +3005,7 @@ function gdCard(){var cid=gdCfg('client'),last=+gdCfg('last')||0,on=gdValid();
 /* ---------------- Kirim / terima turnamen antar HP ---------------- */
 function slug(x){return String(x||'turnamen').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'turnamen';}
 function stamp(){var d=new Date(),p=function(n){return ('0'+n).slice(-2);};return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());}
-function mWhen(m){return Math.max(+m.at||0,+m.calledAt||0);}
+function mWhen(m){return Math.max(+m.at||0,+m.calledAt||0,m.lv?+m.lv.at||0:0);}
 /* gabung hasil: per pertandingan, yang paling baru menang */
 function mergeTour(L,R){var st={newRes:0,upd:0,parts:0,note:[]};
  /* peserta: tambah yang belum ada */
@@ -3421,14 +3440,17 @@ var TV={on:false,i:0,timer:null,slides:[],dur:+(localStorage.getItem('dxo_tv_dur
 function tvChunks(a,n){var o=[];for(var i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o.length?o:[[]];}
 function tvSlides(t){var S=[];if(!t)return [{title:'DominoX',html:'<div class="tv-empty">Belum ada turnamen.</div>'}];
  if(t.ann&&t.ann.on&&t.ann.text)S.push({title:'Pengumuman',html:'<div class="tv-ann">'+esc(t.ann.text).replace(/\n/g,'<br>')+'</div>'});
+ var LVI={};(t.matches||[]).forEach(function(m){if(m.stage==='group'&&isLiveM(m)){LVI[m.a]=1;LVI[m.b]=1;}});
  /* meja */
- if((t.tables|0)>0&&hasSched(t)){var occ=occupied(t),q=queue(t).slice(0,6),cards=[];
-  for(var k=1;k<=(t.tables|0);k++){var x=occ[k];cards.push(x?'<div class="tv-tb on"><div class="k">MEJA '+k+' <span class="tmr" data-timer="'+(x.m.startedAt||x.m.calledAt||0)+'" data-lim="'+((t.timeLimit|0)*60)+'">'+tmrText(x.m.startedAt||x.m.calledAt,(t.timeLimit|0)*60).t+'</span></div><div class="a">'+esc(pname(t,x.a))+tvCl(t,x.a)+'</div><div class="v">vs</div><div class="a">'+esc(pname(t,x.b))+tvCl(t,x.b)+'</div><div class="l">'+esc(x.label)+(x.m.ref?' · Wasit '+esc(x.m.ref):'')+'</div></div>':'<div class="tv-tb"><div class="k">MEJA '+k+'</div><div class="l">kosong</div></div>');}
+ if((t.tables|0)>0&&hasSched(t)){
   var nxR=null;(t.matches||[]).forEach(function(m){if(m.stage==='group'&&!isDone(m)&&(nxR==null||m.round<nxR))nxR=m.round;});
   if(nxR!=null&&roundTime(t,nxR))S.push({title:'Ronde '+nxR+' · '+roundTime(t,nxR),html:'<div class="tv-res">'+(t.matches||[]).filter(function(m){return m.stage==='group'&&m.round===nxR&&!isDone(m);}).slice(0,8).map(function(m){return '<div class="rw"><span class="n ra">'+esc(pname(t,m.a))+tvCl(t,m.a)+'</span><span class="s">vs</span><span class="n">'+esc(pname(t,m.b))+tvCl(t,m.b)+'</span><span class="l">'+(isG(t)?esc(gLabel(t,m.group)):'')+(m.set?' · Set '+m.set:'')+'</span></div>';}).join('')+'</div>'});
-  var PS=6,pgs=[];for(var c0=0;c0<cards.length;c0+=PS)pgs.push(cards.slice(c0,c0+PS));var busy=pgs.filter(function(pg){return pg.some(function(h){return h.indexOf('tv-tb on')>=0;});});if(busy.length)pgs=busy;
-  var qh=(q.length?'<div class="tv-q"><b>Bersiap:</b> '+q.map(function(x){return esc(pname(t,x.a))+' <i>vs</i> '+esc(pname(t,x.b));}).join(' <span>•</span> ')+'</div>':'');
-  pgs.forEach(function(pg,pi){S.push({title:'Sedang main'+(pgs.length>1?' ('+(pi+1)+'/'+pgs.length+')':''),html:'<div class="tv-tbs n'+(pgs.length>1?6:pg.length)+'">'+pg.join('')+'</div>'+qh});});}
+ }
+ /* T20: partai fase grup — LIVE & skor berjalan */
+ if(t.format!=='ko')groupsOf(t).forEach(function(g){var ms=(t.matches||[]).filter(function(m){return m.stage==='group'&&(t.format==='league'||m.group===g);}),rr=null;
+  ms.forEach(function(m){if(!isDone(m)&&(rr==null||m.round<rr))rr=m.round;});if(rr==null)return;
+  var rows=ms.filter(function(m){return m.round===rr||isLiveM(m);}),ord=function(m){return isLiveM(m)?0:isDone(m)?2:1;};rows.sort(function(a,b){return ord(a)-ord(b)||a.round-b.round;});
+  tvChunks(rows,8).forEach(function(pg,pi,all){S.push({title:'Partai '+(isG(t)?gLabel(t,g)+' · ':'')+'Ronde '+rr+(all.length>1?' ('+(pi+1)+'/'+all.length+')':''),html:'<div class="tv-res">'+pg.map(tvMRow.bind(null,t)).join('')+'</div>'});});});
  /* hasil terbaru */
  var done=[];(t.matches||[]).forEach(function(m){if(m.at&&isDone(m))done.push({at:m.at,a:m.a,b:m.b,m:m,l:'R'+m.round+(isG(t)?' · '+gLabel(t,m.group):'')+(m.set?' · Set '+m.set:'')});});
  if(t.ko){var R0=resolveKO(t);R0.rounds.forEach(function(arr,ri){arr.forEach(function(x){if(x.res&&!x.res.bye&&x.m.at)done.push({at:x.m.at,a:x.a,b:x.b,m:x.m,l:roundName(t.ko.size,ri+1),w:x.res.w});});});if(R0.third&&R0.third.res&&R0.third.m.at)done.push({at:R0.third.m.at,a:R0.third.a,b:R0.third.b,m:R0.third.m,l:'Juara 3',w:R0.third.res.w});}
@@ -3439,13 +3461,13 @@ function tvSlides(t){var S=[];if(!t)return [{title:'DominoX',html:'<div class="t
  if(t.format!=='ko'&&(t.matches||[]).length){var Q=isG(t)?(t.qual||2):0;
   groupsOf(t).forEach(function(g){var rows=standings(t,g),pages=tvChunks(rows,10);pages.forEach(function(pg,pi){
    S.push({title:'Klasemen'+(isG(t)?' '+gLabel(t,g):'')+(pages.length>1?' ('+(pi+1)+'/'+pages.length+')':''),html:'<table class="tv-st"><thead><tr><th>#</th><th class="l">Pasangan</th>'+stDefs(t).map(function(c){return '<th>'+c[0]+'</th>';}).join('')+'<th>Poin</th></tr></thead><tbody>'+
-    pg.map(function(r){var i=rows.indexOf(r);return '<tr class="'+(i<Q?'q':'')+'"><td>'+(i+1)+'</td><td class="l">'+esc(r.name)+(clubOf(t,r.id)?'<small class="club">'+esc(clubOf(t,r.id))+'</small>':'')+'</td>'+stDefs(t).map(function(c){return '<td>'+c[1](r)+'</td>';}).join('')+'<td class="p">'+r.pts+'</td></tr>';}).join('')+'</tbody></table>'});});});}
+    pg.map(function(r){var i=rows.indexOf(r);return '<tr class="'+(i<Q?'q':'')+'"><td>'+(i+1)+'</td><td class="l">'+esc(r.name)+(LVI[r.id]?' <b class="tv-lv">LIVE</b>':'')+(clubOf(t,r.id)?'<small class="club">'+esc(clubOf(t,r.id))+'</small>':'')+'</td>'+stDefs(t).map(function(c){return '<td>'+c[1](r)+'</td>';}).join('')+'<td class="p">'+r.pts+'</td></tr>';}).join('')+'</tbody></table>'});});});}
  /* bagan */
- koList(t).forEach(function(o){if(o.K.size<=32)S.push({title:'Bagan'+(o.label?' '+o.label:''),html:'<div class="tv-br"><img src="'+drawBracket(t,o.K,o.label).toDataURL('image/jpeg',.85)+'" alt=""></div>'});});
+ koList(t).forEach(function(o){if(o.K.size<=32)S.push({title:'Bagan'+(o.label?' '+o.label:''),html:'<div class="tv-br"><img src="'+tvBr(t,o.K,o.label)+'" alt=""></div>'});});
  if(t.ko){var R=resolveKO(t),big=t.ko.size>32;if(big)R.rounds.forEach(function(arr,ri){var items=arr.filter(function(x){return !x.empty;});if(!items.length)return;
    tvChunks(items,8).forEach(function(ch,ci,all){S.push({title:roundName(t.ko.size,ri+1)+(all.length>1?' ('+(ci+1)+'/'+all.length+')':''),html:'<div class="tv-res">'+ch.map(function(x){
     if(x.res&&x.res.bye)return '<div class="rw"><span class="n ra w">'+esc(pname(t,x.res.w))+'</span><span class="s">BYE</span><span class="n"></span><span class="l"></span></div>';
-    var sc=x.res?(x.m.st==='done'?x.m.sa+' – '+x.m.sb:'WO'):(x.m.live?'🎯 M'+x.m.tb:'vs');
+    var lq=!x.res&&x.a&&x.b?lvOf(x.m):null,sc=x.res?(x.m.st==='done'?x.m.sa+' – '+x.m.sb:'WO'):lq?'<b class="tv-lv">LIVE</b><br>'+lq.a+' – '+lq.b:(x.m.live?'<b class="tv-lv">LIVE</b>':'vs');
     return '<div class="rw"><span class="n ra'+(x.res&&x.res.w===x.a?' w':'')+'">'+(x.a?esc(pname(t,x.a)):'<i>menunggu</i>')+'</span><span class="s">'+sc+'</span><span class="n'+(x.res&&x.res.w===x.b?' w':'')+'">'+(x.b?esc(pname(t,x.b)):'<i>menunggu</i>')+'</span><span class="l"></span></div>';}).join('')+'</div>'});});});
   if(big&&R.third&&R.third.a&&R.third.b){var x3=R.third;S.push({title:'Perebutan Juara 3',html:'<div class="tv-res"><div class="rw"><span class="n ra'+(x3.res&&x3.res.w===x3.a?' w':'')+'">'+esc(pname(t,x3.a))+'</span><span class="s">'+(x3.res?(x3.m.st==='done'?x3.m.sa+' – '+x3.m.sb:'WO'):'vs')+'</span><span class="n'+(x3.res&&x3.res.w===x3.b?' w':'')+'">'+esc(pname(t,x3.b))+'</span><span class="l"></span></div></div>'});}
   var RPt=t.kop?resolveKO(t,t.kop):null;if(RPt&&RPt.champ)S.unshift({title:'Juara '+BN(t)[1],html:'<div class="tv-champ"><div class="c1"><small>JUARA 1 '+esc(BN(t)[1].toUpperCase())+'</small>'+esc(pname(t,RPt.champ))+'</div><div class="c2"><div><small>JUARA 2</small>'+esc(pname(t,RPt.runner))+'</div>'+(RPt.thirdW?'<div><small>JUARA 3</small>'+esc(pname(t,RPt.thirdW))+'</div>':'')+'</div></div>'});
@@ -3453,6 +3475,11 @@ function tvSlides(t){var S=[];if(!t)return [{title:'DominoX',html:'<div class="t
  else if(t.format==='league'&&groupStageDone(t)){var L=standings(t,'A');S.unshift({title:'Juara',html:'<div class="tv-champ"><div class="c1"><small>JUARA 1</small>'+esc(L[0].name)+'</div><div class="c2">'+(L[1]?'<div><small>JUARA 2</small>'+esc(L[1].name)+'</div>':'')+(L[2]?'<div><small>JUARA 3</small>'+esc(L[2].name)+'</div>':'')+'</div></div>'});}
  if(!S.length)S.push({title:t.name,html:'<div class="tv-empty">Jadwal belum dibuat.</div>'});
  return S;}
+function tvBr(t,K,l){BRLV=true;try{return drawBracket(t,K,l).toDataURL('image/jpeg',.85);}finally{BRLV=false;}}
+function tvMRow(t,m){var L=isLiveM(m),v=L?lvOf(m):null,d=isDone(m),w=d?(setWinner(m)==='a'?m.a:setWinner(m)==='b'?m.b:null):null,
+ sc=L?'<b class="tv-lv">LIVE</b>'+(v?'<br>'+v.a+' – '+v.b:''):d?(m.st==='done'?m.sa+' – '+m.sb:(m.st==='wo2'?'WO ganda':'WO')):'vs',
+ lb=L?[m.live&&m.tb?'Meja '+m.tb:'',v&&v.s?'Set '+v.s+' · '+v.wa+'–'+v.wb:'',v&&!v.s?v.n+' ronde':''].filter(Boolean).join(' · '):(d?'Selesai':(m.set?'Set '+m.set:''));
+ return '<div class="rw'+(L?' lv':'')+(d?' dn':'')+'"><span class="n ra'+(w&&w===m.a?' w':'')+'">'+esc(pname(t,m.a))+tvCl(t,m.a)+'</span><span class="s">'+sc+'</span><span class="n'+(w&&w===m.b?' w':'')+'">'+esc(pname(t,m.b))+tvCl(t,m.b)+'</span><span class="l">'+esc(lb)+'</span></div>';}
 function tvClock(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
 function tvDraw(keep){var el=$('tv');if(!el)return;var t=cur(),cs=TV.slides[TV.i]&&TV.slides[TV.i].title;TV.slides=tvSlides(t);
  if(keep&&cs){var j=TV.slides.findIndex(function(x){return x.title===cs;});TV.i=j>=0?j:Math.min(TV.i,TV.slides.length-1);}else if(TV.i>=TV.slides.length)TV.i=0;
