@@ -118,7 +118,7 @@ const rowsOf=p=>p.$$eval('.skx-tb tbody tr',x=>x.map(r=>[...r.cells].slice(0,4).
  // ---------- mode lihat ----------
  const crypto=require('crypto');const h=crypto.createHash('sha256').update('dxo|1234').digest('hex');await p.evaluate(h=>localStorage.setItem('dxo_pin',h),h);await p.reload();await W(p,500);await openList(p);
  ok('Mode lihat (terkunci): tombol penghitung disembunyikan',await p.$$eval('[data-calc]',x=>x.every(e=>getComputedStyle(e).display==='none')));
- ok('Tidak ada permintaan jaringan ke luar selama uji (offline-ready)',reqs.filter(u=>!/fonts\.(googleapis|gstatic)/.test(u)).length===0,reqs);
+ ok("Tidak ada permintaan jaringan ke luar selama uji (offline-ready)",reqs.filter(u=>!/fonts\.(googleapis|gstatic)/.test(u)).length===0,reqs.filter(u=>!/fonts\.(googleapis|gstatic)/.test(u)));
  ok('Tidak ada error JS',p.errs.length===0,p.errs);await ctx.close();
  // ---------- Offline ----------
  ({ctx,p}=await page(b));await p.goto(BASE+FILE);await W(p,400);await act(p,SETUP);await ctx.setOffline(true);await openList(p);const mo=await get(p,"return t.matches[0].id;");
