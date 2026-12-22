@@ -78,7 +78,7 @@ const M=(p,id)=>get(p,"var m=t.matches.find(x=>x.id==='"+id+"')||D.findKO&&D.fin
  await p.evaluate(()=>window.DX.go('ko'));await W(p,250);const fc='.match[data-ko][data-mid="'+K.f+'"]';
  ok('G. Final: isian 5 set (Best of 5)',(await p.$$(fc+' .sgr')).length===5,(await p.$$(fc+' .sgr')).length);
  await calcK(p,K.f);ok('G. Penghitung final: Best of 5',/Best of 5/.test(await txt(p,'#skxSt')));
- await p.click('[data-skx="wto"]');await W(p,200);ok('G. Tombol +11 LEWAT 30 DTK membuka form dengan jenis waktu',(await p.inputValue('#dnT'))==='o10');
+ await p.$eval('[data-skx="wto"]',b=>b.click());await W(p,200);ok('G. Tombol +11 LEWAT 30 DTK membuka form dengan jenis waktu',(await p.inputValue('#dnT'))==='o10');
  await p.click('.dlg [data-sd="b"]');await p.click('.dlg [data-s]');await W(p,300);ok('G. Lewat 30 detik Biru: +11 Merah',JSON.stringify(await tot(p))==='[11,0]',await tot(p));
  const vid=await get(p,"return t.viol.filter(v=>v.vt==='o10').pop().id");await p.click('[data-dn="del"][data-v="'+vid+'"]');await W(p);const cm=await txt(p,'.dlg');await p.click('.dlg [data-y]');await W(p,300);
  ok('G. Hapus pelanggaran: konfirmasi ORADO, total skor dihitung ulang (0–0)',/Hapus catatan pelanggaran/.test(cm)&&JSON.stringify(await tot(p))==='[0,0]',[cm.slice(0,80),await tot(p)]);

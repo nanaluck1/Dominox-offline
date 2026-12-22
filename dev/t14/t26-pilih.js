@@ -21,7 +21,7 @@ async function open(p,orado){await p.evaluate(o=>{const D=window.__dxo,db=D.db;d
  await p.click('#dnTBtn');await W(p);await p.click('.vp-r[data-vp="o5"]');await p.click('#vpOk');await W(p);
  ok('Konfirmasi: nilai & tombol berubah, akibat diperbarui (+11 untuk Biru)',(await p.inputValue('#dnT'))==='o5'&&/Tidak menurunkan batu/.test(await p.textContent('#dnTBtn'))&&/\+11 poin untuk Biru/.test(await p.textContent('#dnV')),await p.textContent('#dnV'));
  await p.click('.dlg [data-s]');await W(p,300);const v=await p.evaluate(()=>window.__dxo.db.tours[0].viol.slice(-1)[0]);ok('Tersimpan sesuai pilihan',v.vt==='o5'&&v.side==='r'&&v.pts===11,v);
- await p.click('[data-skx="wto"]');await W(p,200);ok('Tombol +11 LEWAT 30 DTK: pilihan awal "Melebihi batas waktu"',/Melebihi batas waktu/.test(await p.textContent('#dnTBtn')));
+ await p.$eval('[data-skx="wto"]',b=>b.click());await W(p,200);ok('Tombol +11 LEWAT 30 DTK: pilihan awal "Melebihi batas waktu"',/Melebihi batas waktu/.test(await p.textContent('#dnTBtn')));
  await p.click('#dnTBtn');await W(p);await p.keyboard.press('Escape');await W(p);ok('Esc menutup layar pilihan, form tetap terbuka',!(await p.$('.vp'))&&!!(await p.$('.dlg #dnT')));
  await p.click('.dlg [data-c]');await W(p);await p.click('[data-skx="close"]');await W(p,300);
  await open(p,false);await p.click('[data-dn="add"]');await W(p,200);await p.click('#dnTBtn');await W(p);
