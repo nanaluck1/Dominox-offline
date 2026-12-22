@@ -1,0 +1,11 @@
+name = "dominox-offline-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dominox-offline"
+database_id = "ea695a60-e605-4d8b-9e51-09779988283a"
+
+[triggers]
+crons = ["17 3 * * *"]
