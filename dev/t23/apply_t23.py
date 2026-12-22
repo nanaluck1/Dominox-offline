@@ -32,4 +32,13 @@ R("cut(nm,boxW-80)","cut(nm,boxW-(BRLV?66:80))")
 R("x.font='900 26px \"Barlow Condensed\",\"Arial Narrow\",sans-serif';x.fillStyle=lvv","x.font=(BRLV?'900 31px':'900 26px')+' \"Barlow Condensed\",\"Arial Narrow\",sans-serif';x.fillStyle=lvv")
 # label LIVE di pojok kiri atas kotak (tidak menutupi angka skor di kanan)
 R("lx=bx+boxW-lw-8","lx=bx+10")
+# hasil 2 set: label kecil di bawah kotak — AGREGAT a–b (menang agregat setelah 1–1) atau SET PENENTU (agregat sama)
+R("  if(LV){var lt='● LIVE'",
+  "  var am=xm.m,ag=res&&!res.bye&&am.st==='done'&&am.agg?'AGREGAT '+aggTxt(am):(res&&!res.bye&&am.st==='done'&&am.sets&&am.sets[2]&&am.sets[2][0]!=null&&koMode(t)==='2'?'SET PENENTU '+am.sets[2][0]+'–'+am.sets[2][1]:'');\n"
+  "  if(ag){x.font='800 14px Inter,sans-serif';var aw=x.measureText(ag).width+18,ax=bx+boxW-aw-10,ay=by+boxH-1;x.fillStyle='#b7791f';x.beginPath();x.roundRect?x.roundRect(ax,ay,aw,21,10):x.rect(ax,ay,aw,21);x.fill();x.fillStyle='#fff';x.textAlign='left';x.fillText(ag,ax+9,ay+15);}\n"
+  "  if(LV){var lt='● LIVE'")
+# mode 2 set: jarak antar kotak +16 px agar label AGREGAT / SET PENENTU di bawah kotak tidak menabrak kotak berikutnya
+R("slot=BRLV?boxH+12:","slot=BRLV?boxH+12+(koMode(t)==='2'?16:0):")
+# nama juara 3 turun 16 px pada mode 2 set (di bawah label AGREGAT)
+R("tx+boxW/2,ty+boxH+38);}","tx+boxW/2,ty+boxH+38+(BRLV&&koMode(t)==='2'?16:0));}")
 open(dst,'w',encoding='utf-8').write(s);print('ok',dst)

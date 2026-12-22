@@ -12,3 +12,11 @@ Dibuat dari `index-t22-bagan-rapat.html`: `python3 dev/t23/apply_t23.py index-t2
 Uji: `t35-layar.js` 7/7, `../t21/t34-bagan128.js` 5/5, `../t20/t32-live.js` 25/25.
 Layar: `layar-dengan-logo.png`, `layar-tanpa-logo.png`.
 Contoh 32 tim dengan klub: `contoh-32-klub-berjalan.png`, `contoh-32-klub-selesai.png` (dibuat oleh `buat-contoh.js`).
+
+## KO mode "2 set" (agregat)
+- Menang 2–0: angka 2–0 saja.
+- Seri set 1–1, menang agregat: angka 1–1, pemenang hijau tebal, label oranye **AGREGAT a–b** di bawah kotak.
+- Seri set dan agregat sama, ditentukan set ke-3: label **SET PENENTU a–b**.
+- Set yang seri (mis. 100–100) tidak dihitung menang: 1 set seri + 1 set menang tampil 1–0.
+- Jarak antar kotak +16 px dan nama juara 3 turun 16 px hanya pada mode 2 set agar label tidak menabrak.
+Contoh: `contoh-2set-agregat.png` (dibuat oleh `buat-contoh-2set.js`).
