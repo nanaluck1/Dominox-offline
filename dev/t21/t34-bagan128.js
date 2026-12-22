@@ -15,6 +15,6 @@ const OUT=process.env.SHOT||'';const FILE=process.env.F||'index-t21-bagan128.htm
   D.save();});
  const size=await p.evaluate(()=>{const t=window.__dxo.db.tours[0];return t.ko.size+' / r0 '+t.ko.rounds[0].length;});console.log('KO',size);
  await p.goto('http://127.0.0.1:8765/index-t21-bagan128.html#tv');await p.waitForTimeout(800);await p.click('[data-tv="pause"]',{force:true});
- const n=await p.$$eval('#tv .dots i',x=>x.length);const T=[];
+ const n=await p.evaluate(()=>{const d=document.querySelectorAll('#tv .dots i');if(d.length)return d.length;const g=document.querySelector('#tv .tv-pg');return g?+g.textContent.split(' dari ')[1]:1;});const T=[];
  for(let i=0;i<n;i++){const tt=await p.textContent('#tv .tv-ttl');T.push(tt);if(OUT&&/^Bagan/.test(tt))await p.screenshot({path:OUT+String(i).padStart(2,'0')+'.png'});await p.click('[data-tv="next"]',{force:true});await p.waitForTimeout(150);}
  const bg=T.filter(x=>/^Bagan/.test(x));const R=[bg.length===9,bg.slice(0,8).every((x,i)=>x==='Bagan · Bagian '+(i+1)+'/8'),bg[8]==='Bagan · 16 Besar – Final',!T.some(x=>/Babak 128|Babak 64/.test(x)),E.length===0];console.log(T.join(' | '));console.log('err',E);console.log('\nHASIL: '+R.filter(Boolean).length+'/'+R.length+' lulus');await b.close();process.exit(R.every(Boolean)?0:1);})();
