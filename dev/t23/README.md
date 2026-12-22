@@ -14,7 +14,7 @@ Layar: `layar-dengan-logo.png`, `layar-tanpa-logo.png`.
 Contoh 32 tim dengan klub: `contoh-32-klub-berjalan.png`, `contoh-32-klub-selesai.png` (dibuat oleh `buat-contoh.js`).
 
 ## KO mode "2 set" (agregat) di layar TV
-- Skor tiap set ditulis langsung di kotak: Set 1, Set 2 (dan Set 3 bila ada set penentu). Angka set yang dimenangkan hijau tebal.
+- Skor tiap set ditulis langsung di kotak: Set 1, Set 2 (dan Set 3 bila ada set penentu). Angka set kecil (21 px) agar nama tetap utuh; set yang dimenangkan hijau tebal.
 - Menang agregat setelah 1–1: label oranye **MENANG POIN a–b** di bawah kotak.
 - Kotak sedikit lebih lebar (300 px), jarak antar kotak +16 px, nama juara 3 turun 16 px — hanya mode 2 set.
 - Keterangan: "angka = skor set 1 · set 2 (· set penentu)".
