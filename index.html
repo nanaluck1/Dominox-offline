@@ -1136,6 +1136,8 @@ function kpKey(k){if(!KP)return;var v=KP.v;
 function kpClose(){var b=$('kpBg');if(b)b.remove();KP=null;document.removeEventListener('keydown',kpKb,true);}
 async function kpSave(){if(!KP||!SKX)return;var sd=KP.sd,v=KP.v;kpClose();
  $('skxA').value=sd==='a'?v:'';$('skxB').value=sd==='b'?v:'';await skxAdd();}
+/* T18: ronde yang sedang berjalan (untuk catatan pelanggaran/denda otomatis) */
+function skxRondeNow(){if(!SKX)return '';var d=SKX.d,n;if(SKX.or){var C=orNow();n=(C?d.r.filter(function(y){return (+y.s||0)===C.cur;}).length:d.r.length)+1;}else n=d.r.length+1;return 'Ronde '+n;}
 function skxClearIn(){$('skxA').value='';$('skxB').value='';$('skxK').value='0';if(SKX)SKX.kn=null;}
 /* T10: Balak Berjalan = balak pembuka tiap ronde: ronde 1 = balak 0, ronde 2 = balak 1, … balak 6, lalu kembali ke 0 */
 function skxBkNext(r){if(SKX&&SKX.or)return orBkNext(r);var l=r.length?r[r.length-1].k:null;return (l==null||isNaN(+l))?r.length%7:((+l)+1)%7;}
@@ -1266,14 +1268,14 @@ function dnForm(vid){if(guard()||!SKX)return;if(SKX.or)return orForm(vid);var t=
  if(!types.length){toast('Belum ada jenis pelanggaran aktif. Admin bisa mengaturnya di ⚙ Atur.',4500);return;}
  var cats=[];types.forEach(function(y){if(cats.indexOf(y.cat)<0)cats.push(y.cat);});
  var st={side:E?(E.pid===x.b?'b':'r'):'r',n:E?Math.max(1,+E.n||1):1};
- dialog('<h3 style="margin:0 0 8px">'+(E?'Koreksi denda':'Catat denda')+'</h3>'+
+ dialog('<h3 style="margin:0 0 8px">'+(E?'Koreksi denda':'Catat denda')+(E?(E.note?' · '+esc(E.note):''):' · '+skxRondeNow())+'</h3>'+
   '<label class="dn-pkl">Tim yang melanggar</label><div class="dn-pick"><button class="r" data-sd="r"><small>TIM MERAH</small>'+esc(pname(t,x.a))+'</button><button class="b" data-sd="b"><small>TIM BIRU</small>'+esc(pname(t,x.b))+'</button></div>'+
   '<label>Jenis pelanggaran</label><select id="dnT">'+cats.map(function(k){return '<optgroup label="'+esc(k)+'">'+types.filter(function(y){return y.cat===k;}).map(function(y){return '<option value="'+esc(y.id)+'">'+esc(y.name)+' ('+dnFmt(y.pts)+')</option>';}).join('')+'</optgroup>';}).join('')+'</select>'+
   '<div id="dnPlW" hidden><select id="dnPl"></select></div>'+
   '<div class="dn-v">Denda per kejadian <b id="dnV"></b></div>'+
   '<label>Jumlah kejadian</label><div class="dn-n"><button class="sec" data-nn="-1" aria-label="Kurangi">−</button><input id="dnN" inputmode="numeric" pattern="[0-9]*" value="'+st.n+'" aria-label="Jumlah kejadian"><button class="sec" data-nn="1" aria-label="Tambah">+</button></div>'+
   '<div class="dn-v">Total denda <b id="dnTot" class="dnr"></b></div><p class="leg" id="dnHint" style="display:none">Diskualifikasi tetap lewat tombol WO → Catat pelanggaran (sanksi DQ).</p>'+
-  '<label>Catatan (opsional)</label><input id="dnNote" maxlength="140" value="'+esc(E&&E.note||'')+'" placeholder="mis. ronde 3">'+
+  '<input id="dnNote" type="hidden" value="'+esc(E?E.note||'':skxRondeNow())+'">'+
   '<div class="row" style="margin-top:12px"><button class="ghost grow" data-c>Batal</button><button class="grow danger-f" data-s>SIMPAN DENDA</button></div>',function(b,close){
   var T=$('dnT');if(E)T.value=E.vt;
   var ty=function(){return types.find(function(y){return y.id===T.value;});};
@@ -1459,7 +1461,7 @@ function orDnDraw(){var box=$('dnBox');if(!box||!SKX)return;var t=cur(),x=t&&skx
 function orForm(vid,pre){if(guard()||!SKX)return;var t=cur(),x=skxFind(t,SKX.id,SKX.ko);if(!x)return;var E=vid?(t.viol||[]).find(function(v){return v.id===vid;}):null;if(vid&&!E)return;
  var C=orCalc(t,x,SKX.d,SKX.or);if(!E&&C.done){toast('Partai sudah selesai. Pelanggaran baru tidak lagi memengaruhi hasil.',4000);return;}
  var cats=[];ORADO_T.forEach(function(y){if(cats.indexOf(y.cat)<0)cats.push(y.cat);});var st={side:E?(orSideOf(x,E)==='b'?'b':'r'):'r'};
- dialog('<h3 style="margin:0 0 8px">'+(E?'Koreksi pelanggaran':'Catat pelanggaran')+' · Set '+((E?+E.os||0:C.cur)+1)+'</h3>'+
+ dialog('<h3 style="margin:0 0 8px">'+(E?'Koreksi pelanggaran':'Catat pelanggaran')+' · Set '+((E?+E.os||0:C.cur)+1)+(E?(E.note?' · '+esc(E.note):''):' · '+skxRondeNow())+'</h3>'+
   '<label class="dn-pkl">Tim yang melanggar</label><div class="dn-pick"><button class="r" data-sd="r"><small>TIM MERAH</small>'+esc(pname(t,x.a))+'</button><button class="b" data-sd="b"><small>TIM BIRU</small>'+esc(pname(t,x.b))+'</button></div>'+
   '<label>Jenis pelanggaran</label><select id="dnT">'+cats.map(function(k){return '<optgroup label="'+esc(k)+'">'+ORADO_T.filter(function(y){return y.cat===k;}).map(function(y){return '<option value="'+y.id+'">'+esc(y.name)+(y.pts?' (+'+y.pts+' lawan)':'')+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>'+
   '<div id="dnPlW" hidden><select id="dnPl"></select></div>'+
@@ -1467,7 +1469,7 @@ function orForm(vid,pre){if(guard()||!SKX)return;var t=cur(),x=skxFind(t,SKX.id,
   '<label>Poin untuk lawan</label><input id="orLnP" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="mis. 11" value="'+(E&&E.ok==='lain'?(+E.pts||0):'')+'">'+
   '<label class="or-lnb"><input type="checkbox" id="orLnB"'+(!E||E.ok!=='lain'||E.brt?' checked':'')+'><span>Hitung sebagai pelanggaran berat<small>3 pelanggaran berat dalam 1 set = kalah set</small></span></label></div>'+
   '<div class="dn-v">Akibat <b id="dnV"></b></div>'+
-  '<label>Catatan (opsional)</label><input id="dnNote" maxlength="140" value="'+esc(E&&E.note||'')+'" placeholder="mis. ronde 3">'+
+  '<input id="dnNote" type="hidden" value="'+esc(E?E.note||'':skxRondeNow())+'">'+
   '<div class="row" style="margin-top:12px"><button class="ghost grow" data-c>Batal</button><button class="grow danger-f" data-s>SIMPAN</button></div>',function(b,close){
   var T=$('dnT');T.value=E?E.vt:(pre||'o1');var ty=function(){return orType(T.value);};
   function pl(){var y=ty(),pid=st.side==='r'?x.a:x.b,p=P(t,pid)||{},o='<option value="">— Tim (tanpa nama pemain) —</option>';

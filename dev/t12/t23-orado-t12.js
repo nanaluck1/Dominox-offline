@@ -58,6 +58,7 @@ const M=(p,id)=>get(p,"var m=t.matches.find(x=>x.id==='"+id+"')||D.findKO&&D.fin
  await rnd(p,40,'');await rnd(p,'',20);await viol(p,'r','o4');await viol(p,'r','o5');await rnd(p,65,'');
  ok('E. Set 1 selesai 105–42 (2 berat Merah), masuk Set 2',/Set 2/.test(await txt(p,'#skxSt'))&&/Set Merah 1 – Biru 0/.test(await txt(p,'#skxSt')),await txt(p,'#skxSt'));
  ok('E. Balak set 2 mulai lagi dari 0',/BALAK 0/.test(await txt(p,'#skxBc'))&&/Ronde 1/.test(await txt(p,'#skxBc')));
+ await p.click('[data-dn="add"]');await W(p,200);const h2=await p.textContent('.dlg h3');await p.click('.dlg [data-c]');await W(p);ok('E. Catatan otomatis: judul form "Set 2 · Ronde 1"',/Set 2 · Ronde 1/.test(h2),h2);
  ok('E. Hitungan berat mulai lagi di set 2 (Merah 0)',/Berat set ini: Merah 0/.test(await txt(p,'#skxSt')),await txt(p,'#skxSt'));
  await viol(p,'r','o6');ok('E. Berat ke-3 Merah tapi di set berbeda: tidak kalah set',/Set 2/.test(await txt(p,'#skxSt'))&&/Berat set ini: Merah 1/.test(await txt(p,'#skxSt')),await txt(p,'#skxSt'));
  await rnd(p,10,'');await p.click('[data-skx="b7"]');await W(p,200);await p.click('.dlg [data-w="b"]');await W(p,250);
