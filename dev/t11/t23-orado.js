@@ -32,7 +32,7 @@ const M=(p,id)=>get(p,"var m=t.matches.find(x=>x.id==='"+id+"')||D.findKO&&D.fin
  await rnd(p,60,'');await rnd(p,'',30);
  let fx=await viol(p,'b','o1');ok('B. Ringan ke-1: peringatan (tanpa poin)',/peringatan/.test(fx)&&JSON.stringify(await tot(p))==='[60,30]',[fx,await tot(p)]);
  await viol(p,'b','o2');ok('B. Ringan ke-2 di set yang sama: +11 untuk lawan (Merah 71)',JSON.stringify(await tot(p))==='[71,30]',await tot(p));
- ok('B. Ringan ke-2 dihitung 1 pelanggaran berat',/Berat Merah 0 · Biru 1/.test(await txt(p,'#skxSt')),await txt(p,'#skxSt'));
+ ok('B. Ringan ke-2 dihitung 1 pelanggaran berat',/Berat set ini: Merah 0 · Biru 1/.test(await txt(p,'#skxSt')),await txt(p,'#skxSt'));
  await rnd(p,31,'');ok('B. Merah mencapai ≥101: set & partai selesai',/PARTAI SELESAI/.test(await txt(p,'#skxH'))&&JSON.stringify(await tot(p))==='[102,30]');
  ok('B. Tambah putaran dinonaktifkan setelah selesai',await p.isDisabled('#skxAdd'));
  let sm=await saveSum(p);let m=await M(p,G[0]);
@@ -46,7 +46,7 @@ const M=(p,id)=>get(p,"var m=t.matches.find(x=>x.id==='"+id+"')||D.findKO&&D.fin
  // ===== D. 3 pelanggaran berat dalam 1 partai = kalah set =====
  await calcG(p,G[3]);await rnd(p,40,'');
  await viol(p,'r','o4');await viol(p,'r','o6');ok('D. Berat +11 untuk lawan (Biru 22)',JSON.stringify(await tot(p))==='[40,22]',await tot(p));
- fx=await viol(p,'r','o7');ok('D. Berat ke-3 dalam partai: Merah kalah set, Biru digenapkan 101',/PARTAI SELESAI · BIRU/.test(await txt(p,'#skxH'))&&JSON.stringify(await tot(p))==='[40,101]',[await tot(p),await txt(p,'#skxH')]);
+ fx=await viol(p,'r','o7');ok('D. Berat ke-3 dalam set yang sama: Merah kalah set, Biru digenapkan 101',/PARTAI SELESAI · BIRU/.test(await txt(p,'#skxH'))&&JSON.stringify(await tot(p))==='[40,101]',[await tot(p),await txt(p,'#skxH')]);
  sm=await saveSum(p);m=await M(p,G[3]);ok('D. Tersimpan 40–101',m.sa===40&&m.sb===101,m);
  ok('Pelanggaran tersimpan di daftar pelanggaran (sanksi denda, or=1, set)',await get(p,"return (t.viol||[]).filter(v=>v.or&&v.sanksi==='denda').length===5&&t.viol.every(v=>v.os===0)"));
  // selesaikan grup lain lalu buat bagan KO
@@ -55,15 +55,17 @@ const M=(p,id)=>get(p,"var m=t.matches.find(x=>x.id==='"+id+"')||D.findKO&&D.fin
  // ===== E. KO Best of 3: balak mulai 0 tiap set, 7 balak, pass palsu ≤3 =====
  await calcK(p,K.s[0]);ok('E. KO bisa memakai penghitung (Best of 3)',/Best of 3/.test(await txt(p,'#skxSt')),await txt(p,'#skxSt'));
  await p.check('#skxBk');await p.check('#skxBa');await W(p);
- await rnd(p,40,'');await rnd(p,'',20);await rnd(p,65,'');
- ok('E. Set 1 selesai 105–20, masuk Set 2',/Set 2/.test(await txt(p,'#skxSt'))&&/Set Merah 1 – Biru 0/.test(await txt(p,'#skxSt')),await txt(p,'#skxSt'));
+ await rnd(p,40,'');await rnd(p,'',20);await viol(p,'r','o4');await viol(p,'r','o5');await rnd(p,65,'');
+ ok('E. Set 1 selesai 105–42 (2 berat Merah), masuk Set 2',/Set 2/.test(await txt(p,'#skxSt'))&&/Set Merah 1 – Biru 0/.test(await txt(p,'#skxSt')),await txt(p,'#skxSt'));
  ok('E. Balak set 2 mulai lagi dari 0',(await p.inputValue('#skxK'))==='0'&&/Balak berikut 0/.test(await txt(p,'#skxSt')));
+ ok('E. Hitungan berat mulai lagi di set 2 (Merah 0)',/Berat set ini: Merah 0/.test(await txt(p,'#skxSt')),await txt(p,'#skxSt'));
+ await viol(p,'r','o6');ok('E. Berat ke-3 Merah tapi di set berbeda: tidak kalah set',/Set 2/.test(await txt(p,'#skxSt'))&&/Berat set ini: Merah 1/.test(await txt(p,'#skxSt')),await txt(p,'#skxSt'));
  await rnd(p,10,'');await p.click('[data-skx="b7"]');await W(p,200);await p.click('.dlg [data-w="b"]');await W(p,250);
  ok('E. 7 balak/seri lengkap Biru: set 2 Biru, skor digenapkan 101',/Set Merah 1 – Biru 1/.test(await txt(p,'#skxSt'))&&/101/.test(await txt(p,'#skxH')),await txt(p,'#skxH'));
  await rnd(p,30,'');fx=await viol(p,'r','o14');
  ok('E. Pass palsu ≤3 batu Merah: Biru menang set 3 (0 → 101) dan partai',/PARTAI SELESAI · BIRU MENANG 1–2/.test(await txt(p,'#skxH')),await txt(p,'#skxH'));
  sm=await saveSum(p);m=await M(p,K.s[0]);
- ok('E. Tersimpan KO: set 1–2, pemenang Biru, skor per set',m.st==='done'&&m.sa===1&&m.sb===2&&m.w==='b'&&JSON.stringify(m.sets)==='[[105,20],[10,101],[30,101]]',m);
+ ok('E. Tersimpan KO: set 1–2, pemenang Biru, skor per set',m.st==='done'&&m.sa===1&&m.sb===2&&m.w==='b'&&JSON.stringify(m.sets)==='[[105,42],[10,101],[30,101]]',m);
  ok('E. Balak tersimpan per set (0,1,2 | 0,1 | 0)',m.r.map(x=>x[2]+'/'+x[3]).join()==='0/0,1/0,2/0,0/1,1/1,0/2',m.r);
  const adv=await get(p,"var R=D.resolveKO(t,t.ko),s=R.rounds[0][0],f=R.rounds[1][0];return {b:s.b,fa:f.a,fb:f.b}");ok('E. Pemenang (Biru) maju ke final',!!adv.b&&(adv.fa===adv.b||adv.fb===adv.b),adv);
  // ===== F. Apollo di KO = menang 2 set; pass palsu ≥4; ×2 =====

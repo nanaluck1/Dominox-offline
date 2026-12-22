@@ -9,7 +9,8 @@
    - 7 balak / 1 seri lengkap (Psl 8e): set langsung dimenangkan, skor pemenang digenapkan menjadi 101.
    - Penalti = poin DITAMBAHKAN ke tim lawan (Psl 10, 14). Pelanggaran ringan: peringatan; setiap kali ke-2 dalam 1 set
      = +11 untuk lawan dan dihitung 1 pelanggaran berat (Psl 14a). Pelanggaran berat (penalti >= 11): setiap akumulasi
-     ke-3 dalam 1 partai = kalah 1 set (Psl 14b; lingkup "1 partai" = keputusan penyelenggara).
+     ke-3 dalam 1 set = kalah set itu, skor pemenang set digenapkan 101 (Psl 14b; lingkup per set & pembulatan 101 =
+     keputusan penyelenggara).
    - Pass palsu sisa >= 4 batu: +50 lawan dan ronde berakhir. Sisa <= 3 batu: kalah set; skor lawan < 51 digenapkan 101,
      selain itu lawan +75 (Psl 10e).
    Catatan pelanggaran disimpan di t.viol (sanksi:'denda', or:1, os=set, ok=jenis) sehingga ikut sinkron per catatan,
@@ -41,11 +42,11 @@ function orSideOf(x,v){return v.side==='b'||v.pid===x.b&&v.side!=='r'?'b':'a';}
 function orCalc(t,x,d,mode){var r=d.r||[],V=orViol(t,x.m.id),need=orNeed(mode),sets=[],wins={a:0,b:0},berat={a:0,b:0},ev={},S=0,maxS=0,err='';
  r.forEach(function(y){maxS=Math.max(maxS,+y.s||0);});V.forEach(function(v){maxS=Math.max(maxS,+v.os||0);});
  /* efek setiap pelanggaran, urut per set lalu waktu */
- var ring={};V.forEach(function(v){var sd=orSideOf(x,v),s=+v.os||0,y=orType(v.vt)||{ok:v.ok,pts:+v.pts||0},e={side:sd,set:s,give:0,txt:'',berat:false,lose:false};
+ var ring={},bs={};V.forEach(function(v){var sd=orSideOf(x,v),s=+v.os||0,y=orType(v.vt)||{ok:v.ok,pts:+v.pts||0},e={side:sd,set:s,give:0,txt:'',berat:false,lose:false};
   if(v.ok==='ringan'||y.ok==='ringan'){var k=sd+s;ring[k]=(ring[k]||0)+1;if(ring[k]%2===0){e.give=11;e.berat=true;e.txt='Ringan ke-'+ring[k]+' di set ini → +11 lawan (= 1 berat)';}else e.txt='Ringan ke-'+ring[k]+' di set ini → peringatan';}
   else if(v.ok==='pp3'||y.ok==='pp3'){e.berat=true;e.pp3=true;e.txt='Kalah set (pass palsu sisa ≤3 batu)';}
   else{e.give=+v.pts||y.pts||0;e.berat=true;e.txt='+'+e.give+' untuk lawan'+(y.end?' · ronde berakhir':'');}
-  if(e.berat){berat[sd]++;e.bn=berat[sd];if(berat[sd]%3===0){e.lose=true;e.txt+=' · berat ke-'+berat[sd]+' dalam partai → kalah set';}else e.txt+=' · berat ke-'+berat[sd];}
+  if(e.berat){var bk=sd+s;bs[bk]=(bs[bk]||0)+1;e.bn=bs[bk];if(bs[bk]%3===0){e.lose=true;e.txt+=' · berat ke-'+bs[bk]+' di set ini → kalah set';}else e.txt+=' · berat ke-'+bs[bk]+' di set ini';}
   ev[v.id]=e;});
  for(S=0;S<=maxS;S++){var R=r.filter(function(y){return (+y.s||0)===S;}),A0=0,B0=0,pa=0,pb=0,f=null;
   R.forEach(function(y){A0+=+y.a||0;B0+=+y.b||0;if(y.x==='b7'&&!f)f={why:'balak7',w:y.w==='b'?'b':'a'};});
@@ -62,6 +63,7 @@ function orCalc(t,x,d,mode){var r=d.r||[],V=orViol(t,x.m.id),need=orNeed(mode),s
   if(!o.w&&S<maxS&&!err)err='Set '+(S+1)+' belum selesai, tetapi sudah ada putaran/pelanggaran di set berikutnya.';
   if(o.w&&(wins.a>=need||wins.b>=need)&&S<maxS&&!err)err='Partai sudah selesai di set '+(S+1)+', tetapi ada putaran/pelanggaran di set berikutnya.';}
  var done=wins.a>=need||wins.b>=need,last=sets[sets.length-1],cur=last&&last.w&&!done?sets.length:sets.length-1;if(cur<0)cur=0;
+ berat={a:bs['a'+cur]||0,b:bs['b'+cur]||0};
  return {sets:sets,wins:wins,need:need,mode:mode,done:done,winner:done?(wins.a>=need?'a':'b'):null,cur:cur,ev:ev,berat:berat,err:err};}
 function orWhy(o){return o.why==='balak7'?'7 balak / seri lengkap':o.why==='pp3'?'pass palsu lawan':o.why==='berat3'?'3 pelanggaran berat lawan':'';}
 function orNow(){if(!SKX||!SKX.or)return null;var t=cur(),x=t&&skxFind(t,SKX.id,SKX.ko);return x?orCalc(t,x,SKX.d,SKX.or):null;}
@@ -81,7 +83,7 @@ function orDraw(){if(!SKX||!SKX.or)return;var C=orNow();if(!C)return;var d=SKX.d
  $('skxTA').textContent=o.A;$('skxTB').textContent=o.B;
  var mt=C.mode==='one'?'1 set':C.mode==='bo5'?'Best of 5':'Best of 3';
  $('skxSt').innerHTML='<span>'+mt+' · <b>Set '+(C.cur+1)+'</b></span>'+(C.mode!=='one'?'<span>Set Merah <b>'+C.wins.a+'</b> – Biru <b>'+C.wins.b+'</b></span>':'')+(d.bk&&!C.done?'<span>Balak berikut <b>'+orBkNext(d.r)+'</b></span>':'')+
-  '<span>Berat Merah <b>'+C.berat.a+'</b> · Biru <b>'+C.berat.b+'</b></span>';
+  '<span>Berat set ini: Merah <b>'+C.berat.a+'</b> · Biru <b>'+C.berat.b+'</b></span>';
  var kn=d.r.length+'|'+C.cur+'|'+d.bk+'|'+d.bka;if(SKX.ed<0&&SKX.kn2!==kn){SKX.kn2=kn;$('skxK').value=orBkNext(d.r);}
  $('skxH').innerHTML=(C.err?'<div class="warn" style="margin:6px 0">'+esc(C.err)+'</div>':'')+(C.done?'<div class="or-done">PARTAI SELESAI · '+(C.winner==='a'?'MERAH':'BIRU')+' MENANG'+(C.mode!=='one'?' '+C.wins.a+'–'+C.wins.b:'')+' · ketuk SELESAI · RINGKASAN</div>':'')+orHist(d,C);
  var ad=$('skxAdd');if(ad&&SKX.ed<0)ad.disabled=C.done;}
@@ -99,7 +101,7 @@ async function orBalak7(){if(!SKX)return;var C=orNow();if(!C||C.done){toast('Par
 function orDnDraw(){var box=$('dnBox');if(!box||!SKX)return;var t=cur(),x=t&&skxFind(t,SKX.id,SKX.ko);if(!x){box.innerHTML='';return;}
  var C=orCalc(t,x,SKX.d,SKX.or),L=orViol(t,x.m.id);
  var row=function(v){var e=C.ev[v.id]||{};return '<div class="dn-it"><div class="grow"><b>'+esc(v.kind)+'</b><span>Set '+((+v.os||0)+1)+' · '+esc(e.txt||'')+(v.plN||v.note?' · '+esc([v.plN,v.note].filter(Boolean).join(' · ')):'')+'</span></div><i class="or-g">'+(e.pp3||e.lose?'SET':e.give?'+'+e.give:'!')+'</i><button class="sm sec" data-dn="ed" data-v="'+esc(v.id)+'" aria-label="Koreksi">✎</button><button class="sm ghost" data-dn="del" data-v="'+esc(v.id)+'" aria-label="Hapus">🗑</button></div>';};
- var side=function(sd,cl,lb){var a=L.filter(function(v){return orSideOf(x,v)===sd;});return '<div class="dn-sd '+cl+'"><div class="dn-sh"><span>TIM '+lb+'</span><b>berat '+C.berat[sd]+'/3</b></div>'+(a.length?a.map(row).join(''):'<p class="mut">Tidak ada pelanggaran.</p>')+'</div>';};
+ var side=function(sd,cl,lb){var a=L.filter(function(v){return orSideOf(x,v)===sd;});return '<div class="dn-sd '+cl+'"><div class="dn-sh"><span>TIM '+lb+'</span><b>berat set ini '+C.berat[sd]+'/3</b></div>'+(a.length?a.map(row).join(''):'<p class="mut">Tidak ada pelanggaran.</p>')+'</div>';};
  box.innerHTML='<div class="dn-box"><div class="dn-h"><b>PELANGGARAN · ATURAN ORADO</b><span class="pill">poin ke lawan</span><button class="sm ghost" data-dn="cfg" aria-label="Lihat aturan">ⓘ Aturan</button></div>'+
   side('a','r','MERAH')+side('b','b','BIRU')+'<button class="dn-add" data-dn="add">+ CATAT PELANGGARAN</button></div>';}
 function orForm(vid,pre){if(guard()||!SKX)return;var t=cur(),x=skxFind(t,SKX.id,SKX.ko);if(!x)return;var E=vid?(t.viol||[]).find(function(v){return v.id===vid;}):null;if(vid&&!E)return;
@@ -131,7 +133,7 @@ function orForm(vid,pre){if(guard()||!SKX)return;var t=cur(),x=skxFind(t,SKX.id,
    skxDraw();var yy=window.scrollY;render();window.scrollTo(0,yy);};});}
 function orRules(){dialog('<h3 style="margin:0 0 6px">Aturan ORADO yang dipakai</h3><p class="mut" style="font-size:12.5px;margin:0 0 8px">THE LAW OF DOMINO 101 · ORADO 2026 (Revisi I). Nilai mengikuti aturan, tidak bisa diubah di sini.</p>'+
   '<div class="or-rl">'+ORADO_T.map(function(y){return '<div><b>'+esc(y.name)+'</b><span>'+(y.ok==='ringan'?'peringatan; ke-2 dalam 1 set = +11 lawan & dihitung 1 berat':y.ok==='pp3'?'kalah set (lawan <51 → 101, selain itu +75)':'+'+y.pts+' lawan'+(y.end?', ronde berakhir':''))+'</span></div>';}).join('')+'</div>'+
-  '<p class="leg">Setiap akumulasi 3 pelanggaran berat dalam 1 partai = kalah 1 set. Set dimenangkan tim pertama yang mencapai 101. Apollo: menang set saat lawan 0 = 2 set (tidak berlaku bila 101 di ronde pertama atau menang 7 balak).</p><button style="width:100%" data-c>Tutup</button>',function(b,close){b.querySelector('[data-c]').onclick=close;});}
+  '<p class="leg">Setiap akumulasi 3 pelanggaran berat dalam 1 set = kalah set itu (skor pemenang set digenapkan 101). Set dimenangkan tim pertama yang mencapai 101. Apollo: menang set saat lawan 0 = 2 set (tidak berlaku bila 101 di ronde pertama atau menang 7 balak).</p><button style="width:100%" data-c>Tutup</button>',function(b,close){b.querySelector('[data-c]').onclick=close;});}
 /* ringkasan & simpan */
 function orSummary(){if(!SKX)return;SKX.busy=false;var t=cur();if(!t||t.id!==SKX.t){toast('Turnamen aktif berubah. Tutup penghitung lalu buka lagi.');return;}
  var x=skxFind(t,SKX.id,SKX.ko);if(!x){toast('Partai tidak ditemukan.');return;}if(x.a!==SKX.d.a||x.b!==SKX.d.b){toast('Susunan tim partai ini berubah. Tutup penghitung lalu buka lagi.',4500);return;}

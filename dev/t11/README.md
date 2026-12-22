@@ -11,7 +11,8 @@ Modul: `orado.js`, gaya: `orado.css`. Turnamen tanpa pilihan ORADO tidak berubah
 1. Babak grup/liga **tidak** Best of 3: 1 partai = 1 set sampai 101. Klasemen tetap memakai skor partai (sa/sb).
 2. Final Best of 5 **opsional** (umumnya Best of 3).
 3. Apollo tidak berlaku bila 101 tercapai di ronde pertama.
-4. Akumulasi 3 pelanggaran berat dihitung **dalam 1 partai**.
+4. Akumulasi 3 pelanggaran berat dihitung **per set**; set itu dimenangkan lawan dengan skor digenapkan 101.
+5. Ringan: setiap kelipatan 2 dalam 1 set = +11; berat: setiap kelipatan 3 dalam 1 set = kalah set.
 
 ## Setting turnamen
 Format, grup & poin → centang **Aturan ORADO** (+ opsional **Final Best of 5**). Babak gugur otomatis Best of 3.
@@ -39,13 +40,11 @@ Data: `t.orado = {on, f5}` (ikut sinkron & backup sebagai data pengaturan).
 | Batu tidak sesuai / sebelum giliran | +25 lawan |
 | Pass palsu sisa ≥4 batu | +50 lawan, ronde berakhir (baris "pass palsu" otomatis, balak maju) |
 | Pass palsu sisa ≤3 batu | kalah set; lawan <51 → 101, selain itu +75 |
-| Setiap akumulasi berat ke-3 dalam 1 partai | kalah set (skor pemenang set digenapkan 101*) |
+| Setiap akumulasi berat ke-3 dalam 1 set | kalah set itu (skor pemenang set digenapkan 101) |
 
 Semua penalti ≥11 dihitung pelanggaran berat (Psl 14b-1). Catatan disimpan di `t.viol` (`sanksi:'denda'`, `or:1`,
 `os`=set, `ok`=jenis) → ikut sinkron per catatan (T8), Riwayat, izin operator skor/wasit.
 
-\* Dokumen tidak menyebut skor set yang dimenangkan karena 3 pelanggaran berat; dipakai pembulatan 101 seperti Psl 8e
-agar pemenang set selalu berskor lebih tinggi. Perlu dikonfirmasi penyelenggara.
 
 ## Di luar lingkup
 Kategori Single (Psl 13) belum didukung.
