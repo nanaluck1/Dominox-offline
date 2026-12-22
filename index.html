@@ -4239,7 +4239,7 @@ function visShow(){var el=document.createElement('div');el.id='vis';var R=visRec
  var go=function(){var c=visCode($('visC').value);if(!c){$('visE').textContent='Kode tidak dikenali. Kode berisi huruf dan angka, mis. K7RM2QXA — atau tempel link dari panitia.';return;}location.href=visURL(c);};
  $('visGo').onclick=go;$('visC').onkeydown=function(e){if(e.key==='Enter')go();};
  [].forEach.call(el.querySelectorAll('[data-c]'),function(b){b.onclick=function(){location.href=visURL(b.dataset.c);};});
- $('visAdm').onclick=function(){try{localStorage.setItem('dxo_panitia','1');}catch(e){}el.remove();document.body.classList.remove('vismode');render();};}
+ $('visAdm').onclick=function(){try{localStorage.setItem('dxo_panitia','1');if(/[?&]lihat\b/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);}catch(e){}el.remove();document.body.classList.remove('vismode');render();};}
 
 /* ---------------- Mulai ---------------- */
 (function(){try{var c=visCode(new URLSearchParams(location.search).get('c')||'');if(c)location.replace(visURL(c));}catch(e){}})();
@@ -4249,7 +4249,7 @@ load();if(!cur()&&db.tours[0])db.cur=db.tours[0].id;
 window.__dxo={conflicts:function(){var t=cur();if(!t)return [];kfPrune(t);return kfList(t);},audit:{withLog:function(o,l){return (isLocked()||OPS.cur)?Promise.reject(new Error('terkunci')):audWithLog(o,l);},verify:function(){return (isLocked()||OPS.cur)?Promise.reject(new Error('terkunci')):audVerify();},all:function(){return (isLocked()||OPS.cur)?Promise.reject(new Error('terkunci')):audAll('log');},imported:function(){return (isLocked()||OPS.cur)?Promise.reject(new Error('terkunci')):audAll('imp');},exportLog:function(){return (isLocked()||OPS.cur)?Promise.reject(new Error('terkunci')):audExport();},status:function(){return {err:AUD.err,last:AUD.last,mem:AUD.mem.length};},flush:function(){return AUD.q;}},get db(){return db;},standings:standings,resolveKO:resolveKO,buildKO:buildKO,genSchedule:genSchedule,drawGroups:drawGroups,save:save,render:render};
 lockUI();setView(cur()?'jadwal':'home');
 if(location.hash==='#tv')tvEnter();
-else if(visFresh())visShow();
+else if(visFresh()||/[?&]lihat\b/.test(location.search))visShow();
 })();
 </script>
 </body>
