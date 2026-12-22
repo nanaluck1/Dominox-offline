@@ -423,6 +423,12 @@ select.vp-hid{position:absolute!important;opacity:0;width:1px;height:1px;min-hei
 .or-ln{background:var(--panel);border:1px dashed var(--ln2);border-radius:12px;padding:4px 12px 10px;margin-top:8px}
 .or-lnb{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-weight:700;color:var(--ink)}.or-lnb input{width:20px;height:20px;min-height:0;margin-top:1px;flex:0 0 20px}.or-lnb span{flex:1}.or-lnb small{display:block;font-weight:500;font-size:12.5px;color:var(--mut)}
 .dn-pkl{display:block;margin:0 0 6px}
+/* ---- Timer 30 detik saja, +11 hanya saat waktu habis (patch T17) ---- */
+.skx-tmd{grid-template-columns:1fr}.skx-tmd .skx-rs{min-height:44px;font-size:15px}
+.skx-wtw{display:none;margin:0 0 8px}.skx-tm.over .skx-wtw{display:block}
+.skx-wtw .or-wt{display:block;width:100%;margin:0;background:#fff;color:#c81e1e;border:2px solid #c81e1e;border-radius:10px;min-height:46px;font-size:15px;font-weight:900;letter-spacing:.03em;box-shadow:none}
+.skx-tm.over .skx-wo{animation:skxBlink2 1s ease-in-out 6}@keyframes skxBlink2{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.skx-tm.over .skx-wo{animation:none}}
 </style>
 </head>
 <body>
@@ -1016,7 +1022,7 @@ function orgBind(){if(V!=='lain')return;[].forEach.call(document.querySelectorAl
    pasangan, bukan posisi layar. Draf ronde disimpan PER HP (localStorage dxo_skor) sampai hasil dikonfirmasi;
    draf tidak masuk data turnamen, Undo, Audit, atau sinkron. Hasil akhir disimpan lewat saveScore() yang sama
    dengan kartu skor biasa (sa/sb/st), ditambah rincian ronde m.rd. Balak hanya statistik: TIDAK menambah skor. */
-var SKX_KEY='dxo_skor',SKX_PREF='dxo_skor_pref',SKX_DUR=[15,30],SKX=null;
+var SKX_KEY='dxo_skor',SKX_PREF='dxo_skor_pref',SKX_DUR=[30],SKX=null;
 function skxAll(){try{return JSON.parse(localStorage.getItem(SKX_KEY)||'{}')||{};}catch(e){return {};}}
 function skxPut(k,v){var o=skxAll();if(v)o[k]=v;else delete o[k];try{localStorage.setItem(SKX_KEY,JSON.stringify(o));return true;}catch(e){return false;}}
 function skxPref(){var p;try{p=JSON.parse(localStorage.getItem(SKX_PREF)||'{}')||{};}catch(e){p={};}if(SKX_DUR.indexOf(+p.dur)<0)p.dur=30;p.snd=!!p.snd;p.bk=!!p.bk;p.bka=!!p.bka;return p;}
@@ -1083,7 +1089,7 @@ function skxOpen(id,ko,force){if(guard())return;var t=cur(),x=skxFind(t,id,ko);i
  el.innerHTML='<div class="skx-in"><div class="skx-top"><button class="ghost sm" data-skx="close" aria-label="Tutup">←</button><div class="grow" style="min-width:0"><b>PENGHITUNG SKOR'+(orOn(t)?' · ORADO':'')+'</b><span>'+esc((x.m.tb?'Meja '+x.m.tb+' · ':'')+x.label)+'</span></div></div>'+
   (note?'<p class="skx-note">'+esc(note)+'</p>':'')+
   '<div class="skx-tm" id="sktBox"><div class="skx-tmh"><b>MATCH TIMER</b><span id="sktSt"></span><button class="ghost sm" data-skx="snd" id="sktSnd"></button></div><button class="skx-tmn idle" id="sktTap" data-skx="tap"><span id="sktNum">00:30</span><i id="sktHint"></i></button><div class="skx-bar"><i id="sktBar"></i></div><div class="skx-wo">⚠ WAKTU HABIS</div>'+
-  '<div class="skx-tmd">'+SKX_DUR.map(function(s){return '<button class="sm sec" data-skt="'+s+'">'+s+' detik</button>';}).join('')+'<button class="sec skx-rs" data-skx="reset">RESET</button></div>'+(orOn(t)?'<div class="skx-tmc"><button class="sec or-wt" data-skx="wto">+11 LEWAT 30 DTK</button></div>':'')+'</div>'+
+  (orOn(t)?'<div class="skx-wtw"><button class="or-wt" data-skx="wto">+11 LEWAT 30 DTK · CATAT</button></div>':'')+'<div class="skx-tmd"><button class="sec skx-rs" data-skx="reset">RESET</button></div></div>'+
   '<div class="skx-pn"><div class="skx-p r"><small>TIM MERAH</small><b>'+esc(pname(t,x.a))+'</b>'+(skxPlayers(t,x.a)?'<span>'+esc(skxPlayers(t,x.a))+'</span>':'')+'<div class="skx-tot" data-kp-open="a" role="button" tabindex="0" aria-label="Ketuk untuk input poin Tim Merah"><span id="skxTA">0</span><small>ketuk untuk input</small></div><input id="skxA" inputmode="numeric" pattern="[0-9]*" placeholder="0" aria-label="Skor ronde Tim Merah"></div>'+
   '<div class="skx-p b"><small>TIM BIRU</small><b>'+esc(pname(t,x.b))+'</b>'+(skxPlayers(t,x.b)?'<span>'+esc(skxPlayers(t,x.b))+'</span>':'')+'<div class="skx-tot" data-kp-open="b" role="button" tabindex="0" aria-label="Ketuk untuk input poin Tim Biru"><span id="skxTB">0</span><small>ketuk untuk input</small></div><input id="skxB" inputmode="numeric" pattern="[0-9]*" placeholder="0" aria-label="Skor ronde Tim Biru"></div></div>'+
   '<div class="skx-bc" id="skxBc" role="status" aria-live="polite"><span id="skxDom"></span><div><b id="skxBcN">BALAK 0</b><span id="skxBcS">Ronde 1 · berganti setelah input skor</span></div></div>'+
