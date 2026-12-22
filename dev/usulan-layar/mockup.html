@@ -1,0 +1,52 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1280px;height:720px;overflow:hidden;font-family:Inter,Arial,sans-serif;background:#fff;position:relative}
+.hd{height:56px;background:#111;display:flex;align-items:center;padding:0 22px;gap:14px;border-bottom:3px solid #d62b37}
+.lg{background:#fff;border-radius:8px;height:40px;display:flex;align-items:center;justify-content:center;font:800 13px Arial;padding:0 12px}
+.nm{color:#fff;font:900 34px "Arial Narrow",Arial;letter-spacing:1px}.sp{margin-left:auto;display:flex;gap:10px}
+.sa{background:#1e3a8a;color:#fff}.sb{background:#f5b800;color:#111}.sc{background:#15803d;color:#fff}
+.br{position:absolute;left:0;right:0;top:59px;bottom:0;background:url(bagan.png) center -66px/1280px auto no-repeat}
+.ft{position:absolute;right:22px;bottom:8px;font:700 12px Arial;color:#888}
+.tick{position:absolute;left:0;right:0;bottom:0;height:44px;background:#111;display:flex;align-items:center;overflow:hidden;color:#fff;font:600 19px Arial}
+.tick .tg{background:#d62b37;height:100%;display:flex;align-items:center;padding:0 16px;font:900 18px Arial;letter-spacing:1px;flex:none;z-index:2}
+.tick .run{white-space:nowrap;padding-left:20px}.tick b{color:#f5b800}.tick i{font-style:normal;color:#ff5a64}
+.note{position:absolute;background:#ffe14d;color:#111;border:2px solid #111;border-radius:10px;padding:8px 12px;font:700 15px Arial;box-shadow:3px 3px 0 #111;max-width:330px;line-height:1.3}
+.arr{position:absolute;font:900 30px Arial;color:#111}
+.strip{position:absolute;left:0;right:0;bottom:0;height:62px;background:#f3f3f3;border-top:2px solid #ddd;display:flex;align-items:center;gap:22px;padding:0 20px}
+.strip .t{font:800 13px Arial;color:#777;letter-spacing:1px}.strip .lg{height:44px;min-width:130px;border:1px solid #ccc}
+.full{position:absolute;inset:59px 0 0 0;background:radial-gradient(circle at 50% 40%,#2a2a2a,#0b0b0b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;color:#fff}
+.full h2{font:900 30px Arial;letter-spacing:6px;color:#f5b800}.full .row{display:flex;gap:36px}.full .lg{height:120px;min-width:260px;font-size:30px;border-radius:16px}
+.toast{position:absolute;right:26px;top:84px;width:400px;background:#111;color:#fff;border-radius:14px;padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.4);border-left:8px solid #16a34a}
+.toast .k{font:900 14px Arial;color:#4ade80;letter-spacing:2px}.toast .v{font:800 22px Arial;margin-top:4px}.toast .s{font:600 15px Arial;color:#bbb;margin-top:4px}
+.champ{position:absolute;inset:59px 0 0 0;background:radial-gradient(circle,#3b2a00,#0b0b0b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:10px}
+.champ .c1{font:900 26px Arial;letter-spacing:8px;color:#f5b800}.champ .c2{font:900 84px "Arial Narrow",Arial}.champ .c3{font:700 22px Arial;color:#ddd}
+.conf{position:absolute;width:10px;height:18px}
+.tbl{position:absolute;right:20px;top:72px;width:250px;background:rgba(17,17,17,.92);color:#fff;border-radius:12px;padding:10px 14px;font:600 14px Arial}
+.tbl h4{font:900 13px Arial;color:#ff5a64;letter-spacing:2px;margin-bottom:6px}.tbl div{display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid #333}
+</style></head><body>
+<div class="hd"><div class="lg">PANITIA</div><div class="nm">DOMINO CUP 2 SET</div><div class="sp" id="sp"><div class="lg sa">SPONSOR A</div><div class="lg sb">SPONSOR B</div></div></div>
+<div class="br" id="br"></div><div class="ft" id="ft">Layar 7 dari 7</div>
+<script>
+const v=location.hash.slice(1),B=document.body,add=h=>B.insertAdjacentHTML('beforeend',h);
+if(v==='a'){ // ticker
+ document.getElementById('br').style.bottom='44px';document.getElementById('ft').style.bottom='52px';
+ add('<div class="tick"><div class="tg">● INFO</div><div class="run"><i>● LIVE</i> Meja 3 · Cahyo / Dedi <b>63–48</b> Andi / Budi &nbsp;&nbsp;|&nbsp;&nbsp; HASIL: Dodi / Edi menang <b>MENANG POIN 186–171</b> &nbsp;&nbsp;|&nbsp;&nbsp; Babak berikut: Semifinal pukul 20.00 &nbsp;&nbsp;|&nbsp;&nbsp; Didukung oleh Sponsor A · Sponsor B</div></div>');
+ add('<div class="note" style="left:380px;bottom:62px">Teks berjalan ← dari kanan ke kiri, terus-menerus: skor LIVE, hasil terbaru, pengumuman panitia, nama sponsor</div><div class="arr" style="left:330px;bottom:58px">↓</div>');}
+if(v==='b'){ // sponsor strip + rotating
+ document.getElementById('br').style.bottom='62px';document.getElementById('ft').style.bottom='70px';document.getElementById('sp').innerHTML='';
+ add('<div class="strip"><span class="t">DIDUKUNG OLEH</span><div class="lg sa">SPONSOR A</div><div class="lg sb">SPONSOR B</div><div class="lg sc">SPONSOR C</div><div class="lg" style="background:#7c3aed;color:#fff">SPONSOR D</div><div class="lg" style="background:#ea580c;color:#fff">SPONSOR E</div></div>');
+ add('<div class="note" style="left:560px;bottom:80px">Pita sponsor di bawah: logo bergeser pelan ke kiri (cocok untuk 5+ sponsor). Header atas jadi khusus logo panitia + nama turnamen</div>');}
+if(v==='c'){ // interstitial
+ document.getElementById('br').remove();document.getElementById('ft').textContent='';
+ add('<div class="full"><h2>DIDUKUNG OLEH</h2><div class="row"><div class="lg sa">SPONSOR A</div><div class="lg sb">SPONSOR B</div></div><div class="row"><div class="lg sc">SPONSOR C</div></div></div>');
+ add('<div class="note" style="left:24px;bottom:24px">Layar sponsor penuh 5 detik, disisipkan tiap satu putaran halaman (mis. setelah Layar 7 dari 7). Logo muncul dengan efek fade/zoom</div>');}
+if(v==='d'){ document.getElementById('ft').remove();
+ add('<div class="toast"><div class="k">✔ HASIL BARU</div><div class="v">Dodi / Edi menang</div><div class="s">101–99 · 99–101 · MENANG POIN 200–196</div></div>');
+ add('<div class="note" style="right:440px;top:90px">Pop-up muncul 6 detik saat ada partai selesai, lalu meluncur hilang ke kanan</div>');
+ add('<div class="tbl" style="top:auto;bottom:40px"><h4>● SEDANG MAIN</h4><div><span>Meja 1 · Cahyo/Dedi</span><b>63–48</b></div><div><span>Meja 2 · Heru/Iwan</span><b>27–35</b></div></div>');
+ add('<div class="note" style="right:290px;bottom:60px;max-width:250px">Kotak kecil partai LIVE di pojok (opsional)</div>');}
+if(v==='e'){ // champion
+ document.getElementById('br').remove();document.getElementById('ft').textContent='';
+ let h='<div class="champ"><div style="font-size:70px">🏆</div><div class="c1">JUARA 1</div><div class="c2">DODI / EDI</div><div class="c3">DOMINO 45 · Juara 2: Taufik / Udin · Juara 3: Heru / Iwan</div></div>';
+ const col=['#f5b800','#d62b37','#16a34a','#2563eb','#fff'];for(let i=0;i<60;i++)h+=`<div class="conf" style="left:${(i*97)%1270}px;top:${70+(i*53)%640}px;background:${col[i%5]};transform:rotate(${i*37}deg)"></div>`;
+ add(h);add('<div class="note" style="left:24px;bottom:24px">Saat final selesai: layar perayaan juara dengan konfeti berjatuhan, tampil 15 detik lalu kembali ke rotasi</div>');}
+</script></body></html>
