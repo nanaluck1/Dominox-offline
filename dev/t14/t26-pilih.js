@@ -13,7 +13,7 @@ async function open(p,orado){await p.evaluate(o=>{const D=window.__dxo,db=D.db;d
  if(SHOT)await p.screenshot({path:SHOT+'-form.png'});
  await p.click('#dnTBtn');await W(p,200);
  const g=await p.$$eval('.vp-g',x=>x.map(y=>y.querySelector('.vp-gh').textContent));
- ok('Layar Pilih Pelanggaran: judul, 3 kartu kelompok dengan label pasal',/Pilih Pelanggaran/.test(await p.textContent('.vp-h'))&&g.length===3&&/Ringan \(Psl 14a\)Psl 14a · Ringan/i.test(g[0])&&/\+11 lawan · Psl 14b/.test(g[1])&&/Psl 10/.test(g[2]),g);
+ ok('Layar Pilih Pelanggaran: judul, kartu kelompok dengan label pasal (+ Lainnya sejak T15)',/Pilih Pelanggaran/.test(await p.textContent('.vp-h'))&&g.length>=3&&/Ringan \(Psl 14a\)Psl 14a · Ringan/i.test(g[0])&&/\+11 lawan · Psl 14b/.test(g[1])&&/Psl 10/.test(g[2]),g);
  ok('Pilihan saat ini bertanda centang',(await p.$$eval('.vp-r.on',x=>x.map(y=>y.dataset.vp))).join()==='o1');
  if(SHOT)await p.screenshot({path:SHOT+'-pilih.png'});
  await p.click('.vp-r[data-vp="o5"]');ok('Ketuk pilihan lain: centang pindah',(await p.$$eval('.vp-r.on',x=>x.map(y=>y.dataset.vp))).join()==='o5');
