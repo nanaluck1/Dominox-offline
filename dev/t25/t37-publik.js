@@ -3,7 +3,7 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const F=process.env.F||'index-t25-publik.html',SHOT=process.env.SHOT||'',B='http://127.0.0.1:8765/';
 let ok=0,n=0;const T=(c,m)=>{n++;if(c)ok++;console.log((c?'OK  ':'FAIL')+' '+m);};
 const STORE={};let SETS=0;
-async function fake(ctx){await ctx.route('https://zocclokxegjkkxfarkfl.supabase.co/rest/v1/rpc/*',async r=>{const fn=r.request().url().split('/').pop(),a=JSON.parse(r.request().postData()||'{}');
+async function fake(ctx){await ctx.route('**/rest/v1/rpc/*',async r=>{const fn=r.request().url().split('/').pop(),a=JSON.parse(r.request().postData()||'{}');
  if(fn==='dxo_pub_set'){SETS++;STORE[a.p_code]={name:a.p_name,data:a.p_data,at:Date.now(),closed:false,admin:a.p_admin};return r.fulfill({status:200,contentType:'application/json',body:'null'});}
  if(fn==='dxo_pub_get'){const x=STORE[a.p_code];return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(x?{name:x.name,data:x.data,at:x.at,closed:x.closed}:null)});}
  if(fn==='dxo_pub_close'){if(STORE[a.p_code])STORE[a.p_code].closed=true;return r.fulfill({status:200,contentType:'application/json',body:'null'});}

@@ -3103,13 +3103,13 @@ DX.sendTour=function(){var t=cur();if(!t)return;var fz=myZ(t),data=JSON.stringif
  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:t.name,text:'Data turnamen '+t.name+' (DominoX Offline). Buka DominoX → Lainnya → Terima dari file.'}).then(function(){toast('✓ Terkirim');}).catch(function(e){if(e&&e.name==='AbortError')return;dl(blob,name);toast('File diunduh. Kirim lewat WA/Bluetooth dari folder Download.',4500);});return;}
  dl(blob,name);toast('File diunduh. Kirim lewat WA/Bluetooth dari folder Download.',4500);};
 /* ---------------- Sinkron online real-time (Supabase) — otomatis untuk format zona ---------------- */
-var SB_URL='https://zocclokxegjkkxfarkfl.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpvY2Nsb2t4ZWdqa2t4ZmFya2ZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjIzNDcsImV4cCI6MjExMDU5ODM0N30.ptsXckMnOs_iM2xBHOHaxwiJZO3f1OTefFMOwYnB-nA';
+var API_URL='https://dominox-offline-api.ceper.workers.dev',SB_URL='https://zocclokxegjkkxfarkfl.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpvY2Nsb2t4ZWdqa2t4ZmFya2ZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjIzNDcsImV4cCI6MjExMDU5ODM0N30.ptsXckMnOs_iM2xBHOHaxwiJZO3f1OTefFMOwYnB-nA';
 var SY={ws:null,wsOk:false,joined:{},ref:1,hb:null,kick:null,busy:false,again:false,lastOk:0,err:'',pend:0,sig:{},tvwin:location.hash==='#tv',backoff:1000};
 function devId(){var d=localStorage.getItem('dxo_dev');if(!d){d='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);try{localStorage.setItem('dxo_dev',d);}catch(e){}}return d;}
 function syOn(t){return !!(t&&t.sync&&t.sync.room&&!localStorage.getItem('dxo_syoff_'+t.sync.room));}
 function syTours(){return (db&&db.tours||[]).filter(syOn);}
 async function rpc(fn,args){var c=new AbortController(),tm=setTimeout(function(){c.abort();},20000);
- try{var r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args),signal:c.signal});var tx=await r.text();
+ try{var r=await fetch(API_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args),signal:c.signal});var tx=await r.text();
   if(!r.ok){var m='';try{m=JSON.parse(tx).message;}catch(e){}throw new Error(m||('HTTP '+r.status));}return tx?JSON.parse(tx):null;}finally{clearTimeout(tm);}}
 function h32(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'.'+s.length;}
 function syMeta(t){var o={};Object.keys(t).forEach(function(k){if(['matches','ko','kop','kos','parts','wait','sync'].indexOf(k)<0)o[k]=t[k];});return o;}
@@ -3119,7 +3119,7 @@ function syItems(t){var o={};(t.matches||[]).forEach(function(m){o['m:'+m.id]=m;
 function sigLoad(room){if(!SY.sig[room]){try{SY.sig[room]=JSON.parse(localStorage.getItem('dxo_sig_'+room)||'{}');}catch(e){SY.sig[room]={};}}return SY.sig[room];}
 function sigSave(room){try{localStorage.setItem('dxo_sig_'+room,JSON.stringify(SY.sig[room]||{}));}catch(e){}}
 function sigInit(t){var room=t.sync.room,it=syItems(t),S={};Object.keys(it).forEach(function(k){S[k]=h32(JSON.stringify(it[k]));});(t.matches||[]).forEach(function(m){S['r|'+m.id]=kfRh(m);});[t.ko,t.kop].concat(t.kos||[]).forEach(function(K){kfAllKO(K).forEach(function(m){S['r|'+m.id]=kfRh(m);});});(t.parts||[]).forEach(function(p){S['rp|'+p.id]=h32(JSON.stringify(p));});SY.sig[room]=S;sigSave(room);}
-function syLast(room,v){if(v!=null){try{localStorage.setItem('dxo_last_'+room,String(v));}catch(e){}return v;}return +localStorage.getItem('dxo_last_'+room)||0;}
+function syLast(room,v){if(v!=null){try{localStorage.setItem('dxo_lastcf_'+room,String(v));}catch(e){}return v;}return +localStorage.getItem('dxo_lastcf_'+room)||0;}
 function syDiff(t){var S=sigLoad(t.sync.room),it=syItems(t),ch={};Object.keys(it).forEach(function(k){var h=h32(JSON.stringify(it[k]));if(S[k]!==h)ch[k]=h;});return {it:it,ch:ch};}
 function syPending(){var n=0;syTours().forEach(function(t){n+=Object.keys(syDiff(t).ch).length;});return n;}
 function kMax(K){var w=0;if(!K)return 0;K.rounds.forEach(function(r){r.forEach(function(m){w=Math.max(w,mWhen(m));});});if(K.third)w=Math.max(w,mWhen(K.third));return w;}
@@ -3131,7 +3131,7 @@ async function syPush(t){var room=t.sync.room,D=syDiff(t),keys=Object.keys(D.ch)
   if(pl.k){pl.kb={};Object.keys(pl.k).forEach(function(k){var tg=kfTag(k);kfAllKO(pl.k[k]).forEach(function(m){if(KC['k:'+tg+':'+m.id])pl.kb[m.id]=kfRh(m);else if(S0['r|'+m.id]!==undefined)pl.kb[m.id]=S0['r|'+m.id];});});}
   if(!pl.m.length)delete pl.m;var id=await rpc('dxo_push',{p_room:room,p_dev:devId(),p_payload:pl});
   var S=sigLoad(room);sent.forEach(function(k){S[k]=D.ch[k];});if(pl.p){var pids={};pl.p.forEach(function(x){pids[x.id]=1;S['rp|'+x.id]=h32(JSON.stringify(x));});Object.keys(S).forEach(function(q){if(q.indexOf('rp|')===0&&!pids[q.slice(3)]){S['rd|'+q.slice(3)]=S[q];delete S[q];}});}SY.lastPush=SY.lastPush||{};SY.lastPush[room]=Date.now();syHistAdd({dir:'out',n:sent.length,room:room,tn:t.name});(pl.m||[]).forEach(function(m){S['r|'+m.id]=kfRh(m);});if(pl.k)Object.keys(pl.k).forEach(function(k){kfAllKO(pl.k[k]).forEach(function(m){S['r|'+m.id]=kfRh(m);});});sigSave(room);n++;wsSend(room,id);
-  var A=localStorage.getItem('dxo_adm_'+room);if(A){var cnt=(+localStorage.getItem('dxo_snapc_'+room)||0)+1;if(cnt>=40){cnt=0;rpc('dxo_snap',{p_room:room,p_admin:A,p_snap:t,p_event:id}).catch(function(){});}try{localStorage.setItem('dxo_snapc_'+room,String(cnt));}catch(e){}}}
+  var A=localStorage.getItem('dxo_adm_'+room);if(A){var c0=localStorage.getItem('dxo_snapcf_'+room),cnt=c0==null?40:(+c0||0)+1;if(cnt>=40){cnt=0;rpc('dxo_snap',{p_room:room,p_admin:A,p_snap:t,p_event:id}).catch(function(){});}try{localStorage.setItem('dxo_snapcf_'+room,String(cnt));}catch(e){}}}
  return n;}
 function syApply(t,pl,dev){var kfSrc=pl.dn||('HP '+String(dev||'?').slice(-4));try{syPeerSet(t.sync.room,dev,pl);}catch(e){}var room=t.sync.room,S=sigLoad(room),cur=syItems(t),un=function(k){return cur[k]!==undefined&&h32(JSON.stringify(cur[k]))!==S[k];},hit=0;
  (pl.m||[]).forEach(function(m){var k='m:'+m.id,L=(t.matches||[]).find(function(x){return x.id===m.id;});
@@ -3175,7 +3175,7 @@ function syStatHTML(t){if(!syOn(t))return '';var p=0;try{p=Object.keys(syDiff(t)
  var s=SY.lastOk?Math.max(0,Math.round((Date.now()-SY.lastOk)/1000)):null;return '🔄 Tersinkron otomatis'+(s!=null?' · '+(s<5?'baru saja':s+' dtk lalu'):'')+(SY.wsOk?' · live':'')+(p?' · '+p+' menunggu':'')+(function(){var d=[];try{d=syDiffPeers(t);}catch(e){}return d.length?' · ⚠ data beda dengan '+esc(d.map(function(x){return x.name;}).join(', ')):'';})();}
 setInterval(syBadge,5000);
 /* websocket Supabase Realtime (broadcast) hanya sebagai "bel" agar perangkat lain segera menarik data */
-function wsEnsure(){if(SY.tvwin)return;var T=syTours();if(!T.length){wsClose();return;}
+function wsEnsure(){if(SY.tvwin||API_URL.indexOf('supabase.co')<0)return;var T=syTours();if(!T.length){wsClose();return;}
  if(!SY.ws){try{var ws=new WebSocket(SB_URL.replace('https','wss')+'/realtime/v1/websocket?apikey='+SB_KEY+'&vsn=1.0.0');SY.ws=ws;SY.joined={};
   ws.onopen=function(){SY.wsOk=true;SY.backoff=1000;SY.hb=setInterval(function(){wsRaw({topic:'phoenix',event:'heartbeat',payload:{},ref:String(SY.ref++)});},25000);wsEnsure();};
   ws.onmessage=function(ev){try{var m=JSON.parse(ev.data);if(m.event==='broadcast'&&m.payload&&m.payload.payload&&m.payload.payload.d!==devId())syKick(150);}catch(e){}};
@@ -4092,7 +4092,7 @@ DX.themeSetup=function(){var t=cur();if(!t||guard())return;var th=JSON.parse(JSO
     if(!th.img){cols=await logoColors(raw);th.c1=cols[0];th.c2=cols[1]||(lumC(cols[0])>.5?'#111111':'#ffffff');}drawC();prev();}catch(e){toast('⚠ '+e.message);}};f.click();};
   q('[data-ai]').onclick=async function(){if(!th.c1){toast('Pilih logo dulu.');return;}if(!navigator.onLine){toast('⚠ Tidak ada sinyal. Hiasan AI butuh internet.');return;}
    var bt=q('[data-ai]'),st=q('#thAs');bt.disabled=true;st.textContent='⏳ Gemini sedang membuat hiasan… (±10–30 detik)';
-   try{var r=await fetch(SB_URL+'/functions/v1/dx-theme-ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({name:q('#thN').value.trim(),style:q('#thS').value.trim(),c1:th.c1,c2:th.c2,mode:th.mode,logo:th.img&&th.img.length<400000?th.img:''})});
+   try{var r=await fetch(API_URL+'/functions/v1/dx-theme-ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({name:q('#thN').value.trim(),style:q('#thS').value.trim(),c1:th.c1,c2:th.c2,mode:th.mode,logo:th.img&&th.img.length<400000?th.img:''})});
     var d=await r.json().catch(function(){return {};});if(!r.ok||!d.image)throw new Error(d.error||('Server '+r.status));
     th.art=await hdrJpeg(d.image);th.full=false;q('#thFull').checked=false;th.style=q('#thS').value.trim();
     st.textContent='✓ Hiasan jadi. Ketuk "Buat hiasan AI" lagi untuk variasi lain.';q('[data-aix]').style.display='';prev();}
