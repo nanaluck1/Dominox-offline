@@ -1189,7 +1189,7 @@ function skxDraw(){if(!SKX||!$('skx'))return;var d=SKX.d,r=d.r,A=skxSum(r,'a'),B
  if(!SKX.or)skxBcDraw(skxBkNext(r),r.length+1);orDraw();dnDraw();var sn=$('sktSnd');if(sn)sn.textContent=skxPref().snd?'🔔 Suara ON':'🔕 Suara OFF';skxLive();}
 function skxLive(){if(!SKX)return;var t=cur();if(!t||t.id!==SKX.t)return;var m=(t.matches||[]).find(function(z){return z.id===SKX.id;})||findKO(t,SKX.id);if(!m||isDone(m))return;
  var r=SKX.d.r,v=null;
- if(SKX.or){var C=orNow();if(C){var s0=C.sets[C.cur]||{A:0,B:0};if(r.length||orViol(t,SKX.id).length){v={a:s0.A,b:s0.B,s:C.cur+1,wa:C.wins.a,wb:C.wins.b,n:r.length};if(SKX.or!=='one'){v.bo=C.need*2-1;v.h=C.sets.slice(0,C.cur).map(function(o){return [o.A,o.B];});}}}}
+ if(SKX.or){var C=orNow();if(C){var s0=C.sets[C.cur]||{A:0,B:0};if(r.length||orViol(t,SKX.id).length){v={a:s0.A,b:s0.B,s:C.cur+1,wa:C.wins.a,wb:C.wins.b,n:r.length};if(SKX.or!=='one'){v.bo=C.mode==='2'?2:C.need*2-1;v.h=C.sets.slice(0,C.cur).map(function(o){return [o.A,o.B];});}}}}
  else if(r.length)v={a:skxSum(r,'a'),b:skxSum(r,'b'),n:r.length};
  var o1=m.lv?JSON.stringify(Object.assign({},m.lv,{at:0})):'',o2=v?JSON.stringify(Object.assign({},v,{at:0})):'';if(o1===o2)return;
  if(v){v.at=Date.now();m.lv=v;}else delete m.lv;save(true);}
@@ -1449,15 +1449,18 @@ var ORADO_T=[
 function orOn(t){return !!(t&&t.orado&&t.orado.on);}
 function orFinal(t,id){return [t&&t.ko,t&&t.kop].some(function(K){var R=K&&K.rounds;return !!(R&&R.length&&(R[R.length-1]||[]).some(function(m){return m&&m.id===id;}));});}
 /* mode partai: 'one' (grup/liga, 1 set), 'bo3', 'bo5' (final, opsional) */
-function orMode(t,x){if(!x||!x.ko)return 'one';return t.orado&&t.orado.f5&&x.ko==='1'&&orFinal(t,x.m.id)?'bo5':'bo3';}
-function orNeed(mode){return mode==='bo5'?3:mode==='bo3'?2:1;}
+function orMode(t,x){if(!x||!x.ko)return 'one';return t.orado&&t.orado.f5&&x.ko==='1'&&orFinal(t,x.m.id)?'bo5':koMode(t)==='2'?'2':'bo3';}
+function orMt(mode){return mode==='one'?'1 set':mode==='bo5'?'Best of 5':mode==='2'?'2 set':'Best of 3';}
+function orNeed(mode){return mode==='bo5'?3:mode==='bo3'||mode==='2'?2:1;}
 function orType(id){return ORADO_T.find(function(y){return y.id===id;});}
 function orViol(t,mid){return (t&&t.viol||[]).filter(function(v){return v.sanksi==='denda'&&v.or&&v.mid===mid;}).sort(function(a,b){return (+a.os||0)-(+b.os||0)||(+a.at||0)-(+b.at||0);});}
 function orSideOf(x,v){return v.side==='b'||v.pid===x.b&&v.side!=='r'?'b':'a';}
 /* Hitung seluruh partai dari ronde (d.r) + catatan pelanggaran ORADO. Tidak mengubah data. */
 /* nomor ronde saat pelanggaran dicatat (dari catatan otomatis); 0 = tidak diketahui */
 function orVr(v){var m=/Ronde (\d+)/.exec(String(v&&v.note||''));return m?+m[1]:0;}
-function orCalc(t,x,d,mode){var r=d.r||[],V=orViol(t,x.m.id),need=orNeed(mode),sets=[],wins={a:0,b:0},berat={a:0,b:0},ev={},S=0,maxS=0,err='';
+function orCalc(t,x,d,mode){var r=d.r||[],V=orViol(t,x.m.id),need=orNeed(mode),sets=[],wins={a:0,b:0},berat={a:0,b:0},ev={},S=0,maxS=0,err='',agg=null;
+ function fin(){if(wins.a>=need||wins.b>=need)return true;if(mode!=='2'||sets.length!==2||wins.a!==1||wins.b!==1)return false;
+  var ta=sets[0].A+sets[1].A,tb=sets[0].B+sets[1].B;agg={a:ta,b:tb,w:ta>tb?'a':tb>ta?'b':null};return !!agg.w;}
  r.forEach(function(y){maxS=Math.max(maxS,+y.s||0);});V.forEach(function(v){maxS=Math.max(maxS,+v.os||0);});
  /* efek setiap pelanggaran, urut per set lalu waktu */
  var ring={},bs={};V.forEach(function(v){var sd=orSideOf(x,v),s=+v.os||0,y=orType(v.vt)||{ok:v.ok,pts:+v.pts||0},e={side:sd,set:s,give:0,txt:'',berat:false,lose:false};
@@ -1480,10 +1483,10 @@ function orCalc(t,x,d,mode){var r=d.r||[],V=orViol(t,x.m.id),need=orNeed(mode),s
   else if(A>=101||B>=101){if(A===B)err='Set '+(S+1)+': kedua tim ≥101 dengan skor sama. Periksa ronde.';else{o.w=A>B?'a':'b';o.why='101';var lo=o.w==='a'?B:A,pw=o.w==='a'?pa:pb;o.apo=lo===0&&(R.length>=2||(R.length>=1&&pw>0&&(lr[o.w]>=2||!!un[o.w])));if(lo===0&&!o.apo)o.nap='r1';}}
   sets.push(o);if(o.w){wins[o.w]=Math.min(need,wins[o.w]+(o.apo&&mode!=='one'?2:1));}
   if(!o.w&&S<maxS&&!err)err='Set '+(S+1)+' belum selesai, tetapi sudah ada ronde/pelanggaran di set berikutnya.';
-  if(o.w&&(wins.a>=need||wins.b>=need)&&S<maxS&&!err)err='Partai sudah selesai di set '+(S+1)+', tetapi ada ronde/pelanggaran di set berikutnya.';}
- var done=wins.a>=need||wins.b>=need,last=sets[sets.length-1],cur=last&&last.w&&!done?sets.length:sets.length-1;if(cur<0)cur=0;
+  if(o.w&&fin()&&S<maxS&&!err)err='Partai sudah selesai di set '+(S+1)+', tetapi ada ronde/pelanggaran di set berikutnya.';}
+ var done=fin(),byAgg=done&&wins.a<need&&wins.b<need,last=sets[sets.length-1],cur=last&&last.w&&!done?sets.length:sets.length-1;if(cur<0)cur=0;
  berat={a:bs['a'+cur]||0,b:bs['b'+cur]||0};
- return {sets:sets,wins:wins,need:need,mode:mode,done:done,winner:done?(wins.a>=need?'a':'b'):null,cur:cur,ev:ev,berat:berat,err:err};}
+ return {sets:sets,wins:wins,need:need,mode:mode,done:done,winner:done?(byAgg?agg.w:wins.a>=need?'a':'b'):null,agg:agg,byAgg:byAgg,cur:cur,ev:ev,berat:berat,err:err};}
 function orWhy(o){return o.why==='balak7'?'7 balak / seri lengkap':o.why==='pp3'?'pass palsu lawan':o.why==='berat3'?'3 pelanggaran berat lawan':'';}
 function orNow(){if(!SKX||!SKX.or)return null;var t=cur(),x=t&&skxFind(t,SKX.id,SKX.ko);return x?orCalc(t,x,SKX.d,SKX.or):null;}
 /* balak pembuka per set (Psl 9d: mulai lagi dari balak 0 setiap set) */
@@ -1502,11 +1505,11 @@ function orHist(d,C){var h='',r=d.r;C.sets.forEach(function(o){var nr=0;
 function orDraw(){if(!SKX||!SKX.or)return;var C=orNow();if(!C)return;
  var nw=C.sets.filter(function(o){return o.w;}),lw=nw[nw.length-1];if(SKX.nw!=null&&nw.length>SKX.nw&&C.mode!=='one'&&!C.err){if(lw.apo)toast('🏆 APOLLO! Tim '+(lw.w==='a'?'Merah':'Biru')+' menang 2 set sekaligus.',5000,true);else if(lw.nap)toast('Set '+(lw.i+1)+' untuk Tim '+(lw.w==='a'?'Merah':'Biru')+'. '+orNap(lw),7000,true);}SKX.nw=nw.length;var d=SKX.d,o=C.sets[C.cur]||{A:0,B:0};
  $('skxTA').textContent=o.A;$('skxTB').textContent=o.B;
- var mt=C.mode==='one'?'1 set':C.mode==='bo5'?'Best of 5':'Best of 3';
+ var mt=orMt(C.mode);
  $('skxSt').innerHTML='<span>'+mt+' · <b>Set '+(C.cur+1)+'</b></span>'+(C.mode!=='one'?'<span>Set Merah <b>'+C.wins.a+'</b> – Biru <b>'+C.wins.b+'</b></span>':'')+
   (C.berat.a||C.berat.b?'<span class="wd">Berat set ini: Merah <b>'+C.berat.a+'</b> · Biru <b>'+C.berat.b+'</b></span>':'');
  var kn=d.r.length+'|'+C.cur+'|'+d.bk+'|'+d.bka;if(SKX.ed<0&&SKX.kn2!==kn){SKX.kn2=kn;$('skxK').value=orBkNext(d.r);}
- $('skxH').innerHTML=(C.err?'<div class="warn" style="margin:6px 0">'+esc(C.err)+'</div>':'')+(C.done?'<div class="or-done">PARTAI SELESAI · '+(C.winner==='a'?'MERAH':'BIRU')+' MENANG'+(C.mode!=='one'?' '+C.wins.a+'–'+C.wins.b:'')+' · ketuk SELESAI · RINGKASAN</div>':'')+orHist(d,C);
+ $('skxH').innerHTML=(C.err?'<div class="warn" style="margin:6px 0">'+esc(C.err)+'</div>':'')+(C.done?'<div class="or-done">PARTAI SELESAI · '+(C.winner==='a'?'MERAH':'BIRU')+' MENANG'+(C.byAgg?' · set 1–1, jumlah poin '+C.agg.a+'–'+C.agg.b:C.mode!=='one'?' '+C.wins.a+'–'+C.wins.b:'')+' · ketuk SELESAI · RINGKASAN</div>':'')+(C.mode==='2'&&C.agg&&!C.agg.w&&!C.done?'<div class="or-pn">ⓘ Set 1–1 dan jumlah poin sama ('+C.agg.a+'–'+C.agg.b+'): mainkan set penentu.</div>':'')+orHist(d,C);
  var nr=d.r.filter(function(y){return (+y.s||0)===C.cur;}).length;skxBcDraw(C.done?skxBkLast(d.r.filter(function(y){return (+y.s||0)===C.cur;}).map(function(y){return y;})):orBkNext(d.r),nr+1,C.done?'Partai selesai':'');
  var ad=$('skxAdd');if(ad&&SKX.ed<0)ad.disabled=C.done;}
 /* tombol bantu hitung poin ronde (Psl 12c) */
@@ -1574,11 +1577,11 @@ function orSummary(){if(!SKX)return;SKX.busy=false;var t=cur();if(!t||t.id!==SKX
  var x=skxFind(t,SKX.id,SKX.ko);if(!x){toast('Partai tidak ditemukan.');return;}if(x.a!==SKX.d.a||x.b!==SKX.d.b){toast('Susunan tim partai ini berubah. Tutup penghitung lalu buka lagi.',4500);return;}
  if(SKX.ed>=0){toast('Selesaikan atau batalkan koreksi ronde dulu.');return;}
  var C=orCalc(t,x,SKX.d,SKX.or);if(!SKX.d.r.length&&!C.sets.some(function(o){return o.w;})){toast('Belum ada ronde yang diisi.');return;}
- var block=C.err||(SKX.or!=='one'&&!C.done?'Partai '+(SKX.or==='bo5'?'Best of 5':'Best of 3')+' belum selesai (set Merah '+C.wins.a+' – Biru '+C.wins.b+').':''),warn='';
+ var block=C.err||(SKX.or!=='one'&&!C.done?'Partai '+orMt(SKX.or)+' belum selesai (set Merah '+C.wins.a+' – Biru '+C.wins.b+').':''),warn='';
  var s1=C.sets[0]||{A:0,B:0};if(SKX.or==='one'&&!s1.w)warn='Set belum mencapai 101. Hasil disimpan sesuai skor saat ini'+(s1.A===s1.B?' (seri)':'')+'.';
- var A,B,res;if(SKX.or==='one'){A=s1.A;B=s1.B;res=A+' – '+B;}else{A=C.wins.a;B=C.wins.b;res='Set '+A+' – '+B;}
+ var A,B,res;if(SKX.or==='one'){A=s1.A;B=s1.B;res=A+' – '+B;}else{A=C.wins.a;B=C.wins.b;res='Set '+A+' – '+B;if(C.byAgg)warn='Set 1–1. Pemenang ditentukan jumlah poin: Merah '+C.agg.a+' – Biru '+C.agg.b+'.';}
  var win=SKX.or==='one'?(A>B?'MERAH — '+pname(t,x.a):B>A?'BIRU — '+pname(t,x.b):'SERI'):(C.winner==='a'?'MERAH — '+pname(t,x.a):'BIRU — '+pname(t,x.b));
- dialog('<h3 style="margin:0 0 4px">Ringkasan hasil · Aturan ORADO</h3><p class="mut" style="margin:0 0 10px">'+esc(t.name)+' · '+esc(x.label)+'<br>Meja: <b>'+(x.m.tb?esc(x.m.tb):'—')+'</b> · '+(SKX.or==='one'?'1 set':SKX.or==='bo5'?'Best of 5':'Best of 3')+'</p>'+
+ dialog('<h3 style="margin:0 0 4px">Ringkasan hasil · Aturan ORADO</h3><p class="mut" style="margin:0 0 10px">'+esc(t.name)+' · '+esc(x.label)+'<br>Meja: <b>'+(x.m.tb?esc(x.m.tb):'—')+'</b> · '+orMt(SKX.or)+'</p>'+
   '<div class="skx-sm"><div class="r"><small>TIM MERAH</small><b>'+esc(pname(t,x.a))+'</b><i>'+A+'</i></div><div class="b"><small>TIM BIRU</small><b>'+esc(pname(t,x.b))+'</b><i>'+B+'</i></div></div>'+
   '<div class="or-ss">'+C.sets.filter(function(o){return o.w||o.n||o.pa||o.pb;}).map(function(o){return '<div><b>Set '+(o.i+1)+'</b> '+o.A+' – '+o.B+(o.w?' · '+(o.w==='a'?'Merah':'Biru')+(o.why!=='101'?' ('+orWhy(o)+')':'')+(o.apo?' · <b>APOLLO</b>'+(SKX.or!=='one'?' (2 set)':''):o.nap&&SKX.or!=='one'?'<br><small>'+orNap(o)+'</small>':''):' · belum selesai')+(o.pa||o.pb?'<br><small>penalti diterima Merah +'+o.pa+' · Biru +'+o.pb+'</small>':'')+'</div>';}).join('')+'</div>'+
   (warn?'<p class="leg">'+esc(warn)+'</p>':'')+(block?'<div class="warn" style="margin:8px 0">'+esc(block)+'</div>':'<p style="margin:8px 0;font-weight:800">Pemenang: '+esc(win)+'</p>')+
@@ -1592,7 +1595,7 @@ function orCommit(x,C){var t=cur(),d=SKX.d,tok=uid(),id=SKX.id,ko=SKX.ko,key=SKX
   sets:C.sets.map(function(o){return [o.A,o.B,o.w||'',o.why||'',o.apo?1:0];}),at:Date.now()};
  if(mode==='one'){var o=C.sets[0]||{A:0,B:0};patch={st:'done',sa:o.A,sb:o.B,sets:null,w:null,agg:false};}
  else{var n=mode==='bo5'?5:3,S=[],ta=0,tb=0;C.sets.forEach(function(o){if(!o.w)return;var v=[o.A,o.B];if(o.why!=='101'&&o.A===o.B)v=o.w==='a'?[o.A+1,o.B]:[o.A,o.B+1];S.push(v);ta+=o.A;tb+=o.B;if(o.apo)S.push(v.slice());});
-  S=S.slice(0,C.wins.a+C.wins.b);while(S.length<n)S.push(null);patch={st:'done',sets:S,sa:C.wins.a,sb:C.wins.b,aggA:ta,aggB:tb,ta:undefined,agg:false,w:C.winner};}
+  S=S.slice(0,C.wins.a+C.wins.b);while(S.length<n)S.push(null);patch={st:'done',sets:S,sa:C.wins.a,sb:C.wins.b,aggA:ta,aggB:tb,ta:undefined,agg:!!C.byAgg,w:C.winner};}
  rd.res=[patch.sa,patch.sb];patch.rd=rd;
  var done=function(){var t2=cur(),m=t2&&((t2.matches||[]).find(function(z){return z.id===id;})||findKO(t2,id));
   if(m&&m.rd&&m.rd.id===tok&&m.st==='done'){skxPut(key,null);skxClose();}else if(SKX)SKX.busy=false;};
@@ -1974,8 +1977,8 @@ function vHome(t){var h=onBanner()+backupWarn()+(t?ldPanel(t):'');
   (t.format==='gko'?'<label>Zona</label><select id="sZoneSel" '+(locked?'disabled':'')+'><option value="0">Tanpa zona</option>'+[2,3,4,5,6,7,8].map(function(n){return '<option value="'+n+'"'+((t.zones|0)===n?' selected':'')+'>'+n+' zona</option>';}).join('')+'</select><p class="leg">Dengan zona: tiap zona punya grup & bagan KO sendiri, juara zona maju ke Babak Akhir.</p>':'')+
   (isZ(t)?'<div class="grid2"><div><label>Jumlah zona</label><input id="sZones" type="number" min="2" max="32" value="'+zCount(t)+'" '+(locked||t.format==='gko'?'disabled':'')+'></div><div><label>Maju ke Babak Akhir</label><select id="sZq"><option value="1"'+(t.zq===2?'':' selected')+'>Juara zona saja</option><option value="2"'+(t.zq===2?' selected':'')+'>Juara + runner-up zona</option></select></div></div>'+
    '<label>Nama zona (pisahkan koma)</label><input id="sZNames" value="'+esc(Array.from({length:zCount(t)},function(_,z){return zName(t,z);}).join(', '))+'"><p class="leg">Jumlah grup di atas = grup <b>per zona</b>. Total '+zCount(t)+' zona × '+(t.groups||2)+' grup = '+zCount(t)*(t.groups||2)+' grup.</p>':'')+
-  (t.format!=='league'?'<label>Babak gugur (KO)</label><select id="sKoSets">'+Object.keys(KOS).map(function(k){return '<option value="'+k+'"'+(koMode(t)===k?' selected':'')+'>'+KOS[k]+'</option>';}).join('')+'</select>':'')+
-  '<div class="or-set"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:10px"><input id="sOr" type="checkbox" style="width:22px;min-height:22px" '+(orOn(t)?'checked':'')+'> <span><b>Aturan ORADO</b> · The Law of Domino 101 (2026)</span></label><p class="leg">Grup/liga: 1 partai = 1 set sampai 101. Babak gugur: Best of 3. Penalti ditambahkan ke tim lawan, Apollo, 7 balak, balak pembuka mulai dari 0 tiap set. Penghitung skor & pelanggaran mengikuti aturan ini.</p>'+(t.format!=='league'?'<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="sOrF5" type="checkbox" style="width:22px;min-height:22px" '+(t.orado&&t.orado.f5?'checked':'')+'> Final Best of 5 (opsional)</label>':'')+'</div>'+
+  (t.format!=='league'?'<label>Babak gugur (KO)</label><select id="sKoSets">'+Object.keys(KOS).map(function(k){return '<option value="'+k+'"'+(koMode(t)===k?' selected':'')+(k==='1'&&orOn(t)?' disabled':'')+'>'+KOS[k]+'</option>';}).join('')+'</select>':'')+
+  '<div class="or-set"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:10px"><input id="sOr" type="checkbox" onchange="DX.orTog(this.checked)" style="width:22px;min-height:22px" '+(orOn(t)?'checked':'')+'> <span><b>Aturan ORADO</b> · The Law of Domino 101 (2026)</span></label><p class="leg">Grup/liga: 1 partai = 1 set sampai 101. Babak gugur: Best of 3 (sesuai peraturan) atau 2 set, pilih di atas. Penalti ditambahkan ke tim lawan, Apollo, 7 balak, balak pembuka mulai dari 0 tiap set. Penghitung skor & pelanggaran mengikuti aturan ini.</p>'+(t.format!=='league'?'<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="sOrF5" type="checkbox" style="width:22px;min-height:22px" '+(t.orado&&t.orado.f5?'checked':'')+'> Final Best of 5 (opsional)</label>':'')+'</div>'+
   (t.format==='gko'&&!isZ(t)?'<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="sPrat" type="checkbox" style="width:22px;min-height:22px" '+(t.pratama?'checked':'')+'> Ada bagan kedua untuk pasangan yang tidak lolos grup</label><div id="sBnX" style="'+(t.pratama?'':'display:none')+'">'+bnFields(t,'s')+'</div>':'')+
   '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="sThird" type="checkbox" style="width:22px;min-height:22px" '+(t.third?'checked':'')+'> Ada perebutan Juara 3</label>'+
   (locked?'<p class="mut">Format, putaran & jumlah grup terkunci karena jadwal sudah dibuat. Hapus jadwal di menu 👥 Peserta untuk mengubah.</p>':'')+
@@ -2056,7 +2059,7 @@ function vPesertaList(t){var locked=hasSched(t),gs=groupsOf(t);
  h+='</div>';return h;}
 
 function setGrid(t,m,nA,nB,wa,wb){var S=m.st==='done'&&m.sets?m.sets:[null,null,null],mode=orOn(t)&&t.orado.f5&&orFinal(t,m.id)?'bo5':koMode(t),nS=mode==='bo5'?5:3,h='<div class="sg" data-sets data-mode="'+mode+'"><div class="sgh"><span></span><b class="tmR'+(wa?' w':'')+'">'+skxTeam(t,nA,'r')+'</b><b class="tmB'+(wb?' w':'')+'">'+skxTeam(t,nB,'b')+'</b></div>';
- for(var i=0;i<nS;i++){var x=S[i]||[null,null];h+='<div class="sgr'+(i>=2?' s3':'')+'"><span>Set '+(i+1)+(i>=2?'<small>'+(mode==='bo5'?'bila perlu':mode==='bo3'?'bila 1–1':'penentu')+'</small>':'')+'</span><input inputmode="numeric" pattern="[0-9]*" data-s'+i+'a value="'+(x[0]==null?'':x[0])+'"><input inputmode="numeric" pattern="[0-9]*" data-s'+i+'b value="'+(x[1]==null?'':x[1])+'"></div>';}
+ for(var i=0;i<nS;i++){var x=S[i]||[null,null];h+='<div class="sgr'+(i>=2?' s3':'')+'"'+(mode==='2'&&i===2&&x[0]==null?' style="display:none"':'')+'><span>Set '+(i+1)+(i>=2?'<small>'+(mode==='bo5'?'bila perlu':mode==='bo3'?'bila 1–1':'penentu')+'</small>':'')+'</span><input inputmode="numeric" pattern="[0-9]*" data-s'+i+'a value="'+(x[0]==null?'':x[0])+'"><input inputmode="numeric" pattern="[0-9]*" data-s'+i+'b value="'+(x[1]==null?'':x[1])+'"></div>';}
  if(m.st==='done'&&m.sets)h+='<div class="leg" style="margin-top:4px">Set '+m.sa+'–'+m.sb+(m.agg?' · menang agregat '+aggTxt(m):' · agregat '+aggTxt(m))+'</div>';
  return h+'</div>';}
 function matchCard(t,m,label,a,b,ko){var w=ko?null:setWinner(m),wo=m.st==='woa'||m.st==='wob'||m.st==='wo2';
@@ -2418,8 +2421,8 @@ function bindCards(root){
    if(sg){var sets=(sg.dataset.mode==='bo5'?[0,1,2,3,4]:[0,1,2]).map(function(i){var x=card.querySelector('[data-s'+i+'a]').value.trim(),y=card.querySelector('[data-s'+i+'b]').value.trim();if(x===''&&y==='')return null;if(!/^\d+$/.test(x)||!/^\d+$/.test(y))return 'bad';return [+x,+y];});
     if(sets.indexOf('bad')>=0){toast('Isi kedua skor di setiap set yang dimainkan dengan angka bulat (tanpa minus).',4000);return;}
     if(sets.some(function(z){return z&&(z[0]>SKOR_MAKS||z[1]>SKOR_MAKS);})&&!(await confirmBox('Ada skor di atas '+SKOR_MAKS+'. Yakin tidak salah ketik?','Ya, benar')))return;
-    var r=koSetResult(sg.dataset.mode||koMode(cur()),sets);if(r.err){toast(r.err,4000);if(r.need){var i3=card.querySelector('[data-s2a]');if(i3)i3.focus();}return;}
-    if(koMode(cur())==='bo3'&&r.wa+r.wb===2&&sets[2]){sets[2]=null;}if(sg.dataset.mode==='bo5')for(var q5=r.wa+r.wb;q5<sets.length;q5++)sets[q5]=null;
+    var r=koSetResult(sg.dataset.mode||koMode(cur()),sets);if(r.err){toast(r.err,4000);if(r.need){var i3=card.querySelector('[data-s2a]');if(i3){i3.closest('.sgr').style.display='';i3.focus();}}return;}
+    if(((sg.dataset.mode==='bo3'&&r.wa+r.wb===2)||(sg.dataset.mode==='2'&&!r.decider))&&sets[2]){sets[2]=null;}if(sg.dataset.mode==='bo5')for(var q5=r.wa+r.wb;q5<sets.length;q5++)sets[q5]=null;
     saveScore(id,ko,{st:'done',sets:sets,sa:r.wa,sb:r.wb,aggA:r.ta,aggB:r.tb,ta:undefined,agg:!!r.agg,w:r.w},card);return;}
    var a=card.querySelector('[data-sa]').value.trim(),b=card.querySelector('[data-sb]').value.trim();
    if(!/^\d+$/.test(a)||!/^\d+$/.test(b)){toast(a===''||b===''?'Isi kedua skor.':'Skor harus angka bulat, tanpa minus atau koma.',4000);return;}
@@ -2509,7 +2512,7 @@ var DX=window.DX={
    var t={id:uid(),name:n,date:new Date().toISOString().slice(0,10),venue:'',org:'',format:$('nF').value,cycle:$('nC').value,pts:'3-1-0',groups:Math.max(1,Math.min(512,+$('nG').value||2)),qual:Math.max(1,Math.min(8,+$('nQ').value||2)),pratama:$('nF').value==='gko'&&$('nP').checked,bn:bnRead('n')||undefined,third:true,koSets:'1',parts:[],matches:[],ko:null,created:Date.now()};if($('nPub').checked)pubAuto(t);
    db.tours.unshift(t);db.cur=t.id;gApply();save();close();setView('home');toast('✓ Turnamen dibuat. Mulai dari langkah 1: flyer.',3500);acSync();};setTimeout(function(){var n=$('nN');if(n)n.focus();},50);});},
  saveSet:function(){var t=cur();var n=$('sName').value.trim();if(!n){toast('Nama wajib diisi.');return;}
-  t.name=n;t.date=$('sDate').value;t.venue=$('sVenue').value.trim();t.org=$('sOrg').value.trim();t.pts=$('sPts').value;t.third=$('sThird').checked;if($('sPrat'))t.pratama=$('sPrat').checked;if(t.pratama&&$('sBnS')){var bn=bnRead('s');if(!bn){toast('Isi dua nama bagan yang berbeda.');return;}t.bn=bn;}if($('sZq'))t.zq=+$('sZq').value;if($('sZNames'))t.zoneNames=$('sZNames').value.split(',').map(function(x){return x.trim();});if($('sLimit'))t.timeLimit=Math.min(180,Math.max(0,+$('sLimit').value||0));if($('sKoSets'))t.koSets=$('sKoSets').value;if($('sOr')){var orx=$('sOr').checked;if(orx||t.orado)t.orado={on:orx,f5:!!($('sOrF5')&&$('sOrF5').checked)};if(orx&&t.format!=='league')t.koSets='bo3';}t.tables=Math.min(300,Math.max(0,+$('sTables').value||0));if($('sImg'))t.imgStyle=$('sImg').value;t.autoCall=$('sAuto').value==='1';
+  t.name=n;t.date=$('sDate').value;t.venue=$('sVenue').value.trim();t.org=$('sOrg').value.trim();t.pts=$('sPts').value;t.third=$('sThird').checked;if($('sPrat'))t.pratama=$('sPrat').checked;if(t.pratama&&$('sBnS')){var bn=bnRead('s');if(!bn){toast('Isi dua nama bagan yang berbeda.');return;}t.bn=bn;}if($('sZq'))t.zq=+$('sZq').value;if($('sZNames'))t.zoneNames=$('sZNames').value.split(',').map(function(x){return x.trim();});if($('sLimit'))t.timeLimit=Math.min(180,Math.max(0,+$('sLimit').value||0));if($('sKoSets'))t.koSets=$('sKoSets').value;if($('sOr')){var orx=$('sOr').checked;if(orx||t.orado)t.orado={on:orx,f5:!!($('sOrF5')&&$('sOrF5').checked)};if(orx&&t.format!=='league'&&t.koSets!=='2')t.koSets='bo3';}t.tables=Math.min(300,Math.max(0,+$('sTables').value||0));if($('sImg'))t.imgStyle=$('sImg').value;t.autoCall=$('sAuto').value==='1';
   var o0=[t.format,t.groups,t.zones].join('|');if(!hasSched(t)){t.format=$('sFormat').value;t.cycle=$('sCycle').value;t.groups=Math.min(isZ(t)?64:512,Math.max(1,+$('sGroups').value||2));if($('sZoneSel')&&t.format==='gko')t.zones=+$('sZoneSel').value||0;else if($('sZones'))t.zones=Math.min(32,Math.max(2,+$('sZones').value||2));if(!isZ(t))t.parts.forEach(function(p){if(t.format!=='zona')p.zone=p.zone;});if(t.format==='league')t.parts.forEach(function(p){p.group=null;});}
   var regrp=false;if(o0!==[t.format,t.groups,t.zones].join('|')&&t.parts.some(function(p){return p.group;})){t.parts.forEach(function(p){p.group=null;});t.zg=null;t.drawShared=false;regrp=true;}
   t.qual=Math.min(8,Math.max(1,+$('sQual').value||2));stSetRead(t);save();if(regrp){toast('✓ Pengaturan disimpan · format/jumlah grup berubah, hasil undian dihapus. Silakan undi ulang.',5500);render();return;}
@@ -3232,6 +3235,7 @@ function syCard(t){if(!t)return '';var h='<div class="card"><h2>Undang panitia &
   '<div class="row"><button class="sec grow" onclick="DX.syCopy()">Salin kode</button><button class="ghost grow" onclick="DX.syJoin()">Gabung dengan kode</button></div></div>';
  else h+='<p class="mut" style="margin-top:0">Kode undangan muncul setelah turnamen ini tersimpan online.</p><button class="ghost" style="width:100%" onclick="DX.syJoin()">Gabung ke turnamen lain dengan kode</button></div>';return h;}
 DX.syCopy=function(){var t=cur();if(t&&t.sync)copy(t.sync.room);};
+DX.orTog=function(on){var k=$('sKoSets');if(!k)return;[].forEach.call(k.options,function(o){if(o.value==='1')o.disabled=on;});if(on&&k.value==='1')k.value='bo3';};
 DX.syNow=function(){SY.due={};toast('Menyinkronkan…');syRun().then(function(){toast(SY.err?'⚠ '+SY.err:'✓ Tersinkron');render();});};
 DX.syToggle=function(){var t=cur();if(!t||!t.sync)return;var k='dxo_syoff_'+t.sync.room;if(localStorage.getItem(k)){localStorage.removeItem(k);syKick(100);toast('Sinkron dinyalakan');}else{localStorage.setItem(k,'1');toast('Sinkron dimatikan di perangkat ini');}render();};
 DX.syJoin=function(){dialog('<h3 style="margin:0 0 6px">Gabung sinkron</h3><p class="mut" style="margin-top:0">Masukkan kode dari HP admin utama (menu Lainnya → Data & backup → Sinkron online), atau scan QR-nya.</p><input id="syC" placeholder="DX……" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:2px;font-weight:800"><div class="row" style="margin-top:10px"><button class="ghost" data-q>📷 Scan QR</button><button class="ghost grow" data-c>Batal</button><button class="grow" data-s>Gabung</button></div>',function(b,close){b.querySelector('[data-c]').onclick=close;
@@ -3397,7 +3401,7 @@ function ocrIds(t,card){var id=card.dataset.mid,ko=card.dataset.ko;if(!t)return 
  var R=resolveKO(t),f=null;R.rounds.forEach(function(arr){arr.forEach(function(y){if(y.m.id===id)f=y;});});if(!f&&R.third&&R.third.m.id===id)f=R.third;return f&&f.a&&f.b?{a:f.a,b:f.b}:null;}
 
 async function ocrRun(file,card){var nA=nmText(card.querySelector('.n.r'))||'Kiri',nB=nmText(card.querySelectorAll('.sc .n')[1])||'Kanan',sa=card.querySelector('[data-sa]'),sb=card.querySelector('[data-sb]');
- if(!sa){for(var si=0;si<3;si++){var ia=card.querySelector('[data-s'+si+'a]');if(ia&&ia.value===''){sa=ia;sb=card.querySelector('[data-s'+si+'b]');break;}}if(!sa){sa=card.querySelector('[data-s0a]');sb=card.querySelector('[data-s0b]');}}
+ if(!sa){for(var si=0;si<3;si++){var ia=card.querySelector('[data-s'+si+'a]');if(ia&&ia.value===''&&ia.closest('.sgr').style.display!=='none'){sa=ia;sb=card.querySelector('[data-s'+si+'b]');break;}}if(!sa){sa=card.querySelector('[data-s0a]');sb=card.querySelector('[data-s0b]');}}
  if(card.querySelector('.sgh b')){nA=nmText(card.querySelectorAll('.sgh b')[0]);nB=nmText(card.querySelectorAll('.sgh b')[1]);}
  var t=cur(),ids=ocrIds(t,card);
  var d=dialog('<h3 style="margin:0 0 6px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Baca skor</h3><div id="ocrBody" class="mut">⏳ Membaca angka dari foto…'+(localStorage.getItem('dxo_ocr_ready')?'':'<br><small>Pertama kali perlu internet untuk mengunduh pembaca skor (±4 MB).</small>')+'</div>');
@@ -3470,7 +3474,7 @@ async function ocrNumbers(file,prog){var im=await ocrImg(file),w=await ocrWorker
  return {nums:ocrMerge(L),thumb:c1.toDataURL('image/jpeg',.6)};}
 /* sasaran isian skor di kartu partai */
 function ocrTargets(card){var nA=nmText(card.querySelector('.n.r'))||'Kiri',nB=nmText(card.querySelectorAll('.sc .n')[1])||'Kanan',sa=card.querySelector('[data-sa]'),sb=card.querySelector('[data-sb]');
- if(!sa){for(var si=0;si<3;si++){var ia=card.querySelector('[data-s'+si+'a]');if(ia&&ia.value===''){sa=ia;sb=card.querySelector('[data-s'+si+'b]');break;}}if(!sa){sa=card.querySelector('[data-s0a]');sb=card.querySelector('[data-s0b]');}}
+ if(!sa){for(var si=0;si<3;si++){var ia=card.querySelector('[data-s'+si+'a]');if(ia&&ia.value===''&&ia.closest('.sgr').style.display!=='none'){sa=ia;sb=card.querySelector('[data-s'+si+'b]');break;}}if(!sa){sa=card.querySelector('[data-s0a]');sb=card.querySelector('[data-s0b]');}}
  if(card.querySelector('.sgh b')){nA=nmText(card.querySelectorAll('.sgh b')[0]);nB=nmText(card.querySelectorAll('.sgh b')[1]);}return {nA:nA,nB:nB,sa:sa,sb:sb};}
 function ocrPick(card){var cam=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.isSecureContext);
  dialog('<h3 style="margin:0 0 8px">Baca skor</h3><div style="display:grid;gap:8px">'+(cam?'<button data-k="cam">📷 Kamera langsung<br><small style="font-weight:600;opacity:.8">Arahkan ke layar HP/kertas skor</small></button>':'')+'<button class="sec" data-k="file">🖼️ Pilih foto / screenshot HGI</button><button class="ghost" data-k="">Batal</button></div>'+(cam?'':'<p class="leg">Kamera langsung butuh alamat https dan izin kamera.</p>'),

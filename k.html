@@ -140,7 +140,7 @@ function card(m,q,head){if(!m)return '';if(m.bye)return '<div class="mc"><div cl
  if(cl)f='<span class="go">▶ Silakan menuju Meja '+m.tb+'</span>';else if(m.s===0&&m.a&&m.b&&D.tbs)f='Menunggu meja';
  if(lv&&!L)f='Skor berjalan belum dicatat panitia';
  /* poin tiap set: yang sudah selesai + yang sedang dimainkan */
- if(lv&&L&&L[2]&&(L[6]||L[3]||L[4])){var H=(L[5]||[]).concat([[L[0],L[1]]]);f='<div class="sts">'+H.map(function(z,i){var c=i===H.length-1;return '<span'+(c?' class="on"':'')+'>Set '+(L[2]-H.length+i+1)+' <b>'+esc(z[0])+'–'+esc(z[1])+'</b></span>';}).join('')+'</div>Menang set '+(+L[3])+'–'+(+L[4])+(L[6]?' · Best of '+(+L[6]):'');}
+ if(lv&&L&&L[2]&&(L[6]||L[3]||L[4])){var H=(L[5]||[]).concat([[L[0],L[1]]]);f='<div class="sts">'+H.map(function(z,i){var c=i===H.length-1;return '<span'+(c?' class="on"':'')+'>Set '+(L[2]-H.length+i+1)+' <b>'+esc(z[0])+'–'+esc(z[1])+'</b></span>';}).join('')+'</div>Menang set '+(+L[3])+'–'+(+L[4])+(L[6]===2?' · 2 set':L[6]?' · Best of '+(+L[6]):'');}
  if(m.s===2&&m.dt&&m.dt!==m.sa+'–'+m.sb)f=(/^\d/.test(m.dt)?'Poin per set: ':'')+esc(m.dt).replace(/MENANG POIN ([0-9–]+)/,'<b>MENANG POIN $1</b>');
  var bd=(lv||cl)&&m.tb?'<span class="tbb">MEJA '+m.tb+'</span>':'';
  return '<div class="mc'+(lv?' lv':'')+(cl?' cl':'')+(q&&mHit(m,q)?' hit':'')+'"><div class="mh"><span>'+esc(h)+'</span><span class="hr">'+bd+(lv?'<span class="lvb">● LIVE</span>':m.s===2?'<span>Selesai</span>':'')+'</span></div>'+side(m.a,sa,ca)+side(m.b,sb,cb)+(f?'<div class="mf'+(cl?' go':'')+'">'+f+'</div>':'<div style="height:6px"></div>')+'</div>';}
