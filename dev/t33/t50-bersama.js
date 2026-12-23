@@ -27,7 +27,7 @@ A.evaluate(()=>window.DX.delTour());await W(A,300);T(/dari HP ini/.test(await A.
 O.evaluate(()=>window.DX.delTour());await W(O,300);if(SHOT)await O.screenshot({path:SHOT+'t33-hapus.png'});await O.click('.dlg [data-c]');await W(O,200);T(await ada(O),'Batal: tidak ada yang dihapus');
 await O2.context().setOffline(true);await D(A,"t.venue='x';D.save();");
 O.evaluate(()=>window.DX.delTour());await W(O,300);await O.click('.dlg [data-all]');await W(O,1500);T(!(await ada(O)),'Super Admin: terhapus di HP-nya');
-await now(A);await W(A,600);await now(S);await W(S,600);T(!(await ada(A))&&!(await ada(S)),'hilang juga di HP Admin dan Operator');T(/dihapus oleh Super Admin/.test(await toast(A)),'HP lain diberi tahu',await toast(A));
+await now(A);await W(A,600);for(let i=0;i<40&&await ada(S);i++)await W(S,200);/* operator tidak boleh menekan sinkron sekarang: tunggu jadwal 6 detik */T(!(await ada(A))&&!(await ada(S)),'hilang juga di HP Admin dan Operator');T(/dihapus oleh Super Admin/.test(await toast(A)),'HP lain diberi tahu',await toast(A));
 if(SHOT)await A.screenshot({path:SHOT+'t33-hp-lain.png'});
 await O2.context().setOffline(false);await now(O2);await W(O2,900);T(!(await ada(O2)),'HP yang tadi tanpa sinyal ikut terhapus saat online');T((await pub()).closed===true,'link publik tertutup');
 await Promise.all([O,A].map(p=>p.reload()));await W(O,2600);T(!(await ada(O))&&!(await ada(A)),'dibuka ulang: tidak muncul lagi');

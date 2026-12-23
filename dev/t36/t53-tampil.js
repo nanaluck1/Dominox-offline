@@ -1,0 +1,26 @@
+// T36: status tampil hanya berubah lewat tombol, HP lain mengikuti server. Butuh wrangler dev lokal.
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');const FILE=process.env.F||'i36.html',u=Date.now().toString(36),W=(p,m)=>p.waitForTimeout(m);
+let n=0,ok=0;const T=(c,m,x)=>{n++;if(c)ok++;console.log((c?'OK   ':'FAIL ')+m+(c||x===undefined?'':' — '+JSON.stringify(x).slice(0,400)));};
+const rpc=async(f,a)=>{const r=await fetch('http://127.0.0.1:8787/rest/v1/rpc/'+f,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(a||{})});return r.json().catch(()=>null);};
+const has=async()=>(await rpc('dxo_pub_list')).find(r=>r.name==='Dua'+u);
+(async()=>{const b=await chromium.launch(),errs=[];
+const mk=async()=>{const c=await b.newContext({serviceWorkers:'block'});await c.addInitScript(()=>localStorage.setItem('dxo_g_uji','1'));const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:8765/'+FILE);await W(p,400);return p;};
+const login=async p=>{await p.evaluate(()=>window.DX.gLogin());await p.waitForSelector('#gU');await p.fill('#gU','t'+u+'@gmail.com');await p.click('.dlg [data-y]');await W(p,2500);};
+const D=(p,s)=>p.evaluate(s=>{const D=window.__dxo,db=D.db,t=db.tours[0];return (new Function('D','db','t',s))(D,db,t);},s),pub=p=>D(p,'return t.pub');
+const now=p=>p.evaluate(()=>window.DX.pubNow()).then(()=>W(p,900));
+const A=await mk();await D(A,"db.tours.unshift({id:'L',name:'Dua"+u+"',format:'league',cycle:'1',pts:'3-1-0',tables:2,parts:[1,2,3].map(i=>({id:'p'+i,name:'P'+i,group:'A'})),matches:[],ko:null});db.cur='L';D.genSchedule(db.tours[0]);D.save();");
+await login(A);await A.evaluate(()=>window.DX.pubOn());await W(A,1500);T(!!(await has()),'tampil di daftar');
+await A.evaluate(()=>window.DX.pubShow(0));await W(A,1500);T(!(await has()),'disembunyikan');
+const B=await mk();await login(B);await B.context().setOffline(true);const pb=await pub(B);T(pb&&pb.list===false,'HP kedua tahu tersembunyi',pb);
+await A.evaluate(()=>window.DX.pubShow(1));await A.close();const pc=await has();T(!!pc,'tampilkan lalu HP langsung ditutup: tetap tampil');
+await B.context().setOffline(false);await now(B);T(!!(await has()),'HP kedua berstatus lama memperbarui: tidak menyembunyikan lagi',await pub(B));
+T((await pub(B)).list===true,'HP kedua mengikuti server',await pub(B));
+await D(B,"var m=t.matches[0];m.st='done';m.sa=21;m.sb=5;m.at=Date.now();D.save();");await B.evaluate(()=>window.DX.syNow());await W(B,800);await now(B);T((await has()).dn===1,'skor tetap diperbarui',await has());
+const C=await mk();await login(C);await C.context().setOffline(true);
+await B.evaluate(()=>{window.DX.pubOff();});await B.waitForSelector('.dlg [data-y]');await B.click('.dlg [data-y]');await W(B,1200);await B.close();T(!(await has()),'ditutup');
+await C.context().setOffline(false);await now(C);const code=pc.code,g=await rpc('dxo_pub_get',{p_code:code});T(g&&g.closed===true&&!(await has()),'HP berstatus lama tidak membuka lagi halaman yang ditutup',g&&g.closed);
+T((await pub(C)).on===false,'HP itu ikut menutup',await pub(C));
+await C.evaluate(()=>window.DX.pubOn());await W(C,1500);const g2=await rpc('dxo_pub_get',{p_code:code});T(!!(await has())&&g2.closed===false,'dinyalakan lagi dengan link yang sama',await pub(C));
+const g3=await rpc('dxo_pub_get',{p_code:code,p_at:g2.at});T(g3.same===true&&!g3.data,'belum berubah: jawaban singkat',Object.keys(g3||{}));
+const V=await(await b.newContext({serviceWorkers:'block'})).newPage();V.on('pageerror',e=>errs.push('k: '+e.message));await V.goto('http://127.0.0.1:8765/k.html?c='+code);await W(V,1000);const v1=await V.textContent('body');await V.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await W(V,900);T(/P[123]/.test(v1)&&/P[123]/.test(await V.textContent('#out')),'halaman peserta tetap berisi setelah jawaban singkat');
+T(!errs.length,'tanpa error JS',errs);console.log('HASIL: '+ok+'/'+n+' lulus');await b.close();process.exit(ok===n?0:1);})().catch(e=>{console.log(e);process.exit(1);});
