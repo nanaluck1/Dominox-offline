@@ -29,7 +29,8 @@ let ready = false;
 async function init(db) {
   if (ready) return;
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
-  for (const a of ["ALTER TABLE rooms ADD COLUMN owner TEXT", "ALTER TABLE events ADD COLUMN who TEXT"]) {
+  for (const a of ["ALTER TABLE rooms ADD COLUMN owner TEXT", "ALTER TABLE events ADD COLUMN who TEXT",
+    "ALTER TABLE rooms ADD COLUMN acct TEXT", "CREATE INDEX IF NOT EXISTS rooms_acct ON rooms (acct)", "CREATE INDEX IF NOT EXISTS rooms_owner ON rooms (owner)", "CREATE INDEX IF NOT EXISTS team_email ON team (email)"]) {
     try { await db.prepare(a).run(); } catch (e) { /* kolom sudah ada */ }
   }
   ready = true;
@@ -41,7 +42,7 @@ const str = (v, n) => String(v ?? "").slice(0, n);
 const ROLES = ["admin", "zona", "skor", "peserta", "wasit", "tv"];
 const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,190}\.[a-z]{2,}$/i;
 const arr = (v) => (Array.isArray(v) ? v.slice(0, 300).map((x) => String(x).slice(0, 20)) : []);
-async function roomOf(db, room) { return await db.prepare("SELECT room,admin,owner FROM rooms WHERE room=?").bind(room).first(); }
+async function roomOf(db, room) { return await db.prepare("SELECT room,admin,owner,acct FROM rooms WHERE room=?").bind(room).first(); }
 async function memberOf(db, room, email) { return email ? await db.prepare("SELECT * FROM team WHERE room=? AND email=?").bind(room, email).first() : null; }
 // Ruang yang belum diaktifkan Tim Panitia (owner kosong) tetap terbuka seperti dulu.
 async function gate(db, room, S, write) {
@@ -57,7 +58,7 @@ async function gate(db, room, S, write) {
 const mask = (e) => { const [u, d] = String(e || "").split("@"); return u ? u.slice(0, Math.min(4, u.length)) + "…@" + (d || "") : ""; };
 async function reqOf(db, room, email) { return email ? await db.prepare("SELECT role,note,name,status,at,decided_at,decided_role FROM reqs WHERE room=? AND email=?").bind(room, email).first() : null; }
 function meOf(r, S, m) {
-  if (!r || !r.owner) return { owned: false, email: S ? S.email : null };
+  if (!r || !r.owner) return { owned: false, email: S ? S.email : null, acct: !!(r && S && r.acct === S.email) };
   const o = { owned: true, owner: r.owner, email: S ? S.email : null, role: null };
   if (S && S.email === r.owner) o.role = "owner";
   else if (m) { o.role = m.role; o.z = m.z; o.tables = JSON.parse(m.tbl || "[]"); o.groups = JSON.parse(m.grp || "[]"); o.name = m.name || ""; }
@@ -66,13 +67,16 @@ function meOf(r, S, m) {
 
 const RPC = {
   // HP admin membuat ruang sinkron. Ruang yang sudah ada hanya bisa ditimpa oleh admin yang sama.
-  async dxo_room_create(db, p) {
+  // Bila sudah masuk Google, turnamen dicatat sebagai milik akun itu (acct) — hanya untuk daftar akun, tidak mengunci akses.
+  async dxo_room_create(db, p, S) {
     const room = str(p.p_room, 20), admin = str(p.p_admin, 80);
     if (!ROOM.test(room) || !KEY.test(admin)) return err("Kode ruang tidak valid.");
     const ex = await db.prepare("SELECT admin,owner FROM rooms WHERE room=?").bind(room).first();
     if (ex && ((ex.admin && ex.admin !== admin) || ex.owner)) return err("Kode ruang sudah dipakai.", 409);
-    await db.prepare("INSERT INTO rooms (room,admin,tid,name,snap,snap_event,created,updated) VALUES (?,?,?,?,?,0,?,?) ON CONFLICT(room) DO UPDATE SET admin=excluded.admin,tid=excluded.tid,name=excluded.name,snap=excluded.snap,updated=excluded.updated")
-      .bind(room, admin, str(p.p_tid, 80), str(p.p_name, 200), JSON.stringify(p.p_snap ?? null), now(), now()).run();
+    const snap = JSON.stringify(p.p_snap ?? null);
+    if (snap.length > MAX) return err("Data terlalu besar.", 413);
+    await db.prepare("INSERT INTO rooms (room,admin,tid,name,snap,snap_event,created,updated,acct) VALUES (?,?,?,?,?,0,?,?,?) ON CONFLICT(room) DO UPDATE SET acct=COALESCE(rooms.acct,excluded.acct),admin=excluded.admin,tid=excluded.tid,name=excluded.name,snap=excluded.snap,updated=excluded.updated")
+      .bind(room, admin, str(p.p_tid, 80), str(p.p_name, 200), snap, now(), now(), S ? S.email : null).run();
     return json(null);
   },
   // HP yang bergabung mengambil salinan turnamen + nomor kejadian terakhir di salinan itu.
@@ -103,19 +107,44 @@ const RPC = {
     const { results } = await db.prepare("SELECT id,dev,payload,at FROM events WHERE room=? AND id>? ORDER BY id LIMIT ?").bind(room, after, lim).all();
     return json(results.map((r) => ({ id: r.id, dev: r.dev, payload: JSON.parse(r.payload), at: new Date(r.at).toISOString() })));
   },
-  // Salinan berkala dari HP admin (untuk HP yang baru bergabung). Ruang tanpa admin diambil oleh pengirim pertama.
+  // Salinan berkala (untuk HP yang baru bergabung). Boleh dikirim HP pembuat (kunci admin), akun pemilik turnamen,
+  // atau anggota Tim Panitia berperan Admin — supaya salinan tetap baru walau HP pembuat hilang.
   async dxo_snap(db, p, S) {
-    const room = str(p.p_room, 20), admin = str(p.p_admin, 80);
-    if (!ROOM.test(room) || !KEY.test(admin)) return err("Data tidak valid.");
+    const room = str(p.p_room, 20), admin = str(p.p_admin, 80), ev = Math.max(0, Number(p.p_event) || 0);
+    if (!ROOM.test(room)) return err("Data tidak valid.");
     const g = await gate(db, room, S, true); if (g) return g;
     const snap = JSON.stringify(p.p_snap ?? null);
+    if (snap === "null") return err("Data tidak valid.");
     if (snap.length > MAX) return err("Data terlalu besar.", 413);
-    const ex = await db.prepare("SELECT admin FROM rooms WHERE room=?").bind(room).first();
-    if (ex && ex.admin && ex.admin !== admin) return err("Bukan admin ruang ini.", 403);
-    const s = p.p_snap || {};
-    await db.prepare("INSERT INTO rooms (room,admin,tid,name,snap,snap_event,created,updated) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(room) DO UPDATE SET admin=excluded.admin,tid=excluded.tid,name=excluded.name,snap=excluded.snap,snap_event=excluded.snap_event,updated=excluded.updated")
-      .bind(room, admin, str(s.id, 80), str(s.name, 200), snap, Number(p.p_event) || 0, now(), now()).run();
+    const ex = await roomOf(db, room), key = KEY.test(admin);
+    let ok = key && (!ex || !ex.admin || ex.admin === admin);
+    if (!ok && ex && S) {
+      if (ex.owner) { const m = S.email === ex.owner ? null : await memberOf(db, room, S.email); ok = S.email === ex.owner || !!(m && m.role === "admin"); }
+      else ok = ex.acct === S.email;
+    }
+    if (!ok) return err("Bukan admin ruang ini.", 403);
+    const s = p.p_snap;
+    // Salinan yang lebih lama tidak boleh menimpa salinan yang lebih baru.
+    await db.prepare("INSERT INTO rooms (room,admin,tid,name,snap,snap_event,created,updated) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(room) DO UPDATE SET admin=COALESCE(rooms.admin,excluded.admin),tid=excluded.tid,name=excluded.name,snap=excluded.snap,snap_event=excluded.snap_event,updated=excluded.updated WHERE excluded.snap_event>=COALESCE(rooms.snap_event,0)")
+      .bind(room, key ? admin : null, str(s.id, 80), str(s.name, 200), snap, ev, now(), now()).run();
     return json(null);
+  },
+  // Daftar turnamen akun ini: miliknya sendiri atau tempat ia terdaftar di Tim Panitia.
+  async dxo_my_rooms(db, p, S) {
+    if (!S) return err("Masuk dengan akun Google dulu.", 401);
+    const { results } = await db.prepare("SELECT r.room,r.name,r.tid,r.updated,CASE WHEN r.owner IS NULL THEN 'acct' WHEN r.owner=?1 THEN 'owner' ELSE (SELECT role FROM team t WHERE t.room=r.room AND t.email=?1) END role FROM rooms r WHERE r.snap IS NOT NULL AND (r.owner=?1 OR (r.owner IS NULL AND r.acct=?1) OR (r.owner IS NOT NULL AND r.room IN (SELECT room FROM team WHERE email=?1))) ORDER BY r.updated DESC LIMIT 100").bind(S.email).all();
+    return json(results);
+  },
+  // Turnamen yang sudah tersinkron sebelum login: dicatat ke akun HP pembuatnya. false = sudah milik akun lain.
+  async dxo_room_link(db, p, S) {
+    const room = str(p.p_room, 20), admin = str(p.p_admin, 80);
+    if (!S) return err("Masuk dengan akun Google dulu.", 401);
+    if (!ROOM.test(room) || !KEY.test(admin)) return err("Data tidak valid.");
+    const r = await roomOf(db, room);
+    if (!r || r.admin !== admin) return err("Bukan admin ruang ini.", 403);
+    if ((r.acct && r.acct !== S.email) || (r.owner && r.owner !== S.email)) return json(false);
+    await db.prepare("UPDATE rooms SET acct=? WHERE room=? AND acct IS NULL").bind(S.email, room).run();
+    return json(true);
   },
   // Peran akun ini di turnamen (dipakai HP untuk menentukan hak akses).
   async dxo_me(db, p, S) {
@@ -131,9 +160,9 @@ const RPC = {
   async dxo_room_claim(db, p, S) {
     const room = str(p.p_room, 20), admin = str(p.p_admin, 80);
     if (!S) return err("Masuk dengan akun Google dulu.", 401);
-    if (!ROOM.test(room) || !KEY.test(admin)) return err("Data tidak valid.");
+    if (!ROOM.test(room)) return err("Data tidak valid.");
     const r = await roomOf(db, room);
-    if (!r || r.admin !== admin) return err("Hanya HP pembuat turnamen (admin utama) yang bisa mengaktifkan Tim Panitia.", 403);
+    if (!r || !((KEY.test(admin) && r.admin === admin) || (r.acct && r.acct === S.email))) return err("Hanya HP pembuat turnamen (admin utama) yang bisa mengaktifkan Tim Panitia.", 403);
     if (r.owner && r.owner !== S.email) return err("Tim Panitia sudah dimiliki akun lain.", 409);
     await db.prepare("UPDATE rooms SET owner=?,updated=? WHERE room=?").bind(S.email, now(), room).run();
     return json(meOf({ owner: S.email }, S, null));
@@ -363,11 +392,12 @@ export default {
       return err("Kesalahan server: " + String(e && e.message || e).slice(0, 200), 500);
     }
   },
-  // Bersih-bersih harian (opsional, aktif bila Cron Trigger dipasang): hapus perubahan > 60 hari.
+  // Bersih-bersih harian (opsional, aktif bila Cron Trigger dipasang): hapus perubahan > 60 hari
+  // yang SUDAH termuat di salinan lengkap (snap_event). Yang belum termuat tidak pernah dihapus.
   async scheduled(ev, env) {
     if (!env.DB) return;
     await init(env.DB);
-    await env.DB.prepare("DELETE FROM events WHERE at < ?").bind(now() - 60 * 864e5).run();
+    await env.DB.prepare("DELETE FROM events WHERE at < ? AND id <= COALESCE((SELECT snap_event FROM rooms WHERE rooms.room=events.room),0)").bind(now() - 60 * 864e5).run();
     await env.DB.prepare("DELETE FROM sessions WHERE exp < ?").bind(now()).run();
   },
 };
