@@ -1,0 +1,19 @@
+// T45: tombol Umumkan bolak-balik. Mesin ucapan tiruan: tiap ucapan 1,5 detik.
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');const FILE=process.env.F||'index-t45-bolakbalik.html',SHOT=process.env.SHOT||'',W=(p,m)=>p.waitForTimeout(m);
+let n=0,ok=0;const T=(c,m,x)=>{n++;if(c)ok++;console.log((c?'OK   ':'FAIL ')+m+(c||x===undefined?'':' — '+JSON.stringify(x).slice(0,400)));};
+(async()=>{const b=await chromium.launch(),errs=[],c=await b.newContext({serviceWorkers:'block',viewport:{width:412,height:840}});
+await c.addInitScript(()=>{window.UT=[];window.CX=0;window.BISU=false;let cur=null,tm=null;const S={getVoices:()=>[],speaking:false,pending:false,cancel(){window.CX++;clearTimeout(tm);S.speaking=false;const u=cur;cur=null;if(u&&u.onerror)setTimeout(()=>u.onerror({error:'canceled'}),5);},speak(u){window.UT.push(u.text);cur=u;S.speaking=true;tm=setTimeout(()=>{S.speaking=false;cur=null;if(!window.BISU&&u.onend)u.onend();},1500);}};Object.defineProperty(window,'speechSynthesis',{value:S});
+ window.NS=0;const f=AudioScheduledSourceNode.prototype.stop;AudioScheduledSourceNode.prototype.stop=function(t){if(t===undefined)window.NS++;return f.apply(this,arguments);};});
+const p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:8765/'+FILE);await W(p,300);
+const siap=v=>p.evaluate(v=>{localStorage.setItem('dxo_voice',JSON.stringify(v));const D=window.__dxo;D.db.tours=[{id:'O',name:'O',format:'league',tables:2,pts:'3-1-0',parts:[1,2,3,4].map(i=>({id:'P'+i,name:'Pas '+i,group:'A'})),matches:[{id:'m1',stage:'group',group:'A',round:1,no:1,a:'P1',b:'P2',st:'pending'},{id:'m2',stage:'group',group:'A',round:1,no:1,a:'P3',b:'P4',st:'pending'}],viol:[]}];D.db.cur='O';D.save();D.render();window.DX.go('lain');document.querySelector('[data-ls="atur"]').click();window.UT.length=0;window.NS=0;},v);
+const ada=()=>p.locator('#vStop').count(),ut=()=>p.evaluate(()=>window.UT.length);
+const panggil=async()=>{await p.evaluate(()=>{window.UT.length=0;window.DX.go('jadwal');});await W(p,200);const e=p.locator('[data-sk="meja"]');if(await e.count())await e.click();await W(p,200);await p.locator('[data-tcall]').first().click();await W(p,300);return ut();};
+const tb=k=>p.locator('[data-tsp="'+k+'"]').first(),spk=async k=>(await tb(k).getAttribute('class')).includes('spk');
+await siap({chime:'tanpa'});T(await panggil()===1&&await spk(1)&&/Stop/.test(await tb(1).textContent()),'panggil meja: bersuara, tombolnya menjadi Stop');if(SHOT)await p.screenshot({path:SHOT+'t45-meja.png'});
+await tb(1).click();await W(p,300);T(!await spk(1)&&await ada()===0&&await tb(1).locator('svg').count()===1,'ketuk lagi: berhenti, ikon speaker kembali');await W(p,1500);T(await ut()===1,'tidak bersuara lagi sendiri');
+await tb(1).click();await W(p,200);T(await ut()===2&&await spk(1),'ketuk lagi: bersuara dari awal');
+await p.evaluate(()=>window.__dxo.render());await W(p,200);T(await spk(1),'layar digambar ulang: tetap Stop');await tb(1).click();await W(p,200);T(!await spk(1)&&await tb(1).locator('svg').count()===1,'tetap bisa dihentikan, ikon benar');
+await tb(1).click();await W(p,2000);T(!await spk(1)&&await ada()===0,'selesai sendiri: tombol kembali');
+await p.locator('[data-tcall]').first().click();await W(p,200);T(await spk(2)&&!await spk(1),'meja 2 dipanggil: hanya meja 2 yang Stop');const u0=await ut();await tb(1).click();await W(p,200);T(await spk(1)&&!await spk(2)&&await ut()===u0+1,'ketuk meja lain: pindah ke meja itu');
+await p.click('#vStop');await W(p,200);T(!await spk(1),'tombol merah di bawah juga mengembalikan tombol meja');
+T(!errs.length,'tanpa error JS',errs);console.log('HASIL: '+ok+'/'+n+' lulus');await b.close();process.exit(ok===n?0:1);})().catch(e=>{console.log(String(e).slice(0,600));process.exit(1);});
