@@ -40,7 +40,7 @@ const locked=p=>p.evaluate(()=>document.body.classList.contains('locked'));
  await C.evaluate(()=>window.DX.gLogin());await login(C,'asing@gmail.com');await C.evaluate(()=>window.DX.syJoin());await C.fill('#syC',room);await C.click('.dlg [data-s]');await W(C,1500);
  T((await C.evaluate(()=>window.__dxo.db.tours.length))===0,'akun yang tidak terdaftar tidak bisa gabung / melihat data');
  // HP D: Layar TV
- await D.evaluate(()=>window.DX.gLogin());await login(D,'tv@gmail.com');await D.evaluate(()=>window.DX.syJoin());await D.fill('#syC',room);await D.click('.dlg [data-s]');await W(D,1500);if(await D.$('.dlg [data-z=""]')){await D.click('.dlg [data-z=""]');await W(D,800);}
+ await D.evaluate(()=>window.DX.gLogin());await login(D,'tv@gmail.com');await W(D,1000);if(!(await get(D,"return !!t"))){await D.evaluate(()=>window.DX.syJoin());await D.fill('#syC',room);await D.click('.dlg [data-s]');await W(D,1500);}/* T30: muncul sendiri setelah login */ if(await D.$('.dlg [data-z=""]')){await D.click('.dlg [data-z=""]');await W(D,800);}
  await D.evaluate(()=>window.__dxo.gRefresh());await D.evaluate(()=>window.__dxo.render());await W(D);
  T((await get(D,"return t&&t.id"))==='TG'&&(await locked(D)),'Layar TV: bisa melihat, terkunci (tidak bisa mengubah)');
  // cabut B
