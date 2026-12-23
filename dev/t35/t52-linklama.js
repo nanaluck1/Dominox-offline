@@ -1,0 +1,16 @@
+// T35: link publik lama (dibuat HP lain sebelum 2.60, belum tertaut ke turnamen). Butuh wrangler dev lokal.
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');const FILE=process.env.F||'i35.html',u=Date.now().toString(36),W=(p,m)=>p.waitForTimeout(m);
+let n=0,ok=0;const T=(c,m,x)=>{n++;if(c)ok++;console.log((c?'OK   ':'FAIL ')+m+(c||x===undefined?'':' — '+JSON.stringify(x).slice(0,400)));};
+const rpc=async(f,a)=>{const r=await fetch('http://127.0.0.1:8787/rest/v1/rpc/'+f,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(a)});return {s:r.status,j:await r.json().catch(()=>null)};},has=async nm=>(await rpc('dxo_pub_list',{})).j.find(r=>r.name===nm+u);
+(async()=>{const b=await chromium.launch(),errs=[],c=await b.newContext({serviceWorkers:'block'});await c.addInitScript(()=>localStorage.setItem('dxo_g_uji','1'));const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:8765/'+FILE);await W(p,400);
+const D=s=>p.evaluate(s=>{const D=window.__dxo,db=D.db,t=db.tours.find(x=>x.id===db.cur);return (new Function('D','db','t',s))(D,db,t);},s),toast=()=>p.textContent('#toast');
+const code='L'+u.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(-7);await rpc('dxo_pub_set',{p_code:code,p_admin:'kuncihplain1',p_name:'Lama',p_data:{}});
+await D(`const mk=(id,nm,pub)=>({id,name:nm+'${u}',format:'league',cycle:'1',pts:'3-1-0',tables:2,parts:[1,2,3].map(i=>({id:id+i,name:'P'+i,group:'A'})),matches:[],ko:null,pub});db.tours.unshift(mk('L','Lama',{code:'${code}',on:true}),mk('B','Baru',undefined));db.tours.slice(0,2).forEach(x=>D.genSchedule(x));db.cur='B';D.save();`);
+await p.evaluate(()=>window.DX.gLogin());await p.waitForSelector('#gU');await p.fill('#gU','l'+u+'@gmail.com');await p.click('.dlg [data-y]');await W(p,2800);
+await p.evaluate(()=>window.DX.pubOn());await W(p,1000);T(!!(await has('Baru')),'turnamen tanpa link: "Tampilkan ke publik" langsung masuk daftar',await toast());
+await D("var m=t.matches[0];m.st='done';m.sa=21;m.sb=5;m.at=Date.now();D.save();");await p.evaluate(()=>window.DX.syNow());await W(p,700);await p.evaluate(()=>window.DX.pubNow());await W(p,900);
+T((await has('Baru')).dn===1,'pembaruan tidak terhambat link lama yang ditolak',[await has('Baru'),await toast()]);
+await D("db.cur='L';D.render();");await p.evaluate(()=>window.DX.go('lain'));await W(p,200);await p.click('text=Bagikan & cetak');await W(p,300);T(/hanya bisa diperbarui dari HP pembuatnya/.test(await p.textContent('[data-pubstat]')),'kartu menjelaskan link lama',await p.textContent('[data-pubstat]'));
+await p.click('button:has-text("Tampilkan di daftar")');await W(p,1500);const r=await has('Lama');T(r&&r.code!==code&&await D("return t.pub.code")===r.code,'link lama milik HP lain: diganti link baru dan masuk daftar',[r,await toast()]);
+await c.setOffline(true);await p.evaluate(()=>window.DX.pubShow(0));await W(p,300);T(/sinyal/.test(await toast())&&await D("return t.pub.list===true"),'tanpa sinyal: tidak berpura-pura berhasil',await toast());await c.setOffline(false);
+T(!errs.length,'tanpa error JS',errs);console.log('HASIL: '+ok+'/'+n+' lulus');await b.close();process.exit(ok===n?0:1);})().catch(e=>{console.log(e);process.exit(1);});
