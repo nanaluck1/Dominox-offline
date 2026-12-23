@@ -2682,7 +2682,7 @@ async function stShareRun(t,P){await spWait(t);var url=pubURL(t);
 
 /* ---------------- Link klasemen publik (Supabase, hanya-baca) ---------------- */
 var PUB_HOST='https://nanaluck1.github.io/Dominox-offline/';
-var PUB={busy:false,err:'',ok:{},at:{},due:{}};
+var PUB={busy:false,err:'',ok:{},at:{},due:{},no:{}};
 function pubBase(){return /^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname)?new URL('k.html',location.href).href.split('?')[0]:PUB_HOST+'k.html';}
 function pubURL(t){return t&&t.pub&&t.pub.on&&t.pub.code&&!(t.pub.auto&&!t.sync)?pubBase()+'?c='+t.pub.code:'';}
 function pubKey(t){try{return t&&t.pub&&localStorage.getItem('dxo_padm_'+t.pub.code);}catch(e){return null;}}
@@ -2721,11 +2721,12 @@ async function pubPush(t,force){if(!pubCan(t)||!t.pub.on)return 0;var c=t.pub.co
  delete PUB.due[c];await rpc('dxo_pub_set',pubArg(t,{p_name:t.name||'',p_data:d,p_list:ls,p_info:inf}));PUB.ok[t.pub.code]=h;PUB.at[t.pub.code]=Date.now();return 1;}
 async function pubRun(force){if(PUB.busy||SY.tvwin)return;var T=(db&&db.tours||[]).filter(function(t){return t.pub&&t.pub.on&&pubCan(t);});if(!T.length)return;
  if(!navigator.onLine){PUB.err='offline';pubBadge();return;}PUB.busy=true;
- try{for(var i=0;i<T.length;i++)await pubPush(T[i],force);PUB.err='';}catch(e){PUB.err=e.message||String(e);}finally{PUB.busy=false;}pubBadge();}
+ var c0=cur(),er='';try{for(var i=0;i<T.length;i++){var pc=T[i].pub.code;if(PUB.no[pc]&&!force)continue;try{await pubPush(T[i],force);delete PUB.no[pc];}catch(e){if(e.status===403&&!pubKey(T[i]))PUB.no[pc]=1;else if(T[i]===c0||!er)er=e.message||String(e);}}PUB.err=er;}finally{PUB.busy=false;}pubBadge();}
 setInterval(function(){pubRun();},12000);window.addEventListener('online',function(){setTimeout(pubRun,800);});
 function pubBadge(){var t=cur();[].forEach.call(document.querySelectorAll('[data-pubstat]'),function(el){el.innerHTML=pubStatHTML(t);});}
 setInterval(pubBadge,10000);
 function pubStatHTML(t){if(!t||!t.pub||!t.pub.on)return '';if(!pubCan(t))return 'Diperbarui otomatis oleh HP Super Admin dan Admin.';
+ if(PUB.no[t.pub.code])return '⚠ Link lama ini hanya bisa diperbarui dari HP pembuatnya. Ketuk <b>'+(t.pub.list?'Buat link baru':'Tampilkan di daftar')+'</b> untuk menggantinya dengan link baru.';
  if(!navigator.onLine||PUB.err==='offline')return '⏳ Tidak ada sinyal — link diperbarui otomatis saat sinyal kembali.';if(PUB.err)return '⚠ Gagal memperbarui link: '+esc(PUB.err);
  var a=PUB.at[t.pub.code];if(!a)return '🔄 Menunggu pembaruan pertama…';var s=Math.round((Date.now()-a)/1000);return '🌐 Link aktif · diperbarui '+(s<10?'baru saja':s<60?s+' dtk lalu':Math.round(s/60)+' mnt lalu')+' (otomatis setiap ada skor baru)';}
 function pubCard(t){if(!t)return '';var u=pubURL(t),h='<div class="card"><h2>🌐 Link publik peserta</h2>',P=t.pub;
@@ -2734,7 +2735,7 @@ function pubCard(t){if(!t)return '';var u=pubURL(t),h='<div class="card"><h2>�
  var ls=!!P.list,can=pubCan(t);
  return h+'<p style="margin:0 0 8px"><b>'+(ls?'✅ Tampil di daftar peserta'+((t.parts||[]).length?'':' setelah ada peserta'):'🙈 Tidak ada di daftar, hanya lewat link')+'</b></p>'+(ls?'<p class="mut" style="margin:0 0 10px">Peserta cukup membuka DominoX lalu mengetuk nama turnamen ini. Link dan QR di bawah hanya jalan pintas untuk grup WA atau dicetak.</p>':'')+
   '<div class="ldp" data-pubstat style="margin-bottom:10px">'+pubStatHTML(t)+'</div><div style="text-align:center;margin:6px 0 10px"><div style="display:inline-block;background:#fff;padding:8px;border-radius:12px">'+qrSVG(u,38)+'</div><div style="font-size:13px;margin-top:6px;word-break:break-all"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u.replace(/^https?:\/\//,''))+'</a></div></div>'+
-  '<div class="row"><button class="sec grow" onclick="DX.pubCopy()">Salin link</button><button class="sec grow" onclick="DX.pubShare()">Bagikan link</button></div>'+(can?'<div class="row" style="margin-top:8px"><button class="ghost grow adm" onclick="DX.pubShow('+(ls?0:1)+')">'+(ls?'Sembunyikan dari daftar':'Tampilkan di daftar')+'</button><button class="ghost grow" onclick="DX.pubNow()">Perbarui sekarang</button></div><button class="ghost adm" style="width:100%;margin-top:8px" onclick="DX.pubOff()">Tutup halaman publik</button>':'')+'</div>';}
+  '<div class="row"><button class="sec grow" onclick="DX.pubCopy()">Salin link</button><button class="sec grow" onclick="DX.pubShare()">Bagikan link</button></div>'+(can?'<div class="row" style="margin-top:8px"><button class="ghost grow adm" onclick="DX.pubShow('+(ls&&!PUB.no[P.code]?0:1)+')">'+(ls?(PUB.no[P.code]?'Buat link baru':'Sembunyikan dari daftar'):'Tampilkan di daftar')+'</button><button class="ghost grow" onclick="DX.pubNow()">Perbarui sekarang</button></div><button class="ghost adm" style="width:100%;margin-top:8px" onclick="DX.pubOff()">Tutup halaman publik</button>':'')+'</div>';}
 DX.pubOn=async function(){var t=cur();if(!t)return;if(!navigator.onLine){toast('Butuh sinyal internet untuk membuat link.');return;}
  var reuse=!!(t.pub&&t.pub.code&&pubCan(t)&&DX.pubOn.fresh!==t.pub.code),code=reuse?t.pub.code:rndCode(8,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'),k=(reuse&&pubKey(t))||rndCode(28,'abcdefghijkmnopqrstuvwxyz23456789');
  if(!reuse)try{localStorage.setItem('dxo_padm_'+code,k);}catch(e){}var old=t.pub;t.pub={code:code,on:true,list:DX.pubOn.list!==false,at:Date.now()};toast('Menampilkan ke publik…');
@@ -2742,8 +2743,15 @@ DX.pubOn=async function(){var t=cur();if(!t)return;if(!navigator.onLine){toast('
 DX.pubOff=async function(){var t=cur();if(!t||!t.pub)return;if(!(await confirmBox('Tutup halaman publik turnamen ini? Turnamen hilang dari daftar dan link-nya tidak bisa dibuka. Bisa dinyalakan lagi dengan link yang sama.','Hentikan')))return;
  if(!pubCan(t)){toast('Hanya Super Admin atau Admin yang bisa menghentikan link ini.');return;}{try{await rpc('dxo_pub_close',pubArg(t,{}));}catch(e){toast('⚠ Gagal menutup di server: '+(e.message||e)+'. Coba lagi saat ada sinyal.',5000);return;}}
  t.pub.on=false;delete PUB.ok[t.pub.code];save();render();toast('Link dihentikan');};
-DX.pubShow=function(on){var t=cur();if(!t||!t.pub)return;if(!pubCan(t)){toast('Hanya Super Admin atau Admin yang bisa mengubah ini.');return;}
- t.pub=Object.assign({},t.pub,{list:!!on});save();render();var no=(t.parts||[]).length?'':' setelah ada peserta';toast(on?'✓ Tampil di daftar peserta'+no:'Disembunyikan dari daftar. Link dan QR tetap bisa dibuka.',4000);if(navigator.onLine)pubPush(t,true).catch(function(){});};
+DX.pubShow=async function(on){var t=cur();if(!t||!t.pub)return;if(!pubCan(t)){toast('Hanya Super Admin atau Admin yang bisa mengubah ini.');return;}
+ if(!navigator.onLine){toast('Butuh sinyal internet untuk mengubah tampilan publik.');return;}
+ var old=t.pub;t.pub=Object.assign({},old,{list:!!on});toast(on?'Menampilkan ke publik…':'Menyembunyikan…');
+ try{await pubPush(t,true);}catch(e){t.pub=old;
+  /* link lama milik HP lain: ganti dengan link baru yang tertaut ke turnamen */
+  if(on&&e.status===403&&!pubKey(t)){DX.pubOn.fresh=old.code;return DX.pubOn();}
+  render();toast('⚠ Belum berubah: '+(e.message||e),5000);return;}
+ delete PUB.no[t.pub.code];PUB.err='';save();render();
+ toast(!on?'Disembunyikan dari daftar. Link dan QR tetap bisa dibuka.':!(t.parts||[]).length?'✓ Akan tampil di daftar setelah ada peserta':'✓ Tampil di daftar peserta',4000);};
 DX.pubNow=function(){toast('Memperbarui…');pubRun(true).then(function(){toast(PUB.err?'⚠ '+(PUB.err==='offline'?'Tidak ada sinyal':PUB.err):'✓ Link diperbarui');pubBadge();});};
 DX.pubCopy=function(){var t=cur();if(pubURL(t))copy(pubURL(t));};
 DX.pubShare=function(){var t=cur(),u=pubURL(t);if(!u)return;var tx='📊 '+(t.name||'Turnamen')+' — skor LIVE, hasil, jadwal, klasemen & bagan (diperbarui otomatis, bisa cari nama):\n'+u;
