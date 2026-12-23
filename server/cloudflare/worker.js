@@ -31,7 +31,7 @@ async function init(db) {
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
   for (const a of ["ALTER TABLE rooms ADD COLUMN owner TEXT", "ALTER TABLE events ADD COLUMN who TEXT",
     "ALTER TABLE rooms ADD COLUMN acct TEXT", "CREATE INDEX IF NOT EXISTS rooms_acct ON rooms (acct)", "CREATE INDEX IF NOT EXISTS rooms_owner ON rooms (owner)", "CREATE INDEX IF NOT EXISTS team_email ON team (email)",
-    "ALTER TABLE rooms ADD COLUMN deleted INTEGER", "ALTER TABLE pubs ADD COLUMN room TEXT", "ALTER TABLE pubs ADD COLUMN ev INTEGER DEFAULT 0", "ALTER TABLE pubs ADD COLUMN listed INTEGER", "ALTER TABLE pubs ADD COLUMN info TEXT", "CREATE INDEX IF NOT EXISTS pubs_room ON pubs (room)"]) {
+    "ALTER TABLE rooms ADD COLUMN deleted INTEGER", "ALTER TABLE pubs ADD COLUMN room TEXT", "ALTER TABLE pubs ADD COLUMN ev INTEGER DEFAULT 0", "ALTER TABLE pubs ADD COLUMN listed INTEGER", "ALTER TABLE pubs ADD COLUMN info TEXT", "ALTER TABLE pubs ADD COLUMN lat INTEGER", "CREATE INDEX IF NOT EXISTS pubs_room ON pubs (room)"]) {
     try { await db.prepare(a).run(); } catch (e) { /* kolom sudah ada */ }
   }
   ready = true;
@@ -442,17 +442,22 @@ const RPC = {
     if (!CODE.test(code)) return err("Kode link tidak valid.");
     const data = JSON.stringify(p.p_data ?? null);
     if (data.length > MAX) return err("Data terlalu besar.", 413);
-    const ex = await db.prepare("SELECT admin,room,ev,closed FROM pubs WHERE code=?").bind(code).first(), a = await pubMay(db, ex, admin, room, S);
+    const ex = await db.prepare("SELECT admin,room,ev,closed,listed,lat FROM pubs WHERE code=?").bind(code).first(), a = await pubMay(db, ex, admin, room, S);
     if (a.e) return a.e;
-    if (ex && !ex.closed && a.room && ex.room === a.room && ev < (ex.ev || 0)) return json({ old: true });
-    await db.prepare("INSERT INTO pubs (code,admin,name,data,at,closed,room,ev,listed,info) VALUES (?,?,?,?,?,0,?,?,?,?) ON CONFLICT(code) DO UPDATE SET listed=COALESCE(excluded.listed,pubs.listed),info=COALESCE(excluded.info,pubs.info),name=excluded.name,data=excluded.data,at=excluded.at,closed=0,room=COALESCE(excluded.room,pubs.room),ev=excluded.ev")
-      .bind(code, ex ? ex.admin : KEY.test(admin) ? admin : rndHex(16), str(p.p_name, 200), data, now(), a.room, ev, p.p_list == null ? null : p.p_list && a.room ? 1 : 0, pubInfo(p.p_info)).run();
-    return json(null);
+    // Tampil/tersembunyi/ditutup hanya berubah lewat tombol (p_act). Pembaruan skor rutin tidak pernah mengubahnya: HP yang belum
+    // menerima perubahan itu mengikuti jawaban server (lat = waktu server saat tombol terakhir ditekan).
+    const act = !!p.p_act || !ex, t = now(), old = !!ex && !ex.closed && !!a.room && ex.room === a.room && ev < (ex.ev || 0);
+    if (ex && ex.closed && !act) return json({ on: false, list: !!ex.listed, lat: ex.lat || 0 });
+    const listed = act ? (p.p_list ? 1 : 0) : ex.listed, lat = act ? t : ex.lat, st = { on: true, list: !!listed, lat: lat || 0, old };
+    if (old) { if (act) await db.prepare("UPDATE pubs SET listed=?,lat=? WHERE code=?").bind(listed, lat, code).run(); return json(st); }
+    await db.prepare("INSERT INTO pubs (code,admin,name,data,at,closed,room,ev,listed,info,lat) VALUES (?,?,?,?,?,0,?,?,?,?,?) ON CONFLICT(code) DO UPDATE SET listed=excluded.listed,lat=excluded.lat,info=COALESCE(excluded.info,pubs.info),name=excluded.name,data=excluded.data,at=excluded.at,closed=0,room=COALESCE(excluded.room,pubs.room),ev=excluded.ev")
+      .bind(code, ex ? ex.admin : KEY.test(admin) ? admin : rndHex(16), str(p.p_name, 200), data, t, a.room, ev, listed, pubInfo(p.p_info), lat).run();
+    return json(st);
   },
   // Daftar turnamen untuk peserta (tanpa login): hanya yang ditampilkan panitia, terhubung ke turnamen ber-Super Admin, dan tidak dihapus.
   // Paling banyak 20 per akun supaya satu akun tidak bisa memenuhi daftar.
   async dxo_pub_list(db) {
-    const { results } = await db.prepare("SELECT code,name,info,at FROM (SELECT p.code,p.name,p.info,max(p.at) at,row_number() OVER (PARTITION BY r.owner ORDER BY max(p.at) DESC) n FROM pubs p JOIN rooms r ON r.room=p.room WHERE p.listed=1 AND p.closed=0 AND r.deleted IS NULL AND r.owner IS NOT NULL GROUP BY p.room) WHERE n<=20 ORDER BY at DESC LIMIT 100").all();
+    const { results } = await db.prepare("SELECT code,name,info,at FROM (SELECT p.code,p.name,p.info,max(p.at) at,row_number() OVER (PARTITION BY r.owner ORDER BY max(p.at) DESC) n FROM pubs p JOIN rooms r ON r.room=p.room WHERE p.listed=1 AND p.closed=0 AND json_extract(p.info,'$.n')>0 AND r.deleted IS NULL AND r.owner IS NOT NULL GROUP BY p.room) WHERE n<=20 ORDER BY at DESC LIMIT 100").all();
     return json(results.map((r) => ({ code: r.code, name: r.name || "", at: r.at, ...JSON.parse(r.info || "{}") })));
   },
   async dxo_pub_get(db, p) {
@@ -461,6 +466,7 @@ const RPC = {
     const r = await db.prepare("SELECT name,data,at,closed,(SELECT deleted FROM rooms WHERE rooms.room=pubs.room) del FROM pubs WHERE code=?").bind(code).first();
     if (!r) return json(null);
     if (r.closed || r.del) return json({ name: r.name, closed: true, at: r.at });
+    if (p.p_at && Number(p.p_at) === r.at) return json({ same: true, at: r.at });
     return json({ name: r.name, data: JSON.parse(r.data), at: r.at, closed: false });
   },
   async dxo_pub_close(db, p, S) {
@@ -468,8 +474,8 @@ const RPC = {
     const ex = await db.prepare("SELECT admin,room FROM pubs WHERE code=?").bind(code).first();
     if (!ex) return json(null);
     const a = await pubMay(db, ex, admin, str(p.p_room, 20), S); if (a.e) return a.e;
-    await db.prepare("UPDATE pubs SET closed=1,data=NULL,at=? WHERE code=?").bind(now(), code).run();
-    return json(null);
+    await db.prepare("UPDATE pubs SET closed=1,data=NULL,at=?1,lat=?1 WHERE code=?2").bind(now(), code).run();
+    return json({ on: false, lat: (await db.prepare("SELECT lat FROM pubs WHERE code=?").bind(code).first()).lat });
   },
 };
 

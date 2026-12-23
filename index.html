@@ -1171,7 +1171,7 @@ function skxDraw(){if(!SKX||!$('skx'))return;var d=SKX.d,r=d.r,A=skxSum(r,'a'),B
  if(!SKX.or)skxBcDraw(skxBkNext(r),r.length+1);orDraw();dnDraw();var sn=$('sktSnd');if(sn)sn.textContent=skxPref().snd?'🔔 Suara ON':'🔕 Suara OFF';skxLive();}
 function skxLive(){if(!SKX)return;var t=cur();if(!t||t.id!==SKX.t)return;var m=(t.matches||[]).find(function(z){return z.id===SKX.id;})||findKO(t,SKX.id);if(!m||isDone(m))return;
  var r=SKX.d.r,v=null;
- if(SKX.or){var C=orNow();if(C){var s0=C.sets[C.cur]||{A:0,B:0};if(r.length||orViol(t,SKX.id).length)v={a:s0.A,b:s0.B,s:C.cur+1,wa:C.wins.a,wb:C.wins.b,n:r.length};}}
+ if(SKX.or){var C=orNow();if(C){var s0=C.sets[C.cur]||{A:0,B:0};if(r.length||orViol(t,SKX.id).length){v={a:s0.A,b:s0.B,s:C.cur+1,wa:C.wins.a,wb:C.wins.b,n:r.length};if(SKX.or!=='one'){v.bo=C.need*2-1;v.h=C.sets.slice(0,C.cur).map(function(o){return [o.A,o.B];});}}}}
  else if(r.length)v={a:skxSum(r,'a'),b:skxSum(r,'b'),n:r.length};
  var o1=m.lv?JSON.stringify(Object.assign({},m.lv,{at:0})):'',o2=v?JSON.stringify(Object.assign({},v,{at:0})):'';if(o1===o2)return;
  if(v){v.at=Date.now();m.lv=v;}else delete m.lv;save(true);}
@@ -2691,7 +2691,10 @@ function pubBoss(t){var g=syOn(t)?gOf(t):null;return !!(g&&(g.role==='owner'||g.
 function pubCan(t){return !!(t&&t.pub&&(pubBoss(t)||(pubKey(t)&&!t.pub.auto)));}
 /* T34: halaman publik otomatis; baru dikirim setelah turnamen tersimpan online (auto = belum pernah disetujui lewat tombol) */
 function pubAuto(t){var c=rndCode(8,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789');try{localStorage.setItem('dxo_padm_'+c,rndCode(28,'abcdefghijkmnopqrstuvwxyz23456789'));}catch(e){}t.pub={code:c,on:true,list:true,auto:true,at:Date.now()};}
-function pubListed(t){return !!(t.pub&&t.pub.on&&t.pub.list&&(t.parts||[]).length);}
+function pubListed(t){return !!(t.pub&&t.pub.on&&t.pub.list);}
+/* jawaban server: status tampil terbaru menang (lat = jam server saat tombol terakhir ditekan) */
+function pubAdopt(t,r){if(!r||typeof r!=='object'||!t.pub||!(r.lat>(t.pub.lat||0)))return false;var o=t.pub,ch=!!o.on!==!!r.on||(r.on&&!!o.list!==!!r.list);
+ t.pub=Object.assign({},o,{on:!!r.on,lat:r.lat});if(r.on)t.pub.list=!!r.list;save(true);if(ch&&t===cur()&&!document.querySelector('.dlg')&&(V==='lain'||V==='klasemen'||V==='ko'))render();return ch;}
 function pubInfo(t,d){var I=tvItems(t),dn=I.filter(function(x){return x.done;}).length,fin=acDone(t);
  return {s:fin?2:dn||I.some(function(x){return isLiveM(x.m);})?1:0,d:d.date||'',v:t.venue||'',o:t.org||'',n:(t.parts||[]).length,lv:I.filter(function(x){return !x.done&&x.a&&x.b&&isLiveM(x.m);}).length,dn:dn,tt:I.length,ch:fin&&d.champ?d.champ[0]:''};}
 function pubArg(t,o){o.p_code=t.pub.code;o.p_admin=pubKey(t)||'';if(pubBoss(t)){o.p_room=t.sync.room;o.p_event=syLast(t.sync.room);}return o;}
@@ -2699,7 +2702,7 @@ function pubArg(t,o){o.p_code=t.pub.code;o.p_admin=pubKey(t)||'';if(pubBoss(t)){
 function pubSide(t,id){return id?[pname(t,id),clubOf(t,id)||'']:null;}
 function pubM(t,m,a,b,done,label){var live=!done&&a&&b&&isLiveM(m),v=live?lvOf(m):null,w=done?mWin(m):null,
   sa=done?(m.st==='done'?String(m.sa):(w==='a'?'WO':'–')):'',sb=done?(m.st==='done'?String(m.sb):(w==='b'?'WO':'–')):'';
- return {l:label||'',a:pubSide(t,a),b:pubSide(t,b),s:done?2:live?1:0,sa:sa,sb:sb,w:w==='a'?1:w==='b'?2:0,lv:v?[v.a,v.b,v.s||0,v.wa||0,v.wb||0]:null,
+ return {l:label||'',a:pubSide(t,a),b:pubSide(t,b),s:done?2:live?1:0,sa:sa,sb:sb,w:w==='a'?1:w==='b'?2:0,lv:v?[v.a,v.b,v.s||0,v.wa||0,v.wb||0,Array.isArray(v.h)?v.h:[],v.bo||0]:null,
   dt:done&&m.st==='done'&&m.sets?tvScoreTxt(m):(m.st==='wo2'?'WO ganda':''),tb:m.tb||0,at:m.at||0};}
 function pubMs(t){var out=[];tvItems(t).forEach(function(x){out.push(pubM(t,x.m,x.a,x.b,x.done,x.label));});return out;}
 function pubKO(t){var out=[];try{koList(t).forEach(function(o){var R=resolveKO(t,o.K);if(!R)return;
@@ -2715,14 +2718,15 @@ function pubData1(t){var gs=t.format==='ko'?[]:groupsOf(t),DF=stDefs(t),P=imgPal
  return {v:1,org:t.org||'',name:t.name||'',date:t.date?fmtDate(t.date):'',venue:t.venue||'',grp:isG(t),q:isG(t)?(t.qual||2):0,cols:DF.map(function(c){return c[0];}),crit:critText(t),
   pal:{band:P.band,hd:P.hdrBg,ht:P.hdrTx,k:P.kicker,rq:P.rowQ},champ:champ,
   g:gs.map(function(g){return {id:g,l:isG(t)?gLabel(t,g):'',z:isZ(t)&&t.zg&&t.zg[g]!=null?zName(t,t.zg[g]):'',r:standings(t,g).map(function(r){return [r.name,clubOf(t,r.id)].concat(DF.map(function(c){return c[1](r);}),[r.pts]);})};})};}
-async function pubPush(t,force){if(!pubCan(t)||!t.pub.on)return 0;var c=t.pub.code,d=pubData(t),inf=pubInfo(t,d),ls=pubListed(t),h=h32(JSON.stringify([d,inf,ls]));if(!force){if(PUB.ok[c]===h){delete PUB.due[c];return 0;}
+async function pubPush(t,force,act){if(!pubCan(t)||!t.pub.on)return 0;var c=t.pub.code,d=pubData(t),inf=pubInfo(t,d),ls=pubListed(t),h=h32(JSON.stringify([d,inf,ls]));if(!force){if(PUB.ok[c]===h){delete PUB.due[c];return 0;}
   if(pubBoss(t)&&Object.keys(syDiff(t).ch).length)return 0;                       /* tunggu perubahan terkirim dulu supaya urutannya benar */
   if(!pubKey(t)){if(!PUB.due[c])PUB.due[c]=Date.now()+20000;if(Date.now()<PUB.due[c])return 0;}}   /* HP pembuat link didahulukan */
- delete PUB.due[c];await rpc('dxo_pub_set',pubArg(t,{p_name:t.name||'',p_data:d,p_list:ls,p_info:inf}));PUB.ok[t.pub.code]=h;PUB.at[t.pub.code]=Date.now();return 1;}
+ delete PUB.due[c];var r=await rpc('dxo_pub_set',pubArg(t,{p_name:t.name||'',p_data:d,p_list:ls,p_info:inf,p_act:act?1:undefined}));PUB.ok[c]=h;PUB.at[c]=Date.now();var u=db.tours.find(function(x){return x.id===t.id;});if(u&&u.pub&&u.pub.code===c)pubAdopt(u,r);return 1;}
 async function pubRun(force){if(PUB.busy||SY.tvwin)return;var T=(db&&db.tours||[]).filter(function(t){return t.pub&&t.pub.on&&pubCan(t);});if(!T.length)return;
  if(!navigator.onLine){PUB.err='offline';pubBadge();return;}PUB.busy=true;
  var c0=cur(),er='';try{for(var i=0;i<T.length;i++){var pc=T[i].pub.code;if(PUB.no[pc]&&!force)continue;try{await pubPush(T[i],force);delete PUB.no[pc];}catch(e){if(e.status===403&&!pubKey(T[i]))PUB.no[pc]=1;else if(T[i]===c0||!er)er=e.message||String(e);}}PUB.err=er;}finally{PUB.busy=false;}pubBadge();}
-setInterval(function(){pubRun();},12000);window.addEventListener('online',function(){setTimeout(pubRun,800);});
+setInterval(function(){pubRun();},12000);
+function pubKick(){if(PUB.kick)return;PUB.kick=setTimeout(function(){PUB.kick=null;PUB.kat=Date.now();pubRun();},Math.max(400,5000-(Date.now()-(PUB.kat||0))));}window.addEventListener('online',function(){setTimeout(pubRun,800);});
 function pubBadge(){var t=cur();[].forEach.call(document.querySelectorAll('[data-pubstat]'),function(el){el.innerHTML=pubStatHTML(t);});}
 setInterval(pubBadge,10000);
 function pubStatHTML(t){if(!t||!t.pub||!t.pub.on)return '';if(!pubCan(t))return 'Diperbarui otomatis oleh HP Super Admin dan Admin.';
@@ -2738,15 +2742,15 @@ function pubCard(t){if(!t)return '';var u=pubURL(t),h='<div class="card"><h2>�
   '<div class="row"><button class="sec grow" onclick="DX.pubCopy()">Salin link</button><button class="sec grow" onclick="DX.pubShare()">Bagikan link</button></div>'+(can?'<div class="row" style="margin-top:8px"><button class="ghost grow adm" onclick="DX.pubShow('+(ls&&!PUB.no[P.code]?0:1)+')">'+(ls?(PUB.no[P.code]?'Buat link baru':'Sembunyikan dari daftar'):'Tampilkan di daftar')+'</button><button class="ghost grow" onclick="DX.pubNow()">Perbarui sekarang</button></div><button class="ghost adm" style="width:100%;margin-top:8px" onclick="DX.pubOff()">Tutup halaman publik</button>':'')+'</div>';}
 DX.pubOn=async function(){var t=cur();if(!t)return;if(!navigator.onLine){toast('Butuh sinyal internet untuk membuat link.');return;}
  var reuse=!!(t.pub&&t.pub.code&&pubCan(t)&&DX.pubOn.fresh!==t.pub.code),code=reuse?t.pub.code:rndCode(8,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'),k=(reuse&&pubKey(t))||rndCode(28,'abcdefghijkmnopqrstuvwxyz23456789');
- if(!reuse)try{localStorage.setItem('dxo_padm_'+code,k);}catch(e){}var old=t.pub;t.pub={code:code,on:true,list:DX.pubOn.list!==false,at:Date.now()};toast('Menampilkan ke publik…');
- try{await pubPush(t,true);PUB.err='';save();render();toast(!t.sync?'✓ Link publik aktif. Masuk dengan Google supaya tampil juga di daftar.':'✓ Tampil untuk peserta');}catch(e){t.pub=old;if(reuse&&e.status===403){DX.pubOn.fresh=code;return DX.pubOn();}save(true);toast('⚠ Gagal menampilkan: '+(e.message||e),5000);}};
+ if(!reuse)try{localStorage.setItem('dxo_padm_'+code,k);}catch(e){}var old=t.pub;t.pub={code:code,on:true,list:DX.pubOn.list!==false,at:Date.now()};toast('Menampilkan ke publik…');save(true);
+ try{await pubPush(t,true,1);PUB.err='';save();render();toast(!t.sync?'✓ Link publik aktif. Masuk dengan Google supaya tampil juga di daftar.':'✓ Tampil untuk peserta');}catch(e){t.pub=old;if(reuse&&e.status===403){DX.pubOn.fresh=code;return DX.pubOn();}save(true);toast('⚠ Gagal menampilkan: '+(e.message||e),5000);}};
 DX.pubOff=async function(){var t=cur();if(!t||!t.pub)return;if(!(await confirmBox('Tutup halaman publik turnamen ini? Turnamen hilang dari daftar dan link-nya tidak bisa dibuka. Bisa dinyalakan lagi dengan link yang sama.','Hentikan')))return;
- if(!pubCan(t)){toast('Hanya Super Admin atau Admin yang bisa menghentikan link ini.');return;}{try{await rpc('dxo_pub_close',pubArg(t,{}));}catch(e){toast('⚠ Gagal menutup di server: '+(e.message||e)+'. Coba lagi saat ada sinyal.',5000);return;}}
- t.pub.on=false;delete PUB.ok[t.pub.code];save();render();toast('Link dihentikan');};
+ if(!pubCan(t)){toast('Hanya Super Admin atau Admin yang bisa menghentikan link ini.');return;}var r=null;{try{r=await rpc('dxo_pub_close',pubArg(t,{}));}catch(e){toast('⚠ Gagal menutup di server: '+(e.message||e)+'. Coba lagi saat ada sinyal.',5000);return;}}
+ t.pub=Object.assign({},t.pub,{on:false,lat:r&&r.lat||t.pub.lat});delete PUB.ok[t.pub.code];save();render();toast('Halaman publik ditutup');};
 DX.pubShow=async function(on){var t=cur();if(!t||!t.pub)return;if(!pubCan(t)){toast('Hanya Super Admin atau Admin yang bisa mengubah ini.');return;}
  if(!navigator.onLine){toast('Butuh sinyal internet untuk mengubah tampilan publik.');return;}
- var old=t.pub;t.pub=Object.assign({},old,{list:!!on});toast(on?'Menampilkan ke publik…':'Menyembunyikan…');
- try{await pubPush(t,true);}catch(e){t.pub=old;
+ var old=t.pub;t.pub=Object.assign({},old,{list:!!on});toast(on?'Menampilkan ke publik…':'Menyembunyikan…');save(true);
+ try{await pubPush(t,true,1);}catch(e){t.pub=old;save(true);
   /* link lama milik HP lain: ganti dengan link baru yang tertaut ke turnamen */
   if(on&&e.status===403&&!pubKey(t)){DX.pubOn.fresh=old.code;return DX.pubOn();}
   render();toast('⚠ Belum berubah: '+(e.message||e),5000);return;}
@@ -3157,15 +3161,19 @@ async function syPull(t){var room=t.sync.room,last=syLast(room),got=0,agg={};
  Object.keys(agg).forEach(function(d){syHistAdd({dir:'in',n:agg[d].n,kf:agg[d].kf,dev:d,dn:agg[d].dn,room:room,tn:t.name});});
  if(got)sigSave(room);return got;}
 async function syRun(){if(SY.busy){SY.again=true;return;}if(SY.tvwin)return;var T=syTours();if(!T.length){wsClose();return;}
- if(!navigator.onLine){SY.err='offline';syBadge();return;}SY.busy=true;var changed=0,er='';SY.due=SY.due||{};
- try{for(var i=0;i<T.length;i++){var t=T[i],rm=t.sync.room,isC=t.id===db.cur;if(!isC&&Date.now()-(SY.due[rm]||0)<(acDone(t)?600000:60000)&&!Object.keys(syDiff(t).ch).length)continue;SY.due[rm]=Date.now();try{await gTick(t);try{kfInitBase(t);syPBase(t);}catch(e){}var np=await syPush(t),ct=SY.cut&&SY.cut[rm];if(ct){delete SY.cut[rm];t=await syReset(t,ct.filter(function(x,q){return ct.indexOf(x)===q;}));}if(!np){SY.hb2=SY.hb2||{};if(Date.now()-(SY.hb2[t.sync.room]||0)>180000){SY.hb2[t.sync.room]=Date.now();await rpc('dxo_push',{p_room:t.sync.room,p_dev:devId(),p_payload:{v:1,fz:myZ(t),dn:devName()||undefined,dg:syDigest(t),ping:1}});}}changed+=await syPull(t);await sySnap(t);}catch(e){if(e.status===410&&t.sync){await syGone(t);continue;}if(isC||T.length===1)er=e.message||String(e);}}SY.err=er;if(!er)SY.lastOk=Date.now();}
+ if(!navigator.onLine){SY.err='offline';syBadge();return;}SY.busy=true;SY.ranAt=Date.now();var changed=0,er='';SY.due=SY.due||{};
+ try{for(var i=0;i<T.length;i++){var t=T[i],rm=t.sync.room,isC=t.id===db.cur;if(!isC&&Date.now()-(SY.due[rm]||0)<(acDone(t)?600000:60000)&&!Object.keys(syDiff(t).ch).length)continue;SY.due[rm]=Date.now();try{await gTick(t);try{kfInitBase(t);syPBase(t);}catch(e){}var np=await syPush(t);if(np){SY.act=Date.now();pubKick();}var ct=SY.cut&&SY.cut[rm];if(ct){delete SY.cut[rm];t=await syReset(t,ct.filter(function(x,q){return ct.indexOf(x)===q;}));}if(!np){SY.hb2=SY.hb2||{};if(Date.now()-(SY.hb2[t.sync.room]||0)>180000){SY.hb2[t.sync.room]=Date.now();await rpc('dxo_push',{p_room:t.sync.room,p_dev:devId(),p_payload:{v:1,fz:myZ(t),dn:devName()||undefined,dg:syDigest(t),ping:1}});}}changed+=await syPull(t);await sySnap(t);}catch(e){if(e.status===410&&t.sync){await syGone(t);continue;}if(isC||T.length===1)er=e.message||String(e);}}SY.err=er;if(!er)SY.lastOk=Date.now();}
  catch(e){SY.err=e.message||String(e);}
  finally{SY.busy=false;}
  if(SY.redraw){SY.redraw=0;changed=changed||1;}
+ if(changed){SY.act=Date.now();pubKick();}
  if(changed){audSrc('sinkron_masuk','Sinkron masuk: '+changed+' item dari perangkat lain',{module:'sinkron',force:false});save(true);var ae=document.activeElement;if(!document.querySelector('.dlg')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){var y=window.scrollY;if(TV.on)tvDraw(true);else render();window.scrollTo(0,y);}}
  wsEnsure();syBadge();if(SY.again){SY.again=false;syKick(300);}}
 function syKick(ms){if(SY.tvwin)return;clearTimeout(SY.kick);SY.kick=setTimeout(syRun,ms==null?700:ms);}
-setInterval(function(){if(syTours().length)syRun();},6000);
+SY.act=Date.now();SY.ranAt=0;
+function syGap(){return document.hidden&&!TV.on?30000:Date.now()-SY.act<180000?6000:15000;}
+setInterval(function(){if(Date.now()-SY.ranAt>=syGap()&&syTours().length)syRun();},1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&syTours().length)syKick(100);});
 window.addEventListener('online',function(){syKick(200);});
 function syBadge(){onBadge();var t=cur();[].forEach.call(document.querySelectorAll('[data-systat]'),function(el){el.innerHTML=syStatHTML(t);});}
 function syStatHTML(t){if(!syOn(t))return '';var p=0;try{p=Object.keys(syDiff(t).ch).length;}catch(e){}
