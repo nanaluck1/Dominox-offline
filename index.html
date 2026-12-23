@@ -2285,17 +2285,20 @@ function callMatch(t,x,tb){x.m.live=true;x.m.tb=tb;x.m.ref=refAt(t,tb)||null;x.m
 function occupied(t){var o={};liveList(t).forEach(function(x){o[x.m.tb]=x;});return o;}
 function since(ts){if(!ts)return '';var m=Math.floor((Date.now()-ts)/60000);return m<1?'baru dipanggil':m+' mnt';}
 function callText(t,x){return 'Panggilan untuk meja '+x.m.tb+'. '+pname(t,x.a)+', melawan, '+pname(t,x.b)+'. '+x.label.replace(/^R(\d+)/,'Ronde $1').replace(/ · /g,', ')+'.';}
-var VKEY='dxo_voice',VPRE=[{k:'normal',n:'Pembawa acara',r:.95,p:1},{k:'pelan',n:'Pelan & jelas',r:.8,p:1},{k:'tegas',n:'Tegas',r:1,p:.8},{k:'ceria',n:'Ceria',r:1.05,p:1.25},{k:'cepat',n:'Cepat',r:1.2,p:1}];
+var VKEY='dxo_voice',VPRE=[{k:'normal',n:'Pembawa acara',r:.95,p:1},{k:'pelan',n:'Pelan & jelas',r:.8,p:1},{k:'lantang',n:'Lantang',r:.85,p:1.2},{k:'tegas',n:'Tegas',r:1,p:.8},{k:'ceria',n:'Ceria',r:1.05,p:1.25},{k:'cepat',n:'Cepat',r:1.2,p:1}];
 function vCfg(){var o={};try{o=JSON.parse(localStorage.getItem(VKEY)||'{}')||{};}catch(e){}return {voice:o.voice||'',r:o.r!=null?+o.r:.95,p:o.p!=null?+o.p:1,chime:o.chime||'dingdong',rep:o.rep?1:0,pre:o.pre||'normal'};}
 function vSave(o){try{localStorage.setItem(VKEY,JSON.stringify(o));}catch(e){}}
 function vList(){var L=('speechSynthesis' in window)?(speechSynthesis.getVoices()||[]):[];return L.slice().sort(function(a,b){var ia=/^id/i.test(a.lang)?0:/^ms/i.test(a.lang)?1:2,ib=/^id/i.test(b.lang)?0:/^ms/i.test(b.lang)?1:2;return ia-ib||a.name.localeCompare(b.name);});}
 if('speechSynthesis' in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){if(V==='lain'&&document.getElementById('vcSel'))render();};}catch(e){}}
 function chime(kind,cb){if(kind==='tanpa'){cb&&cb();return;}try{beepCtx=beepCtx||new (window.AudioContext||window.webkitAudioContext)();var c=beepCtx,t0=c.currentTime+.02,seq=kind==='bel'?[[784,0],[988,.18],[1175,.36]]:kind==='pip'?[[1046,0],[1046,.22]]:[[659,0],[523,.42]],dur=kind==='dingdong'?.9:.45;
- seq.forEach(function(n){var o=c.createOscillator(),g=c.createGain();o.type=kind==='pip'?'square':'sine';o.frequency.value=n[0];g.gain.setValueAtTime(0,t0+n[1]);g.gain.linearRampToValueAtTime(kind==='pip'?.08:.32,t0+n[1]+.02);g.gain.exponentialRampToValueAtTime(.001,t0+n[1]+dur);o.connect(g);g.connect(c.destination);o.start(t0+n[1]);o.stop(t0+n[1]+dur+.05);});
+ /* nada dasar + nada atas supaya terdengar jelas dari speaker HP yang kecil; puncak gabungan tetap di bawah 1 agar tidak pecah */
+ var pip=kind==='pip',top=pip?.5:kind==='bel'?.42:.55;
+ seq.forEach(function(n){(pip?[[1,1]]:[[1,1],[2,.45],[3,.2]]).forEach(function(h){var o=c.createOscillator(),g=c.createGain(),a=t0+n[1],pk=top*h[1];o.type=pip?'square':'sine';o.frequency.value=n[0]*h[0];
+  g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(pk,a+.02);if(pip)g.gain.setValueAtTime(pk,a+.15);else g.gain.linearRampToValueAtTime(pk*.6,a+dur*.45);g.gain.exponentialRampToValueAtTime(.001,a+(pip?.2:dur));o.connect(g);g.connect(c.destination);o.start(a);o.stop(a+dur+.05);});});
  var tot=(seq[seq.length-1][1]+dur)*1000;setTimeout(function(){cb&&cb();},tot-150);}catch(e){cb&&cb();}}
 function speak(s,force){try{if(!('speechSynthesis' in window)){toast('Suara tidak didukung di HP ini.');return;}speechSynthesis.cancel();var C=vCfg();
- var say=function(){var u=new SpeechSynthesisUtterance(s);u.lang='id-ID';u.rate=C.r;u.pitch=C.p;var L=vList(),v=(C.voice&&L.find(function(x){return x.voiceURI===C.voice;}))||L.find(function(x){return /^id/i.test(x.lang);});if(v){u.voice=v;u.lang=v.lang;}
-  if(C.rep)u.onend=function(){if(u._r)return;var u2=new SpeechSynthesisUtterance(s);u2._r=1;u2.lang=u.lang;u2.rate=u.rate;u2.pitch=u.pitch;if(u.voice)u2.voice=u.voice;setTimeout(function(){speechSynthesis.speak(u2);},700);};speechSynthesis.speak(u);};
+ var say=function(){var u=new SpeechSynthesisUtterance(s);u.lang='id-ID';u.volume=1;u.rate=C.r;u.pitch=C.p;var L=vList(),v=(C.voice&&L.find(function(x){return x.voiceURI===C.voice;}))||L.find(function(x){return /^id/i.test(x.lang);});if(v){u.voice=v;u.lang=v.lang;}
+  if(C.rep)u.onend=function(){if(u._r)return;var u2=new SpeechSynthesisUtterance(s);u2._r=1;u2.lang=u.lang;u2.volume=1;u2.rate=u.rate;u2.pitch=u.pitch;if(u.voice)u2.voice=u.voice;setTimeout(function(){speechSynthesis.speak(u2);},700);};speechSynthesis.speak(u);};
  chime(C.chime,say);}catch(e){toast('Suara gagal: '+e.message);}}
 function voiceCard(){var C=vCfg(),L=vList(),ids=L.filter(function(v){return /^id/i.test(v.lang);}).length;
  return '<div class="card"><h2>Suara pemanggil</h2><p class="mut" style="margin-top:0">Suara yang tersedia tergantung HP / laptop yang dipakai. Pengaturan ini tersimpan di perangkat ini saja.</p>'+
@@ -2304,7 +2307,8 @@ function voiceCard(){var C=vCfg(),L=vList(),ids=L.filter(function(v){return /^id
   '<div class="grid2" style="margin-top:6px"><div><label>Kecepatan <b id="vcRv">'+C.r.toFixed(2)+'</b></label><input id="vcR" type="range" min=".6" max="1.4" step=".05" value="'+C.r+'"></div><div><label>Nada <b id="vcPv">'+C.p.toFixed(2)+'</b></label><input id="vcP" type="range" min=".5" max="1.6" step=".05" value="'+C.p+'"></div></div>'+
   '<label>Bunyi pembuka</label><div class="chips">'+[['dingdong','Ding-dong'],['bel','Bel 3 nada'],['pip','Pip-pip'],['tanpa','Tanpa']].map(function(x){return '<button data-vch="'+x[0]+'" class="'+(C.chime===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
   '<label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:10px"><input id="vcRep" type="checkbox" style="width:22px;min-height:22px" '+(C.rep?'checked':'')+'> Ulangi panggilan 2 kali</label>'+
-  '<button style="width:100%;margin-top:10px" onclick="DX.vTest()">▶ Coba suara</button></div>';}
+  '<button style="width:100%;margin-top:10px" onclick="DX.vTest()">▶ Coba suara</button>'+
+  '<div class="leg" style="margin-top:10px"><b>Suara masih pelan?</b> Volume ucapan dari aplikasi sudah paling keras. Naikkan <b>volume media</b> HP saat suara sedang berbunyi, coba suara lain di daftar atas, atau sambungkan HP ke speaker.</div></div>';}
 function vTestFn(){var t=cur(),a='Naga Hitam',b='Garuda Sakti';if(t&&t.parts&&t.parts.length>1){a=t.parts[0].name;b=t.parts[1].name;}speak('Panggilan untuk meja 3. '+a+', melawan, '+b+'. Ronde 1, Grup A.');}
 function voiceBind(){var C=vCfg(),up=function(){vSave(C);};
  [].forEach.call(document.querySelectorAll('[data-vpre]'),function(b){b.onclick=function(){var x=VPRE.find(function(y){return y.k===b.dataset.vpre;});C.pre=x.k;C.r=x.r;C.p=x.p;up();render();DX.vTest();};});

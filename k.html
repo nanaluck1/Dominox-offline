@@ -56,6 +56,7 @@ tr.hit td{background:#fff3b0!important}
 .sd .nm{flex:1;min-width:0;font-weight:700;font-size:15px;word-break:break-word}.sd .nm small{display:block;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase}
 .sd .sc{font-weight:900;font-size:19px;min-width:34px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
 .sd.w .nm{color:#1a7f3c}.sd.w .sc{color:#1a7f3c}.sd.l .nm{color:var(--mut);font-weight:600}
+.tm{display:inline-block;border-radius:5px;padding:1px 6px;margin-bottom:2px;font-size:10px;line-height:15px;font-weight:800;letter-spacing:.05em;color:#fff}.sd.r{box-shadow:inset 5px 0 #b3202e}.sd.b{box-shadow:inset 5px 0 #1d4ea8}.sd.r .tm{background:#b3202e}.sd.b .tm{background:#1d4ea8}
 .mc.lv .sd .sc{color:#e63946}.sd .nm.tbd{color:var(--mut);font-weight:500;font-style:italic}
 .tbb{background:#d9a52b;color:#2b070b;font-size:12px;font-weight:900;letter-spacing:.5px;border-radius:8px;padding:3px 9px;white-space:nowrap}
 .mc.cl{border:2px solid #d9a52b}.mf.go{color:#8a5a00;font-weight:800}.hr{display:flex;gap:6px;align-items:center}
@@ -133,7 +134,8 @@ function tabs(){var T=[],ms=MS(),nl=ms.filter(function(m){return m.s===1;}).leng
  [].forEach.call($('tabs').querySelectorAll('button'),function(b){b.onclick=function(){TAB=b.dataset.t;try{sessionStorage.setItem('dxo_k_tab_'+code,TAB);}catch(e){}tabs();draw();window.scrollTo(0,0);};});}
 function sideHit(sd,q){return !!(q&&sd&&norm(sd[0]+' '+sd[1]).indexOf(q)>=0);}
 function mHit(m,q){return !q||sideHit(m.a,q)||sideHit(m.b,q);}
-function side(sd,sc,cls){return '<div class="sd '+cls+'"><div class="nm'+(sd?'':' tbd')+'">'+(sd?esc(sd[0])+(sd[1]?'<small>'+esc(sd[1])+'</small>':''):'menunggu pemenang')+'</div><div class="sc">'+esc(sc)+'</div></div>';}
+/* tm: 'r' = Tim Merah (tertulis pertama), 'b' = Tim Biru; sama dengan posisi di Penghitung Skor */
+function side(sd,sc,cls,tm){return '<div class="sd '+cls+(tm?' '+tm:'')+'"><div class="nm'+(sd?'':' tbd')+'">'+(tm?'<span class="tm">'+(tm==='r'?'MERAH':'BIRU')+'</span><br>':'')+(sd?esc(sd[0])+(sd[1]?'<small>'+esc(sd[1])+'</small>':''):'menunggu pemenang')+'</div><div class="sc">'+esc(sc)+'</div></div>';}
 function card(m,q,head){if(!m)return '';if(m.bye)return '<div class="mc"><div class="mh"><span>'+esc(head||'')+'</span><span>BYE</span></div>'+side(m.a,'','w')+'</div>';
  var lv=m.s===1,L=m.lv,sa=lv?(L?L[0]:''):m.sa,sb=lv?(L?L[1]:''):m.sb,ca=m.s===2?(m.w===1?'w':m.w===2?'l':''):'',cb=m.s===2?(m.w===2?'w':m.w===1?'l':''):'';
  var cl=m.s===0&&m.tb,h=[head||m.l||'',m.s===2&&m.tb?'Meja '+m.tb:''].filter(Boolean).join(' · '),f='';
@@ -143,7 +145,7 @@ function card(m,q,head){if(!m)return '';if(m.bye)return '<div class="mc"><div cl
  if(lv&&L&&L[2]&&(L[6]||L[3]||L[4])){var H=(L[5]||[]).concat([[L[0],L[1]]]);f='<div class="sts">'+H.map(function(z,i){var c=i===H.length-1;return '<span'+(c?' class="on"':'')+'>Set '+(L[6]===2&&L[2]-H.length+i===2?'penentu':L[2]-H.length+i+1)+' <b>'+esc(z[0])+'–'+esc(z[1])+'</b></span>';}).join('')+'</div>Menang set '+(+L[3])+'–'+(+L[4])+(L[6]===2?' · 2 set':L[6]?' · Best of '+(+L[6]):'');}
  if(m.s===2&&m.dt&&m.dt!==m.sa+'–'+m.sb)f=(/^\d/.test(m.dt)?'Poin per set: ':'')+esc(m.dt).replace(/MENANG POIN ([0-9–]+)/,'<b>MENANG POIN $1</b>').replace('MENANG SET PENENTU','<b>MENANG SET PENENTU</b>');
  var bd=(lv||cl)&&m.tb?'<span class="tbb">MEJA '+m.tb+'</span>':'';
- return '<div class="mc'+(lv?' lv':'')+(cl?' cl':'')+(q&&mHit(m,q)?' hit':'')+'"><div class="mh"><span>'+esc(h)+'</span><span class="hr">'+bd+(lv?'<span class="lvb">● LIVE</span>':m.s===2?'<span>Selesai</span>':'')+'</span></div>'+side(m.a,sa,ca)+side(m.b,sb,cb)+(f?'<div class="mf'+(cl?' go':'')+'">'+f+'</div>':'<div style="height:6px"></div>')+'</div>';}
+ return '<div class="mc'+(lv?' lv':'')+(cl?' cl':'')+(q&&mHit(m,q)?' hit':'')+'"><div class="mh"><span>'+esc(h)+'</span><span class="hr">'+bd+(lv?'<span class="lvb">● LIVE</span>':m.s===2?'<span>Selesai</span>':'')+'</span></div>'+side(m.a,sa,ca,'r')+side(m.b,sb,cb,'b')+(f?'<div class="mf'+(cl?' go':'')+'">'+f+'</div>':'<div style="height:6px"></div>')+'</div>';}
 function qv(){return norm($('q').value.trim());}
 function empty(t){return '<div class="empty">'+t+'</div>';}
 function drawH(){var q=qv(),ms=MS().filter(function(m){return mHit(m,q);}),lv=ms.filter(function(m){return m.s===1;}),dn=ms.filter(function(m){return m.s===2;}).sort(function(a,b){return (b.at||0)-(a.at||0);}),h='';

@@ -9,7 +9,7 @@ const act=(p,s)=>p.evaluate(s=>{const D=window.__dxo,db=D.db,t=db.tours.find(x=>
 const SETUP="db.tours.unshift({id:'T1',name:'Uji Timer',format:'gko',cycle:'1',pts:'3-1-0',groups:1,qual:2,parts:[],matches:[],ko:null,tables:2,autoCall:false});db.cur='T1';t=db.tours[0];for(var i=1;i<=4;i++)t.parts.push({id:'P'+i,name:'Pasangan '+i,p1:'Ali'+i,p2:'Budi'+i,group:'A'});D.genSchedule(t);";
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const ctx=await b.newContext({serviceWorkers:'block',viewport:{width:360,height:780}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
- // catat setiap nada: jenis gelombang + frekuensi (ding-dong = 2 nada sine 659/523; bunyi akhir = 1 nada square 880)
+ // catat setiap nada: jenis gelombang + frekuensi (ding-dong = 2 nada sine 659/523, masing-masing dengan 2 nada atas sejak T43; bunyi akhir = 1 nada square 880)
  await p.addInitScript(()=>{window.__tones=[];window.__vib=[];navigator.vibrate=v=>{window.__vib.push(v);return true;};const A=window.AudioContext;window.AudioContext=function(){const c=new A();const o=c.createOscillator.bind(c);c.createOscillator=function(){const x=o();const st=x.start.bind(x);x.start=function(t){window.__tones.push(x.type+':'+Math.round(x.frequency.value));return st(t);};return x;};return c;};});
  await p.clock.install();await p.goto(BASE+FILE);await p.clock.runFor(600);await act(p,SETUP);
  await p.evaluate(()=>window.DX.go('jadwal'));await p.clock.runFor(200);const sk=await p.$('[data-sk="partai"]');if(sk){await sk.click();await p.clock.runFor(200);}
@@ -28,17 +28,17 @@ const SETUP="db.tours.unshift({id:'T1',name:'Uji Timer',format:'gko',cycle:'1',p
  // ---- Suara ON: peringatan 10 detik ----
  await p.click('#sktSnd');await p.click('[data-skx="reset"]');await p.clock.runFor(19500);ok('Suara ON, sisa 00:11: belum ada peringatan',(await tones()).length===0,await tones());
  await p.clock.runFor(700);s=await tv();let T=await tones();
- ok('2. Sisa 10 detik: bunyi ding-dong pemanggilan meja',s.n==='00:10'&&s.warn&&T.join()==='sine:659,sine:523',[s,T]);
+ ok('2. Sisa 10 detik: bunyi ding-dong pemanggilan meja',s.n==='00:10'&&s.warn&&T.join()==='sine:659,sine:1318,sine:1977,sine:523,sine:1046,sine:1569',[s,T]);
  ok('2. Getar singkat saat peringatan',(await p.evaluate(()=>window.__vib)).some(v=>v===200));
- await p.clock.runFor(5000);ok('2. Peringatan hanya sekali per hitungan',(await tones()).length===2,await tones());
- await p.clock.runFor(5500);T=await tones();ok('Pada 0 tetap bunyi akhir seperti sebelumnya',T.length===3&&T[2]==='square:880',T);
+ await p.clock.runFor(5000);ok('2. Peringatan hanya sekali per hitungan',(await tones()).length===6,await tones());
+ await p.clock.runFor(5500);T=await tones();ok('Pada 0 tetap bunyi akhir seperti sebelumnya',T.length===7&&T[6]==='square:880',T);
  // ---- ikut pilihan bunyi pembuka Suara pemanggil ----
  // pilih bunyi pembuka 'Bel 3 nada' (sama dengan Lainnya → Suara pemanggil)
  await p.click('[data-skx="close"]');await p.evaluate(()=>{const o=JSON.parse(localStorage.getItem('dxo_voice')||'{}');o.chime='bel';localStorage.setItem('dxo_voice',JSON.stringify(o));});const vb2=true;
  await p.evaluate(()=>window.__tones.length=0);
  await p.evaluate(()=>window.DX.go('jadwal'));await p.clock.runFor(200);const sk2=await p.$('[data-sk="partai"]');if(sk2){await sk2.click();await p.clock.runFor(200);}
  await p.click('.match[data-mid="'+mid+'"] [data-calc]');await p.clock.runFor(200);await p.click('#sktTap');await p.clock.runFor(20300);T=await tones();s=await tv();
- ok('3. Peringatan di 00:10 memakai bunyi pembuka yang dipilih (Bel 3 nada)',!!vb2&&s.n==='00:10'&&T.join()==='sine:784,sine:988,sine:1175',[!!vb2,s,T]);
+ ok('3. Peringatan di 00:10 memakai bunyi pembuka yang dipilih (Bel 3 nada)',!!vb2&&s.n==='00:10'&&T.join()==='sine:784,sine:1568,sine:2352,sine:988,sine:1976,sine:2964,sine:1175,sine:2350,sine:3525',[!!vb2,s,T]);
  // ---- buka ulang tetap diam ----
  await p.click('[data-skx="close"]');await p.click('.match[data-mid="'+mid+'"] [data-calc]');await p.clock.runFor(2000);s=await tv();
  ok('Buka ulang halaman: timer tetap diam (tidak berjalan sendiri)',/siap/.test(s.st)&&s.n==='00:30',s);

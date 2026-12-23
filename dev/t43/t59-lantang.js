@@ -1,0 +1,14 @@
+// T43: ukur kerasnya bunyi pembuka (render offline) dibanding versi sebelumnya, dan cek ucapan. Butuh dua file: F dan F0.
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');const F=process.env.F||'index-t43-lantang.html',F0=process.env.F0||'index-t42-penentu.html',W=(p,m)=>p.waitForTimeout(m);
+let n=0,ok=0;const T=(c,m,x)=>{n++;if(c)ok++;console.log((c?'OK   ':'FAIL ')+m+(x===undefined?'':' — '+JSON.stringify(x).slice(0,300)));};
+(async()=>{const b=await chromium.launch(),errs=[];
+const buka=async f=>{const c=await b.newContext({serviceWorkers:'block',viewport:{width:412,height:840}});await c.addInitScript(()=>{window.UT=[];const O=window.OfflineAudioContext;window.AudioContext=window.webkitAudioContext=function(){return window.__oc=new O(1,88200,44100);};
+ try{Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[],cancel(){},speak(u){window.UT.push({v:u.volume,r:u.rate,p:u.pitch,t:u.text});setTimeout(()=>u.onend&&u.onend(),10);}}});}catch(e){}});
+ const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:8765/'+f);await W(p,300);return p;};
+const ukur=async f=>{const o={};for(const k of ['dingdong','bel','pip']){const p=await buka(f);await p.evaluate(k=>{localStorage.setItem('dxo_voice',JSON.stringify({chime:k}));window.DX.vTest();},k);o[k]=await p.evaluate(async()=>{const d=(await window.__oc.startRendering()).getChannelData(0);let s=0,m=0,L=Math.floor(44100*1.4);for(let i=0;i<L;i++){s+=d[i]*d[i];m=Math.max(m,Math.abs(d[i]));}return {rms:Math.sqrt(s/L),pk:m};});await p.context().close();}return o;};
+const [A,B]=await Promise.all([ukur(F0),ukur(F)]);
+for(const k in A){const db=+(20*Math.log10(B[k].rms/A[k].rms)).toFixed(1);T(db>=6,k+': lebih keras (dB)',db);T(B[k].pk<=1,k+': tidak pecah (puncak)',+B[k].pk.toFixed(2));}
+const p=await buka(F);await p.evaluate(()=>{const D=window.__dxo;D.db.tours=[{id:'O',name:'O',format:'league',parts:[],matches:[],pts:'3-1-0'}];D.db.cur='O';D.save();D.render();localStorage.setItem('dxo_voice',JSON.stringify({chime:'tanpa',rep:1}));window.DX.go('lain');document.querySelector('[data-ls="atur"]').click();});await W(p,300);if(process.env.SHOT)await (await p.$('.card:has(#vcSel)')).screenshot({path:process.env.SHOT+'t43-kartu.png'});
+await p.evaluate(()=>{window.UT.length=0;document.querySelector('[data-vpre="lantang"]').click();});await W(p,1000);const u=await p.evaluate(()=>window.UT);
+T(u.length===2&&u.every(x=>x.v===1&&Math.abs(x.r-.85)<.01&&Math.abs(x.p-1.2)<.01),'gaya Lantang dipakai, volume penuh, juga saat diulang',u);
+T(/Suara masih pelan\?/.test(await p.evaluate(()=>document.body.textContent)),'petunjuk volume tampil');T(!errs.length,'tanpa error JS',errs);console.log('HASIL: '+ok+'/'+n+' lulus');await b.close();process.exit(ok===n?0:1);})().catch(e=>{console.log(String(e).slice(0,600));process.exit(1);});
