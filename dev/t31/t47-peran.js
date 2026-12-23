@@ -1,0 +1,24 @@
+// T31: batas wewenang peran Tim Panitia di aplikasi (menggantikan uji operator ber-PIN dev/p3/t6.js)
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const FILE=process.env.F||'index-t31-online.html';let n=0,ok=0;const T=(c,m,x)=>{n++;if(c)ok++;console.log((c?'OK   ':'FAIL ')+m+(c||x===undefined?'':' — '+JSON.stringify(x).slice(0,300)));};
+(async()=>{const b=await chromium.launch(),c=await b.newContext({serviceWorkers:'block',viewport:{width:390,height:844}}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto('http://127.0.0.1:8765/'+FILE);await p.waitForTimeout(400);
+ const act=s=>p.evaluate(s=>{const D=window.__dxo,db=D.db,t=db.tours[0];(new Function('D','db','t',s))(D,db,t);D.save();},s),get=s=>p.evaluate(s=>{const D=window.__dxo;return (new Function('t',s))(D.db.tours[0]);},s);
+ await act("db.tours.unshift({id:'T1',name:'Uji',format:'league',cycle:'1',pts:'3-1-0',tables:4,parts:[1,2,3,4,5,6].map(i=>({id:'P'+i,name:'Pasangan '+i,group:'A'})),matches:[],ko:null,sync:{room:'DXUJIUJIUJ22'}});db.cur='T1';D.genSchedule(db.tours[0]);db.tours[0].matches.forEach((m,i)=>{m.id='M'+i;});db.tours[0].matches[0].tb=1;db.tours[0].matches[1].tb=3;");
+ const role=(r,tb)=>p.evaluate(([r,tb])=>{localStorage.setItem('dxo_syoff_DXUJIUJIUJ22','1');localStorage.setItem('dxo_acoff','1');localStorage.setItem('dxo_gs',JSON.stringify({token:'0'.repeat(48),email:'uji@gmail.com',name:'Uji'}));localStorage.setItem('dxo_gr_DXUJIUJIUJ22',JSON.stringify({owned:true,owner:'x@gmail.com',email:'uji@gmail.com',role:r,tables:tb||[],groups:[]}));window.__dxo.render();},[r,tb]);
+ const sc=(i,a)=>act("var m=t.matches["+i+"];m.st='done';m.sa="+a+";m.sb=5;m.at=Date.now();");
+ const denied=async m=>{const x=await p.textContent('#toast');T(/Tidak disimpan|tidak berwenang/.test(x),m,x);await p.waitForTimeout(150);};
+ await role('skor',[1,2]);await sc(0,21);T(await get("return t.matches[0].st")==='done','Operator Skor meja 1–2: isi skor meja 1 boleh');
+ await sc(1,21);T(await get("return t.matches[1].st")!=='done','…skor meja 3 ditolak');await denied('…dengan pesan penolakan');
+ await act("t.parts[0].name='X'");T(await get("return t.parts[0].name")==='Pasangan 1','…ubah peserta ditolak');
+ await act("t.venue='X'");T(await get("return t.venue")!=='X','…ubah pengaturan ditolak');
+ T(!(await p.isVisible('#undoBtn')),'…tombol Undo disembunyikan');
+ await p.evaluate(()=>window.DX.go('audit'));T(/hanya untuk admin/.test(await p.textContent('#view')),'…Riwayat tidak bisa dibuka');
+ T(await p.evaluate(()=>window.__dxo.audit.all().then(()=>'buka',e=>e.message))==='terkunci','…riwayat lewat konsol ditolak');await p.evaluate(()=>window.DX.go('home'));
+ await role('peserta');await act("t.parts[1].paid=true;t.parts[1].paidAt=Date.now();");T(await get("return t.parts[1].paid")===true,'Operator Peserta: catat pembayaran boleh');
+ await sc(0,3);T(await get("return t.matches[0].sa")===21,'…ubah hasil ditolak');
+ await role('wasit',[3]);await sc(1,21);T(await get("return t.matches[1].st")==='done','Wasit meja 3: lapor hasil boleh');await sc(1,9);T(await get("return t.matches[1].sa")===21,'…koreksi skor ditolak');
+ await role('tv');T(await p.evaluate(()=>document.body.classList.contains('locked')),'Layar TV: terkunci');
+ await role(null);T(await p.evaluate(()=>document.body.classList.contains('locked'))&&/TIDAK TERDAFTAR/.test(await p.textContent('#onPill')),'akun tidak terdaftar: terkunci, status jelas');
+ await role('admin');await act("t.venue='Balai'");T(await get("return t.venue")==='Balai'&&!(await p.evaluate(()=>document.body.classList.contains('locked'))),'Admin: bebas mengubah');
+ T(errs.length===0,'tanpa error JS',errs);console.log('HASIL: '+ok+'/'+n+' lulus');await b.close();process.exit(ok===n?0:1);})();

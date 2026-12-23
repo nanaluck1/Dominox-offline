@@ -118,17 +118,13 @@ async function denda(p,o){await p.click('[data-dn="add"]');await W(p,200);if(o.s
  ok('19. Tutup & buka ulang: denda dan pengaturan tetap',JSON.stringify(await dn(p))===before&&(await get(p,'return t.dendaCfg.mode;'))==='kurang');
  ok('Tidak ada error JS (denda)',p.errs.length===0,p.errs);
  // ---- hak akses: operator skor boleh mencatat denda, tidak boleh mengatur ----
- const h=crypto.createHash('sha256').update('dxo|1234').digest('hex');await p.evaluate(h=>localStorage.setItem('dxo_pin',h),h);await p.reload();await W(p,500);
- await p.click('#lockBtn');await W(p,200);if(await p.$('.dlg [data-who]'))await p.click('.dlg [data-who=""]');await W(p,200);await p.fill('#pinIn','1234');await p.click('.dlg [data-ok]');await W(p,700);
- await p.evaluate(()=>window.DX.go('ops'));await W(p,200);await p.click('#opAdd');await W(p,200);await p.fill('#opN','Budi');await p.selectOption('#opR','skor');await p.fill('#opT','');await p.fill('#opP','5555');await p.click('.dlg [data-s]');await W(p,700);
- await p.click('#lockBtn');await W(p,200);if(await p.$('.dlg [data-a="out"]')){await p.click('.dlg [data-a="out"]');await W(p,300);}
- await p.click('#lockBtn');await W(p,200);await p.click('.dlg button:has-text("Budi")');await W(p,200);await p.fill('#pinIn','5555');await p.click('.dlg [data-ok]');await W(p,800);
+ await p.evaluate(()=>{/* T31: mode lihat = peran Layar TV */const D=window.__dxo,t=D.db.tours.find(x=>x.id===D.db.cur);t.sync={room:'DXUJIUJIUJ22'};localStorage.setItem('dxo_syoff_DXUJIUJIUJ22','1');localStorage.setItem('dxo_gs',JSON.stringify({token:'0'.repeat(48),email:'uji@gmail.com',name:'Uji'}));localStorage.setItem('dxo_acoff','1');localStorage.setItem('dxo_gr_DXUJIUJIUJ22',JSON.stringify({owned:true,owner:'x@gmail.com',email:'uji@gmail.com',role:'tv'}));D.save();});await p.reload();await W(p,500);
+ await p.evaluate(r=>{const k='dxo_gr_DXUJIUJIUJ22',o=JSON.parse(localStorage.getItem(k));o.role=r;localStorage.setItem(k,JSON.stringify(o));window.__dxo.render();},'skor');await W(p,300);
  await openList(p);await calc(p,M[3].id);const n0=(await dn(p)).length;await denda(p,{side:'b',type:'d1'});
  ok('Operator skor dapat mencatat denda',(await dn(p)).length===n0+1);
  ok('Operator skor tidak melihat tombol ⚙ Atur denda',!(await p.$('#dnBox [data-dn="cfg"]')));
- await p.click('[data-skx="close"]');await W(p);await p.click('#lockBtn');await W(p,200);if(await p.$('.dlg [data-a="out"]')){await p.click('.dlg [data-a="out"]');await W(p,300);}
- await p.click('#lockBtn');await W(p,200);if(await p.$('.dlg [data-who]'))await p.click('.dlg [data-who=""]');await W(p,200);await p.fill('#pinIn','1234');await p.click('.dlg [data-ok]');await W(p,700);
- const Lo=(await log(p)).filter(e=>e.type==='denda').pop();ok('Catatan Riwayat atas nama operator, jenis Denda',Lo&&/Budi/.test(JSON.stringify(Lo.actor||Lo)),Lo&&{type:Lo.type,actor:Lo.actor});
+ await p.click('[data-skx="close"]');await W(p);await p.evaluate(r=>{const k='dxo_gr_DXUJIUJIUJ22',o=JSON.parse(localStorage.getItem(k));o.role=r;localStorage.setItem(k,JSON.stringify(o));window.__dxo.render();},'owner');await W(p,300);
+ const Lo=(await log(p)).filter(e=>e.type==='denda').pop();ok('Catatan Riwayat atas nama operator, jenis Denda',Lo&&/Uji/.test(JSON.stringify(Lo.actor||Lo)),Lo&&{type:Lo.type,actor:Lo.actor});
  ok('Tidak ada error JS (operator)',p.errs.length===0,p.errs);await ctx.close();
  // ================= OFFLINE =================
  ({ctx,p}=await page(b));const reqs=[];p.on('request',q=>{const u=q.url();if(!u.startsWith(BASE)&&!/^(data|blob):/.test(u)&&!/fonts\.(googleapis|gstatic)/.test(u))reqs.push(u);});

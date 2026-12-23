@@ -40,7 +40,7 @@ const sa=(id,i)=>"var t=db.tours.find(t=>t.id==='"+id+"');return t?t.matches["+i
  // akun lain
  const E=await mk();await login(E,'lain'+u+'@gmail.com');T(await D(E,"return db.tours.length")===0,'akun lain tidak menerima turnamen ini');
  // anggota Tim Panitia: diaktifkan dari HP kedua akun pemilik
- await D(B,"db.cur='T1'");await B.evaluate(()=>window.__dxo.gRefresh());B.evaluate(()=>window.DX.gClaim());await B.waitForSelector('.dlg [data-y]');await B.click('.dlg [data-y]');await W(B,2000);
+ await D(B,"db.cur='T1'");await B.evaluate(()=>window.__dxo.gRefresh());/* T31: pemilik otomatis Super Admin */
  await B.evaluate(async([r,e])=>{await window.DX.timEdit(-1);},[room,'']);await B.waitForSelector('#tmE');await B.fill('#tmE','lain'+u+'@gmail.com');await B.selectOption('#tmR','skor');await B.click('.dlg [data-s]');await W(B,1500);
  await E.evaluate(()=>window.__dxo.ac.sync());await W(E,800);T(await D(E,"return db.cur==='T1'")&&await E.evaluate(()=>document.body.classList.contains('opmode')),'anggota Tim Panitia: turnamen muncul sendiri dengan perannya');
  // satu turnamen ditolak server tidak menghentikan yang lain

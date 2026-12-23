@@ -1,7 +1,7 @@
 {
- "name": "DominoX Offline",
+ "name": "DominoX",
  "short_name": "DominoX",
- "description": "Aplikasi turnamen domino offline",
+ "description": "Aplikasi turnamen domino: tersinkron online, tetap jalan tanpa sinyal",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

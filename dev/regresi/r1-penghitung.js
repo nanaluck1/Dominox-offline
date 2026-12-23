@@ -116,7 +116,7 @@ const rowsOf=p=>p.$$eval('.skx-tb tbody tr',x=>x.map(r=>[...r.cells].slice(0,4).
  ok('KO bersistem set (tanpa ORADO): tombol penghitung tidak ditampilkan',!(await p.$('.match[data-ko] [data-calc]')));
  await act(p,"t.koSets='1';");
  // ---------- mode lihat ----------
- const crypto=require('crypto');const h=crypto.createHash('sha256').update('dxo|1234').digest('hex');await p.evaluate(h=>localStorage.setItem('dxo_pin',h),h);await p.reload();await W(p,500);await openList(p);
+ const crypto=require('crypto');const h=crypto.createHash('sha256').update('dxo|1234').digest('hex');await p.evaluate(()=>{/* T31: mode lihat = peran Layar TV */const D=window.__dxo,t=D.db.tours.find(x=>x.id===D.db.cur);t.sync={room:'DXUJIUJIUJ22'};localStorage.setItem('dxo_syoff_DXUJIUJIUJ22','1');localStorage.setItem('dxo_gs',JSON.stringify({token:'0'.repeat(48),email:'uji@gmail.com',name:'Uji'}));localStorage.setItem('dxo_acoff','1');localStorage.setItem('dxo_gr_DXUJIUJIUJ22',JSON.stringify({owned:true,owner:'x@gmail.com',email:'uji@gmail.com',role:'tv'}));D.save();});await p.reload();await W(p,500);await openList(p);
  ok('Mode lihat (terkunci): tombol penghitung disembunyikan',await p.$$eval('[data-calc]',x=>x.every(e=>getComputedStyle(e).display==='none')));
  ok("Tidak ada permintaan jaringan ke luar selama uji (offline-ready)",reqs.filter(u=>!/fonts\.(googleapis|gstatic)/.test(u)).length===0,reqs.filter(u=>!/fonts\.(googleapis|gstatic)/.test(u)));
  ok('Tidak ada error JS',p.errs.length===0,p.errs);await ctx.close();

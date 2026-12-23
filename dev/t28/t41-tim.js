@@ -55,12 +55,7 @@ const locked=p=>p.evaluate(()=>document.body.classList.contains('locked'));
  await A.evaluate(()=>window.DX.lockTap());await W(A,400);T(/Masuk dengan Google/.test(await A.textContent('.dlg')),'tombol gembok menawarkan "Masuk dengan Google"');
  if(SHOT)await A.screenshot({path:SHOT+'t28-gembok.png'});
  await A.click('.dlg [data-a="x"]');await W(A,300);
- // PIN cadangan (tanpa sinyal / tanpa akun): PIN admin di HP ini tetap membuka mode admin
- await A.evaluate(()=>localStorage.setItem('dxo_pin',''));const ph=require('crypto').createHash('sha256').update('dxo|1234').digest('hex');await A.evaluate(h=>localStorage.setItem('dxo_pin',h),ph);
- await A.evaluate(()=>window.DX.lockTap());await W(A,300);T(!!(await A.$('.dlg [data-a="pin"]')),'gembok juga menawarkan "Pakai PIN (cadangan)"');
- await A.click('.dlg [data-a="pin"]');await A.waitForSelector('#pinIn');await A.fill('#pinIn','1234');await A.click('.dlg [data-ok]');await W(A,800);
- T(!(await locked(A)),'PIN admin cadangan membuka mode admin tanpa akun Google');
- await A.evaluate(()=>window.DX.lockTap());await W(A,500);T(await locked(A),'kunci lagi → kembali mengikuti akun Google (mode lihat)');
+ T(!/\bPIN\b/.test(await A.innerText('body')),'T31: tidak ada lagi pilihan PIN');
  await A.evaluate(()=>window.DX.lockTap());await W(A,300);await A.click('.dlg [data-a="in"]');await login(A,'super@gmail.com');await A.evaluate(()=>window.__dxo.render());await W(A);
  T(!(await locked(A)),'masuk lagi → hak Super Admin kembali');
  await A.evaluate(()=>window.DX.go('audit'));await W(A,1500);const au=await A.textContent('main, body');
