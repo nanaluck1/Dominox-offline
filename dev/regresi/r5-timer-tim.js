@@ -11,7 +11,7 @@ async function open(p,orado){await p.evaluate(o=>{const D=window.__dxo,db=D.db;d
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:360,height:780}})).newPage();const E=[];p.on('pageerror',e=>E.push(e.message));
  await p.goto('http://127.0.0.1:8765/'+FILE);await W(p,500);await open(p,true);
  const bx=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return {tm:r('#sktBox').height,d:r('#sktBox'),rs:r('[data-skx="reset"]'),wt:r('[data-skx="wto"]')};});
- ok('Timer: tanpa tombol durasi, RESET ≤ 44px, +11 tersembunyi sebelum waktu habis',(await p.$$('[data-skt]')).length===0&&bx.rs.height<=44&&!(await p.isVisible('[data-skx="wto"]')),bx);
+ ok('Timer: tanpa tombol durasi, RESET di samping angka, +11 tersembunyi sebelum waktu habis',(await p.$$('[data-skt]')).length===0&&bx.rs.width<=100&&!(await p.isVisible('[data-skx="wto"]')),bx);
   ok('Timer: kotak lebih ringkas (< 340px)',bx.tm<340,bx.tm);
  await p.click('[data-skx="reset"]');await W(p,300);ok('RESET tetap memulai timer',(await p.textContent('#sktSt'))==='berjalan');
  await p.click('[data-dn="add"]');await W(p,200);ok('ORADO: form pelanggaran tanpa dropdown pemain, ada tombol Tim Merah/Biru',!(await p.isVisible('#dnPl'))&&!/Pemain yang melanggar/.test(await p.textContent('.dlg'))&&!!(await p.$('.dlg [data-sd="r"]'))&&!!(await p.$('.dlg [data-sd="b"]')));

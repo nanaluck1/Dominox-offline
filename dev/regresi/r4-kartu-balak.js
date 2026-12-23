@@ -17,7 +17,7 @@ async function rnd(p,a){await pad(p,'a',a);}
  await p.goto(BASE+FILE);await W(p,500);await act(p,SETUP);await p.evaluate(()=>window.DX.go('jadwal'));await W(p,200);const sk=await p.$('[data-sk="partai"]');if(sk){await sk.click();await W(p,200);}
  const mid=await get(p,"return t.matches[0].id");await p.click('.match[data-mid="'+mid+'"] [data-calc]');await W(p,250);
  ok('1. Centang BALAK BERJALAN & OTOMATIS tidak tampil lagi',!(await p.isVisible('#skxBk'))&&!(await p.isVisible('#skxBa'))&&!(await p.isVisible('#skxK')));
- ok('1. Kartu balak tampil: BALAK 0 · Ronde 1 · berganti setelah input skor',await p.isVisible('#skxBc')&&(await txt(p,'#skxBcN'))==='BALAK 0'&&(await txt(p,'#skxBcS'))==='Ronde 1 · berganti setelah input skor');
+ ok('1. Kartu balak tampil: BALAK 0 · Ronde 1 · ganti otomatis',await p.isVisible('#skxBc')&&(await txt(p,'#skxBcN'))==='BALAK 0'&&(await txt(p,'#skxBcS'))==='Ronde 1 · ganti otomatis');
  ok('1. Gambar batu balak kosong (0-0): tanpa titik, ada garis tengah merah',(await pips(p))===0&&!!(await p.$('#skxDom svg line')));
  await rnd(p,10);ok('2. Setelah input skor: BALAK 1 · Ronde 2, gambar 1-1 (2 titik)',(await txt(p,'#skxBcN'))==='BALAK 1'&&/Ronde 2/.test(await txt(p,'#skxBcS'))&&(await pips(p))===2);
  for(const v of [5,5,5,5,5])await rnd(p,v);ok('2. Ronde 7: BALAK 6, gambar 6-6 (12 titik)',(await txt(p,'#skxBcN'))==='BALAK 6'&&/Ronde 7/.test(await txt(p,'#skxBcS'))&&(await pips(p))===12);

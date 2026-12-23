@@ -11,7 +11,7 @@ async function open(p,orado){await p.evaluate(o=>{const D=window.__dxo,db=D.db;d
  ok('Tombol 15 detik & 30 detik tidak ada',(await p.$$('[data-skt]')).length===0);
  ok('Pengaturan lama 15 detik di HP diabaikan: timer 00:30',(await p.textContent('#sktNum'))==='00:30');
  const bx=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return {box:r('#sktBox'),rs:r('[data-skx="reset"]')};});
- ok('RESET selebar kotak timer',bx.rs.width>bx.box.width-40,bx);
+ ok('RESET di samping angka, di dalam kotak timer',bx.rs.width<=100&&bx.rs.right<=bx.box.right,bx);
  ok('+11 LEWAT 30 DTK tersembunyi saat timer siap',!(await p.isVisible('[data-skx="wto"]')));
  if(SHOT)await p.screenshot({path:SHOT+'-siap.png'});
  await p.click('#sktTap');await p.clock.runFor(5000);ok('+11 tetap tersembunyi saat berjalan',!(await p.isVisible('[data-skx="wto"]'))&&(await p.textContent('#sktSt'))==='berjalan');
