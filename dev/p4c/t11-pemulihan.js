@@ -49,7 +49,7 @@ const snaps=p=>p.evaluate(()=>new Promise(r=>{const q=indexedDB.open('dominox_sa
  await restore('/tmp/sy.json','merge');ok('Restore turnamen bersinkron: sinkron dimatikan di HP ini',await p.evaluate(()=>localStorage.getItem('dxo_syoff_ROOMLAMA'))==='1'&&/Sinkron online/.test(await p.textContent('#toast')),await p.textContent('#toast'));
  S=await snaps(p);ok('Hanya 5 salinan terakhir disimpan (6 dibuat)',S.length===5&&S[0].reason==='kembalikan',S.map(x=>x.reason));
  // operator tidak bisa mengembalikan
- await p.evaluate(h=>{localStorage.setItem('dxo_pin',h);},crypto.createHash('sha256').update('dxo|1234').digest('hex'));await p.reload();await p.waitForTimeout(400);
+ await p.evaluate(()=>{/* T31: mode lihat = peran Layar TV */const D=window.__dxo,t=D.db.tours.find(x=>x.id===D.db.cur);t.sync={room:'DXUJIUJIUJ22'};localStorage.setItem('dxo_syoff_DXUJIUJIUJ22','1');localStorage.setItem('dxo_gs',JSON.stringify({token:'0'.repeat(48),email:'uji@gmail.com',name:'Uji'}));localStorage.setItem('dxo_acoff','1');localStorage.setItem('dxo_gr_DXUJIUJIUJ22',JSON.stringify({owned:true,owner:'x@gmail.com',email:'uji@gmail.com',role:'tv'}));D.save();});await p.reload();await p.waitForTimeout(400);
  const n0=await names(p);await p.evaluate(()=>window.DX.safeRestore('x'));await p.waitForTimeout(200);ok('Mode terkunci: kembalikan salinan ditolak',await names(p)===n0);
  ok('Tidak ada error JS',errs.length===0,errs);
  console.log(R.filter(x=>x.ok).length+'/'+R.length+' lulus');await b.close();})().catch(e=>{console.error(e);process.exit(1);});

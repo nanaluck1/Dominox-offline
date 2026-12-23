@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#781720">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>DominoX Offline</title>
+<title>DominoX</title>
 <link rel="manifest" href="manifest.webmanifest">
 <script src="qr.js"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
@@ -27,7 +27,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .crumb{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#f3d9a8;white-space:nowrap;overflow:hidden}
 .crumb #hSub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.3px;min-width:0}
 .tb-brand{font-family:var(--cond);font-size:15px;font-weight:900;color:#fff;letter-spacing:.5px}.tb-brand span{color:var(--gd)}
-.tb-off{font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:1.5px;color:#3a0a0f;background:var(--gd);border-radius:4px;padding:1px 5px;flex:0 0 auto}
+.mansec>summary{cursor:pointer;font-weight:800;padding:14px 16px;border:1px dashed var(--gd);border-radius:14px;margin-bottom:12px}.mansec>summary small{display:block;font-weight:500;color:var(--mut);margin-top:2px}.tb-off{cursor:pointer;white-space:nowrap}.tb-off.on-ok{background:#2e9e5b;color:#fff}.tb-off.on-wait{background:#f3d27a}.tb-off.on-off{background:#8d8178;color:#fff}.tb-off.on-warn{background:#ffb84d}.acb{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#4285f4;color:#fff;align-items:center;justify-content:center;font:900 15px/1 Inter,sans-serif}.tb-off{font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:1.5px;color:#3a0a0f;background:var(--gd);border-radius:4px;padding:1px 5px;flex:0 0 auto}
 .page-title{margin:2px 0 0;font-family:var(--cond);font-size:23px;font-weight:900;letter-spacing:-.2px;color:#fff;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{max-width:980px;margin:0 auto;padding:12px}
 .card{background:var(--panel);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 4px 14px rgba(83,34,28,.07);color:var(--ink)}
@@ -204,7 +204,7 @@ body.tvmode>header,body.tvmode>main,body.tvmode>nav{display:none!important}
 .tmr.t-ok{color:var(--ok)}.tmr.t-warn{color:#b7791f}.tmr.t-over{color:#c0262f;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:.35}}
 #tv .tv-tb .k .tmr{font-family:Inter,sans-serif;font-size:2.4vmin;margin-left:1vmin;color:var(--t-dim)}#tv .tv-tb .k .tmr.t-warn{color:var(--t-warn)}#tv .tv-tb .k .tmr.t-over{color:var(--t-neg)}#tv .tv-tb .k .tmr.t-ok{color:var(--t-pos)}
-body.locked [data-save],body.locked [data-wo],body.locked [data-ocr],body.locked [data-clear],body.locked [data-tcall],body.locked [data-tsc],body.locked [data-trs],body.locked [data-trl],body.locked [data-del],body.locked [data-edit],body.locked .adm,body.locked [onclick^="DX.newTour"],body.locked [onclick^="DX.saveSet"],body.locked [onclick^="DX.delTour"],body.locked [onclick^="DX.addPart"],body.locked [onclick^="DX.bulk"],body.locked [onclick^="DX.importFile"],body.locked [onclick^="DX.draw"],body.locked [onclick^="DX.makeSched"],body.locked [onclick^="DX.resetSched"],body.locked [onclick^="DX.makeKO"],body.locked [onclick^="DX.resetKO"],body.locked [onclick^="DX.callAll"],body.locked [onclick^="DX.setTables"],body.locked [onclick^="DX.restorePick"],body.locked [onclick^="DX.recvTour"]{display:none!important}
+body.locked [data-save],body.locked [data-wo],body.locked [data-ocr],body.locked [data-clear],body.locked [data-tcall],body.locked [data-tsc],body.locked [data-trs],body.locked [data-trl],body.locked [data-del],body.locked [data-edit],body.locked .adm,body.locked [onclick^="DX.saveSet"],body.locked [onclick^="DX.delTour"],body.locked [onclick^="DX.addPart"],body.locked [onclick^="DX.bulk"],body.locked [onclick^="DX.importFile"],body.locked [onclick^="DX.draw"],body.locked [onclick^="DX.makeSched"],body.locked [onclick^="DX.resetSched"],body.locked [onclick^="DX.makeKO"],body.locked [onclick^="DX.resetKO"],body.locked [onclick^="DX.callAll"],body.locked [onclick^="DX.setTables"],body.locked [onclick^="DX.restorePick"],body.locked [onclick^="DX.recvTour"]{display:none!important}
 body.locked .match input,body.locked .card input,body.locked .card select,body.locked .card textarea{pointer-events:none;background:#f6f0e4}
 body.locked .card #fQ{pointer-events:auto;background:var(--panel)}
 body.locked main::before{content:'🔒 Mode lihat — data tidak bisa diubah';display:block;text-align:center;font-size:12.5px;font-weight:700;color:#6b4b1f;background:#fff6e0;border:1px solid #f0d58a;border-radius:10px;padding:6px;margin-bottom:10px}
@@ -494,12 +494,12 @@ body.vismode{overflow:hidden}
 <header class="topbar">
  <button class="menu-toggle" id="menuBtn" aria-label="Pilih turnamen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
  <span class="tb-logo" id="tbLogo"></span>
- <div class="tb-mid"><div class="crumb"><b class="tb-brand">DOMINO<span>X</span></b><i class="tb-off">OFFLINE</i><span id="hSub">Turnamen domino</span></div><h1 class="page-title" id="pTitle">Turnamen</h1></div>
+ <div class="tb-mid"><div class="crumb"><b class="tb-brand">DOMINO<span>X</span></b><i class="tb-off" id="onPill" role="button" tabindex="0" title="Status sinkron">…</i><span id="hSub">Turnamen domino</span></div><h1 class="page-title" id="pTitle">Turnamen</h1></div>
  <button class="menu-toggle" id="undoBtn" title="Urungkan perubahan terakhir" aria-label="Urungkan" style="display:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
  <button class="menu-toggle" id="lockBtn" title="Mode offline" aria-label="Kunci admin"></button>
 </header>
 <main id="view"></main>
-<div class="brandfoot">DominoX Offline · created by Nana</div>
+<div class="brandfoot">DominoX · created by Nana</div>
 <nav id="nav" class="dx-bottom">
  <button data-v="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><small>Beranda</small></button>
  <button data-v="peserta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg><small>Peserta</small></button>
@@ -574,7 +574,7 @@ function audWrite(e){AUD.q=AUD.q.then(audOpen).then(async function(d){
 async function audPrune(d,first){var cut=first.seq+AUD.PRUNE,e=await idbReq(d.transaction('log').objectStore('log').get(cut));if(!e)return;
  var pr=(await audMeta(d,'pruned'))||0,tx=d.transaction(['log','meta'],'readwrite');tx.objectStore('log').delete(IDBKeyRange.upperBound(cut));
  tx.objectStore('meta').put({k:'first',v:{seq:cut,h:e.h,at:Date.now()}});tx.objectStore('meta').put({k:'pruned',v:pr+(cut-first.seq)});await idbDone(tx);}
-function audActor(){var z=null;try{var o=zDev();z=o?o.z:null;}catch(e){}var gs=null,gm=null;try{gs=gSess();gm=gMode();}catch(e){}if(typeof OPS!=='undefined'&&OPS.cur)return {role:'op_'+OPS.cur.role,zone:z,name:OPS.cur.name,opId:OPS.cur.id,email:OPS.cur.g&&gs?gs.email:undefined};if(gm==='admin'&&!UNLOCKED&&gs){var g0=gOf(cur());return {role:'g_'+g0.role,zone:z,name:gs.name||gs.email,email:gs.email};}return {role:pinSet()?(isLocked()?'terkunci':'admin'):'tanpa_pin',zone:z,name:null};}
+function audActor(){var z=null;try{var o=zDev();z=o?o.z:null;}catch(e){}var gs=null,gm=null;try{gs=gSess();gm=gMode();}catch(e){}if(typeof OPS!=='undefined'&&OPS.cur)return {role:'op_'+OPS.cur.role,zone:z,name:OPS.cur.name,opId:OPS.cur.id,email:OPS.cur.g&&gs?gs.email:undefined};if(gm==='admin'&&gs){var g0=gOf(cur());return {role:'g_'+g0.role,zone:z,name:gs.name||gs.email,email:gs.email};}return {role:gm==='lock'?'terkunci':gs?'admin':'tanpa_akun',email:gs?gs.email:undefined,zone:z,name:gs?gs.name||gs.email:null};}
 /* ---- potret data per item untuk membandingkan sebelum/sesudah ---- */
 function audKo(K,tag,put){if(!K||!K.rounds)return;var meta={};Object.keys(K).forEach(function(k){if(k!=='rounds'&&k!=='third')meta[k]=K[k];});meta.ids=[];
  K.rounds.forEach(function(r){r.forEach(function(m){meta.ids.push(m.id);put('k:'+tag+':'+m.id,m);});});if(K.third){meta.ids.push(K.third.id);put('k:'+tag+':'+K.third.id,K.third);}put('K:'+tag,meta);}
@@ -657,7 +657,7 @@ audOpen();
 var AUDV={all:null,loading:false,f:{q:'',from:'',to:'',u:'',type:'',tid:'',src:''},lim:50,t:null};
 var AUD_F={rd:'Rincian ronde',sa:'Skor A',sb:'Skor B',st:'Status',tb:'Meja',live:'Sedang main',calledAt:'Dipanggil',startedAt:'Mulai',at:'Waktu hasil',dur:'Durasi',ref:'Wasit',round:'Babak',no:'No. partai',group:'Grup',zone:'Zona',a:'Pasangan A',b:'Pasangan B',pa:'Pasangan A',pb:'Pasangan B',a0:'Pasangan A',b0:'Pasangan B',w:'Pemenang',name:'Nama',p1:'Pemain 1',p2:'Pemain 2',club:'Klub',seed:'Unggulan',here:'Hadir',hereAt:'Waktu hadir',paid:'Lunas',paidAt:'Waktu bayar',paidAmt:'Jumlah bayar',payM:'Cara bayar',dq:'Diskualifikasi',subs:'Ganti pemain'};
 var AUD_ST={pending:'Belum main',done:'Selesai',woa:'WO (A tidak hadir)',wob:'WO (B tidak hadir)',wo2:'WO (keduanya)'};
-var AUD_ROLE={admin:'Admin',terkunci:'Mode lihat',tanpa_pin:'Tanpa PIN',g_owner:'Super Admin',g_admin:'Admin',g_zona:'Admin Zona',op_skor:'Operator Skor',op_peserta:'Operator Peserta',op_wasit:'Wasit'};
+var AUD_ROLE={admin:'Admin',terkunci:'Mode lihat',tanpa_pin:'Tanpa PIN',tanpa_akun:'Tanpa akun',g_owner:'Super Admin',g_admin:'Admin',g_zona:'Admin Zona',op_skor:'Operator Skor',op_peserta:'Operator Peserta',op_wasit:'Wasit'};
 function audWho(e){var a=e.actor||{},s=a.name?a.name+' ('+(AUD_ROLE[a.role]||a.role)+')':(AUD_ROLE[a.role]||a.role||'?');if(a.zone!=null)s+=' · Zona '+(+a.zone+1);s+=' · '+(e.dev===devId()?(devName()?devName()+' (HP ini)':'HP ini'):devLabel(e.dev));return s;}
 function audTime(ts){var d=new Date(ts),p=function(n){return ('0'+n).slice(-2);};return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
 function audTour(tid){var t=(db.tours||[]).find(function(x){return x.id===tid;});return t?t.name:(tid?'(turnamen '+tid+')':'');}
@@ -673,8 +673,8 @@ function audFiltered(){var f=AUDV.f,q=f.q.trim().toLowerCase(),fr=f.from?new Dat
  return (AUDV.all||[]).filter(function(e){if(e.at<fr||e.at>to)return false;if(f.type&&e.type!==f.type)return false;if(f.tid&&e.tid!==f.tid)return false;if(f.src&&(f.src==='imp')!==e._imp)return false;
   if(f.u&&audWho(e)!==f.u)return false;if(q&&e._s.indexOf(q)<0)return false;return true;});}
 function vAudit(){var back='<button class="ghost" style="margin-bottom:10px" onclick="DX.go(\'lain\')">← Lainnya</button>';
- if(isLocked()||OPS.cur)return back+'<div class="card empty"><b>🔒 Riwayat aktivitas hanya untuk admin</b>Masukkan PIN admin untuk membuka halaman ini.<div style="margin-top:12px"><button onclick="DX.lockTap()">Masukkan PIN</button></div></div>';
- var h=back+(pinSet()?'':'<div class="warn" style="margin:0 0 12px">⚠️ PIN admin belum dipasang, jadi siapa pun yang memegang HP ini bisa membuka riwayat. Pasang di Lainnya → Pengaturan → PIN admin.</div>');
+ if(isLocked()||OPS.cur)return back+'<div class="card empty"><b>🔒 Riwayat aktivitas hanya untuk admin</b>Masuk dengan akun Super Admin atau Admin untuk membuka halaman ini.<div style="margin-top:12px"><button onclick="DX.lockTap()">Akun saya</button></div></div>';
+ var h=back;
  h+='<div class="card"><h2>Riwayat aktivitas</h2><p class="mut" style="margin-top:0">Catatan siapa mengubah apa dan kapan di HP ini, termasuk riwayat dari backup yang dipulihkan. Riwayat tidak terhapus oleh Undo.</p>'+
   '<input id="auQ" placeholder="Cari nama, skor, meja, keterangan…" value="'+esc(AUDV.f.q)+'">'+
   '<div class="grid2" style="margin-top:8px"><div style="min-width:0"><label>Dari tanggal</label><input id="auFrom" type="date" style="width:100%;min-width:0;max-width:100%;box-sizing:border-box" value="'+esc(AUDV.f.from)+'"></div><div style="min-width:0"><label>Sampai tanggal</label><input id="auTo" type="date" style="width:100%;min-width:0;max-width:100%;box-sizing:border-box" value="'+esc(AUDV.f.to)+'"></div></div>'+
@@ -782,28 +782,19 @@ function lcBind(){if(V!=='live')return;var t=cur();if(!t)return;
  if(!LC.tick)LC.tick=setInterval(function(){if(V!=='live'||document.querySelector('.dlg'))return;var ae=document.activeElement;if(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;var y=window.scrollY;render();window.scrollTo(0,y);},30000);}
 
 /* ---------------- Manajemen Operator (patch P3) ----------------
-   Operator disimpan PER HP (localStorage dxo_ops), tidak ikut backup, file kiriman, atau sinkron.
-   PIN operator disimpan sebagai PBKDF2-SHA256 dengan garam acak. PIN admin utama (dxo_pin) tetap dipakai.
+   Peran berasal dari Tim Panitia (akun Google); lihat gApply().
    Izin diperiksa di save(): setiap perubahan data dibandingkan per item (memakai potret Audit Log);
    bila ada perubahan di luar wewenang peran, seluruh perubahan dibatalkan. Ini pembatasan di perangkat,
    bukan keamanan setara server. */
-var OPS={cur:null,fail:0,until:0,ITER:60000};
+var OPS={cur:null};
 var OP_ROLES={skor:{n:'Operator Skor',d:'Input skor, koreksi skor, panggil dan pindah meja pada meja/grup yang ditugaskan.'},peserta:{n:'Operator Peserta',d:'Tambah dan ubah peserta, check-in, catat pembayaran. Tidak bisa mengubah hasil pertandingan.'},wasit:{n:'Wasit',d:'Melihat penugasan meja dan melaporkan hasil pertandingan di meja yang ditugaskan.'}};
 /* jenis perubahan (dari Audit Log) yang boleh per peran */
 var OP_ALLOW={skor:{denda:1,skor_input:1,skor_ubah:1,hasil_batal:1,panggil_meja:1,meja_ubah:1},peserta:{peserta_tambah:1,peserta_ubah:1,checkin:1,pembayaran:1,antrean_ubah:1},wasit:{denda:1,skor_input:1,panggil_meja:1}};
 /* aksi tombol (DX) yang boleh per peran; aksi lain yang dibungkus guard() hanya untuk admin */
 var OP_ACT={skor:{callAll:1},peserta:{addPart:1,bulk:1,importFile:1,scan:1,unwait:1,unwaitAll:1},wasit:{}};
-function opList(){try{return JSON.parse(localStorage.getItem('dxo_ops')||'[]')||[];}catch(e){return [];}}
-function opSave(L){localStorage.setItem('dxo_ops',JSON.stringify(L));}
-function opHex(b){return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
-async function opHash(pin,salt,alg){if(alg!=='sha'){try{if(window.crypto&&crypto.subtle){var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(pin)),'PBKDF2',false,['deriveBits']);
-  var bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:OPS.ITER},k,256);return {alg:'pbkdf2',h:opHex(bits)};}}catch(e){}}
- return {alg:'sha',h:await pinHash('op|'+salt+'|'+pin)};}
-function opSalt(){var a=new Uint8Array(16);crypto.getRandomValues(a);return opHex(a.buffer);}
-function opRange(s){var out=[];String(s||'').split(/[,\s]+/).forEach(function(p){var m=p.match(/^(\d+)(?:-(\d+))?$/);if(!m)return;var a=+m[1],b=m[2]?+m[2]:a;for(var i=Math.min(a,b);i<=Math.max(a,b)&&out.length<500;i++)if(out.indexOf(i)<0)out.push(i);});return out.sort(function(a,b){return a-b;});}
 function opRangeText(L){if(!L||!L.length)return '';var r=[],s=L[0],p=L[0];for(var i=1;i<=L.length;i++){if(L[i]===p+1){p=L[i];continue;}r.push(s===p?String(s):s+'–'+p);s=p=L[i];}return r.join(', ');}
 function opScope(o){if(o.role==='peserta')return 'registrasi, check-in, pembayaran';var a=[];if(o.tables&&o.tables.length)a.push('Meja '+opRangeText(o.tables));if(o.groups&&o.groups.length)a.push('Grup '+o.groups.join(', '));return a.length?a.join(' · '):'Semua meja';}
-function isAdmin(){if(OPS.cur)return false;if(UNLOCKED)return true;var g=gMode();if(g)return g==='admin';return !pinSet();}
+function isAdmin(){if(OPS.cur)return false;var g=gMode();return !g||g==='admin';}
 function opDeny(k){if(!OPS.cur)return false;if((OP_ACT[OPS.cur.role]||{})[k])return false;toast('🚫 '+OP_ROLES[OPS.cur.role].n+' tidak berwenang untuk aksi ini.',3500,true);return true;}
 /* periksa perubahan data terhadap wewenang operator; mengembalikan alasan penolakan atau null */
 function opCheck(){var o=OPS.cur;if(!o)return null;if(!AUD.prev)return null;var A=AUD.prev,B=audSnap(db),allow=OP_ALLOW[o.role]||{},bad=null;
@@ -816,42 +807,7 @@ function opCheck(){var o=OPS.cur;if(!o)return null;if(!AUD.prev)return null;var 
   return false;});
  return bad;}
 function opDenied(why){var m='🚫 Tidak disimpan: '+why+' tidak termasuk wewenang '+OP_ROLES[OPS.cur.role].n+'.';toast(m,5000,true);toast.lockUntil=Date.now()+1500;setTimeout(function(){var y=window.scrollY;render();window.scrollTo(0,y);},50);}
-function opBanner(){var o=OPS.cur;if(!o)return '';return '<div class="ldp" style="margin-bottom:12px;padding:8px 12px"><b>👤 '+esc(o.name)+'</b> · '+esc(OP_ROLES[o.role].n)+'<br><span class="mut" style="font-size:12.5px">Tugas: '+esc(opScope(o))+'. Ketuk ikon kunci untuk keluar atau ganti PIN.</span></div>';}
-function opLock(){return Date.now()<OPS.until?Math.ceil((OPS.until-Date.now())/1000):0;}
-function opFail(){OPS.fail++;try{navigator.vibrate&&navigator.vibrate(200);}catch(e){}if(OPS.fail>=5){OPS.until=Date.now()+30000;OPS.fail=0;toast('PIN salah 5×. Coba lagi dalam 30 detik.',4000);}else toast('PIN salah.');}
-function adminLogin(){if(opLock()){toast('Tunggu '+opLock()+' detik.');return;}askPin('🔓 Masukkan PIN admin',async function(v){if(!v)return;if(await pinHash(v)===localStorage.getItem('dxo_pin')){OPS.fail=0;OPS.cur=null;UNLOCKED=true;lockUI();render();toast('🔓 Mode admin');}else opFail();});}
-function opLogin(o){if(opLock()){toast('Tunggu '+opLock()+' detik.');return;}askPin('PIN '+esc(o.name),async function(v){if(!v)return;var L=opList(),x=L.find(function(y){return y.id===o.id;});if(!x||!x.active){toast('Operator tidak aktif.');return;}
-  var H=await opHash(v,x.salt,x.alg);if(H.h===x.pinH){OPS.fail=0;UNLOCKED=false;OPS.cur=x;x.lastAt=Date.now();opSave(L);lockUI();if(V==='ops'||V==='audit')setView(cur()?'jadwal':'home');else render();audEvent('operator_masuk',x.name+' masuk sebagai '+OP_ROLES[x.role].n,{module:'operator'});toast('👤 Masuk: '+x.name+' · '+OP_ROLES[x.role].n,3500);}else opFail();});}
-function opMenu(){var o=OPS.cur;dialog('<h3 style="margin:0 0 6px">'+esc(o.name)+'</h3><p class="mut" style="margin-top:0">'+esc(OP_ROLES[o.role].n)+' · '+esc(opScope(o))+'</p><div style="display:grid;gap:8px"><button data-a="out">🔒 Keluar (kunci)</button><button class="sec" data-a="pin">Ganti PIN saya</button><button class="ghost" data-a="">Batal</button></div>',
- function(b,close){[].forEach.call(b.querySelectorAll('[data-a]'),function(x){x.onclick=function(){close();if(x.dataset.a==='out'){audEvent('operator_keluar',o.name+' keluar',{module:'operator'});OPS.cur=null;lockUI();render();toast('🔒 Terkunci — mode lihat');}else if(x.dataset.a==='pin')opSelfPin();};});});}
-function opSelfPin(){var o=OPS.cur;askPin('PIN lama',async function(v){var L=opList(),x=L.find(function(y){return y.id===o.id;});if(!x||(await opHash(v,x.salt,x.alg)).h!==x.pinH){opFail();return;}
- askPin('PIN baru (4–8 angka)',function(a){if(!/^\d{4,8}$/.test(a)){toast('PIN harus 4–8 angka.');return;}askPin('Ulangi PIN baru',async function(b2){if(a!==b2){toast('PIN tidak sama.');return;}var s=opSalt(),H=await opHash(a,s);x.salt=s;x.alg=H.alg;x.pinH=H.h;x.pinAt=Date.now();opSave(L);OPS.cur=x;audEvent('operator_pin','PIN '+x.name+' diganti oleh operator sendiri',{module:'operator'});toast('✓ PIN diganti');});});});}
-function vOps(){var back='<button class="ghost" style="margin-bottom:10px" onclick="DX.go(\'lain\')">← Lainnya</button>';
- if(!pinSet())return back+'<div class="card empty"><b>Pasang PIN admin dulu</b>Operator hanya bisa dibuat setelah PIN admin utama dipasang, supaya HP bisa dikunci.<div style="margin-top:12px"><button onclick="DX.pinSetup()">Pasang PIN admin</button></div></div>';
- if(!isAdmin())return back+'<div class="card empty"><b>🔒 Hanya admin utama</b>Pengelolaan operator membutuhkan PIN admin utama.<div style="margin-top:12px"><button onclick="DX.lockTap()">Masuk</button></div></div>';
- var L=opList();
- return back+'<div class="card"><h2>Operator di HP ini</h2><p class="mut" style="margin-top:0">Operator masuk dengan PIN masing-masing tanpa mengetahui PIN admin. Daftar ini hanya tersimpan di HP ini dan tidak ikut backup atau sinkron. Setiap tindakan operator tercatat dengan namanya di Riwayat aktivitas.</p>'+
-  (L.length?'<div class="list">'+L.map(function(o){return '<div class="it" style="align-items:flex-start"><div class="nm grow" style="min-width:0"><b>'+esc(o.name)+(o.active?'':' <span class="pill wo">nonaktif</span>')+'</b><span class="mut" style="font-size:12px">'+esc(OP_ROLES[o.role].n)+' · '+esc(opScope(o))+(o.lastAt?' · terakhir masuk '+audTime(o.lastAt).slice(0,16):'')+'</span></div><button class="sm sec" data-ope="'+esc(o.id)+'">Ubah</button></div>';}).join('')+'</div>':'<p class="mut">Belum ada operator.</p>')+
-  '<button style="width:100%;margin-top:10px" id="opAdd">+ Tambah operator</button></div>'+
-  '<div class="card"><h2>Peran</h2>'+Object.keys(OP_ROLES).map(function(k){return '<p style="margin:6px 0"><b>'+OP_ROLES[k].n+'</b><br><span class="mut">'+OP_ROLES[k].d+'</span></p>';}).join('')+'<p style="margin:6px 0"><b>Admin utama</b><br><span class="mut">Semua fitur, termasuk pengaturan, backup/restore, Riwayat aktivitas, dan pengelolaan operator.</span></p><p style="margin:6px 0"><b>Publik</b><br><span class="mut">Mode lihat saat HP terkunci, atau link klasemen publik. Tidak bisa mengubah data.</span></p><p class="leg">Pembatasan ini berjalan di HP, bukan di server. Orang yang menguasai HP dan paham alat developer browser tetap bisa melewatinya.</p></div>';}
-function opForm(o){var isNew=!o;o=o||{name:'',role:'skor',tables:[],groups:[],active:true};
- dialog('<h3 style="margin:0 0 8px">'+(isNew?'Tambah operator':'Ubah operator')+'</h3><label>Nama</label><input id="opN" value="'+esc(o.name)+'" maxlength="40"><label>Peran</label><select id="opR">'+Object.keys(OP_ROLES).map(function(k){return '<option value="'+k+'"'+(o.role===k?' selected':'')+'>'+OP_ROLES[k].n+'</option>';}).join('')+'</select>'+
-  '<label>Meja yang ditugaskan</label><input id="opT" placeholder="mis. 1-5, 8 (kosong = semua)" value="'+esc(opRangeText(o.tables))+'"><label>Grup yang ditugaskan</label><input id="opG" placeholder="mis. A, B (kosong = semua)" value="'+esc((o.groups||[]).join(', '))+'">'+
-  (isNew?'<label>PIN operator (4–8 angka)</label><input id="opP" type="password" inputmode="numeric" maxlength="8" autocomplete="off">':'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="opA" type="checkbox" style="width:22px;min-height:22px"'+(o.active?' checked':'')+'> Aktif</label>')+
-  '<p class="leg">Penugasan meja/grup berlaku untuk Operator Skor dan Wasit.</p><div style="display:grid;gap:8px;margin-top:10px"><button data-s>Simpan</button>'+(isNew?'':'<button class="sec" data-p>Atur ulang PIN</button><button class="ghost" data-h>Lihat riwayat aktivitasnya</button>')+'<button class="ghost" data-c>Batal</button></div>',
-  function(b,close){b.querySelector('[data-c]').onclick=close;
-   b.querySelector('[data-s]').onclick=async function(){if(!isAdmin()){toast('Hanya admin utama.');return;}var n=$('opN').value.trim();if(!n){toast('Nama wajib diisi.');return;}var L=opList();
-    if(L.some(function(x){return x.name.toLowerCase()===n.toLowerCase()&&x.id!==o.id;})){toast('Nama sudah dipakai.');return;}
-    var rec={name:n,role:$('opR').value,tables:opRange($('opT').value),groups:$('opG').value.split(/[,\s]+/).map(function(x){return x.trim().toUpperCase();}).filter(Boolean)};
-    if(isNew){var p=$('opP').value.trim();if(!/^\d{4,8}$/.test(p)){toast('PIN harus 4–8 angka.');return;}if(await pinHash(p)===localStorage.getItem('dxo_pin')){toast('PIN operator tidak boleh sama dengan PIN admin.');return;}
-     var s=opSalt(),H=await opHash(p,s);Object.assign(rec,{id:'op'+uid(),active:true,salt:s,alg:H.alg,pinH:H.h,created:Date.now(),pinAt:Date.now()});L.push(rec);opSave(L);
-     audEvent('operator_tambah','Operator ditambah: '+n+' · '+OP_ROLES[rec.role].n+' · '+opScope(rec),{module:'operator'});}
-    else{var x=L.find(function(y){return y.id===o.id;});var before=JSON.stringify({role:x.role,tables:x.tables,groups:x.groups,active:x.active,name:x.name});Object.assign(x,rec);x.active=$('opA').checked;x.updated=Date.now();opSave(L);
-     audEvent('operator_ubah','Operator diubah: '+x.name+' · '+OP_ROLES[x.role].n+' · '+opScope(x)+(x.active?'':' · NONAKTIF')+' (sebelumnya '+before+')',{module:'operator'});}
-    close();render();toast('✓ Operator disimpan');};
-   var pb=b.querySelector('[data-p]');if(pb)pb.onclick=function(){close();askPin('PIN baru untuk '+esc(o.name),function(a){if(!/^\d{4,8}$/.test(a)){toast('PIN harus 4–8 angka.');return;}askPin('Ulangi PIN baru',async function(b2){if(a!==b2){toast('PIN tidak sama.');return;}if(!isAdmin())return;var L=opList(),x=L.find(function(y){return y.id===o.id;}),s=opSalt(),H=await opHash(a,s);x.salt=s;x.alg=H.alg;x.pinH=H.h;x.pinAt=Date.now();opSave(L);audEvent('operator_pin','PIN '+x.name+' diatur ulang oleh admin',{module:'operator'});toast('✓ PIN diatur ulang');});});};
-   var hb=b.querySelector('[data-h]');if(hb)hb.onclick=function(){close();AUDV.f={q:o.name.toLowerCase(),from:'',to:'',u:'',type:'',tid:'',src:''};AUDV.all=null;setView('audit');};});}
-function opBind(){if(V!=='ops')return;var a=$('opAdd');if(a)a.onclick=function(){opForm(null);};[].forEach.call(document.querySelectorAll('[data-ope]'),function(b){b.onclick=function(){opForm(opList().find(function(x){return x.id===b.dataset.ope;}));};});}
+function opBanner(){var o=OPS.cur;if(!o)return '';return '<div class="ldp" style="margin-bottom:12px;padding:8px 12px"><b>👤 '+esc(o.name)+'</b> · '+esc(OP_ROLES[o.role].n)+'<br><span class="mut" style="font-size:12.5px">Tugas: '+esc(opScope(o))+'. Ketuk ikon akun di kanan atas untuk ganti akun.</span></div>';}
 
 /* ---------------- Undo aman (patch P4a) ----------------
    Setiap langkah Undo hanya menyimpan item yang berubah oleh aksi itu (sebelum & sesudah).
@@ -958,7 +914,7 @@ async function safeSnapT(reason,note){var id=null;try{id=await Promise.race([saf
  if(id)return true;return await confirmBox('Salinan pengaman tidak bisa dibuat di HP ini (penyimpanan penuh atau tidak didukung). Tetap lanjutkan tanpa salinan pengaman?','Tetap lanjutkan');}
 /* pemeriksaan isi backup */
 function bkCheck(d,o){var err=[],warn=[],add=function(a,m){if(a.indexOf(m)<0&&a.length<12)a.push(m);};
- if(!d||typeof d!=='object'||!Array.isArray(d.tours)){err.push('Bukan file backup DominoX Offline (daftar turnamen tidak ditemukan).');return {err:err,warn:warn};}
+ if(!d||typeof d!=='object'||!Array.isArray(d.tours)){err.push('Bukan file backup DominoX (daftar turnamen tidak ditemukan).');return {err:err,warn:warn};}
  if(o&&o.v>1)add(warn,'File dibuat oleh versi aplikasi yang lebih baru; sebagian data mungkin tidak dikenali.');
  if(!d.tours.length)add(warn,'Backup tidak berisi turnamen.');
  var tids={};d.tours.forEach(function(t,i){var nm=(t&&t.name)||('Turnamen #'+(i+1));if(!t||typeof t!=='object'||!t.id){add(err,nm+': tidak punya ID.');return;}
@@ -1850,8 +1806,8 @@ function zProg(t,z){var gs=zGroups(t,z),gm=(t.matches||[]).filter(function(m){re
 function zoneBanner(t){var z=myZ(t);if(z==null)return '';var Pz=zProg(t,z);
  return '<div class="ldp" style="margin-bottom:12px"><div class="row"><b class="grow">🗺️ Admin '+esc(zName(t,z))+'</b><span class="pill">'+Pz.done+'/'+Pz.tot+' partai grup</span></div><p class="mut" style="margin:4px 0 8px">Perangkat ini hanya mengurus '+esc(zName(t,z))+' sampai juara zona.'+(syOn(t)?'':' Kirim hasil ke admin utama secara berkala.')+'</p>'+(syOn(t)?'<div data-systat style="font-weight:800;margin-bottom:8px">'+syStatHTML(t)+'</div>':'')+'<div class="row"><button class="'+(syOn(t)?'ghost':'')+' grow" onclick="DX.sendTour()">📤 Kirim file hasil'+(syOn(t)?' (cadangan)':' ke admin utama')+'</button><button class="ghost" onclick="DX.zoneExit()">Keluar</button></div></div>';}
 function zoneCard(t){if(!isZ(t)||myZ(t)!=null||!(t.matches||[]).length)return '';var Z=zCount(t);
- return '<div class="card"><h2>Kirim ke admin zona</h2><p class="mut" style="margin-top:0">Kirim turnamen ke HP tiap admin zona. HP itu otomatis terkunci ke zonanya.'+(syOn(t)?' Hasil zona masuk otomatis lewat sinkron online.':' Bila ada sinyal, sinkron online menyala otomatis saat Kirim ditekan; tanpa sinyal, hasil diterima lewat <b>Terima hasil zona</b>.')+'</p>'+(syOn(t)?'<div data-systat class="ldp" style="margin-bottom:8px">'+syStatHTML(t)+'</div>':'')+'<div class="list">'+Array.from({length:Z},function(_,z){var Pz=zProg(t,z);
-  return '<div class="it"><div class="nm"><b>'+esc(zName(t,z))+(Pz.champ?' ✓':'')+'</b><span class="mut">Grup '+Pz.done+'/'+Pz.tot+(Pz.ko&&!Pz.champ?' · KO berjalan':'')+(Pz.champ?' · Juara: '+esc(pname(t,Pz.champ)):'')+' · '+(Pz.sync?'update '+new Date(Pz.sync).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'belum ada kiriman')+'</span></div><button class="sm sec adm" onclick="DX.sendZone('+z+')">Kirim</button></div>';}).join('')+'</div><button class="ghost" style="width:100%;margin-top:8px" onclick="DX.recvTour()">📥 Terima hasil zona</button></div>';}
+ return '<div class="card"><h2>'+(syOn(t)?'Sinkron admin zona':'Kirim ke admin zona')+'</h2><p class="mut" style="margin-top:0">'+(syOn(t)?'':'Kirim turnamen ke HP tiap admin zona. HP itu otomatis terkunci ke zonanya.')+(syOn(t)?' Hasil zona masuk otomatis lewat sinkron online.':' Masuk dengan Google supaya hasil zona masuk otomatis; tanpa itu, hasil diterima lewat <b>Terima hasil zona</b>.')+'</p>'+(syOn(t)?'<p class="mut" style="margin-top:0">Daftarkan akun Google tiap admin zona di <b>Tim Panitia</b> dengan peran Admin Zona, lalu minta mereka masuk dengan akun itu.</p>':'')+(syOn(t)?'<div data-systat class="ldp" style="margin-bottom:8px">'+syStatHTML(t)+'</div>':'')+'<div class="list">'+Array.from({length:Z},function(_,z){var Pz=zProg(t,z);
+  return '<div class="it"><div class="nm"><b>'+esc(zName(t,z))+(Pz.champ?' ✓':'')+'</b><span class="mut">Grup '+Pz.done+'/'+Pz.tot+(Pz.ko&&!Pz.champ?' · KO berjalan':'')+(Pz.champ?' · Juara: '+esc(pname(t,Pz.champ)):'')+' · '+(Pz.sync?'update '+new Date(Pz.sync).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'belum ada kiriman')+'</span></div>'+(syOn(t)?'':'<button class="sm sec adm" onclick="DX.sendZone('+z+')">Kirim</button>')+'</div>';}).join('')+'</div>'+(syOn(t)?'':'<button class="ghost" style="width:100%;margin-top:8px" onclick="DX.recvTour()">📥 Terima hasil zona</button>')+'</div>';}
 function zoneDeny(k){var t=cur();if(myZ(t)==null)return false;
  var deny={draw:1,makeSched:1,resetSched:1,splitZ:1,addPart:1,bulk:1,importFile:1,liveDraw:1,saveSet:1,delTour:1,tableSetup:1,setTables:1,unwait:1,unwaitAll:1,addLate:1,koRebuild:1,flyerSetup:1,sponsors:1,makeKOD:1,woAbsent:1};
  if((k==='makeKO'||k==='resetKO'||k==='koEdit')&&koKey(t)==='final')deny[k]=1;
@@ -1864,7 +1820,7 @@ function roundName(size,r){var left=size/Math.pow(2,r-1);if(left===2)return 'Fin
 /* ---------------- Tampilan ---------------- */
 var V='home',F={group:'all',round:'all',st:'all',q:''};
 function setView(v){V=v;[].forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.dataset.v===v);});render();window.scrollTo(0,0);}
-var TITLES={tim:'Tim Panitia',ops:'Operator',live:'Live Center',audit:'Riwayat Aktivitas',rekap:'Rekap Musim',home:'Beranda',peserta:'Peserta',jadwal:'Input Skor',klasemen:'Klasemen',ko:'Bagan Gugur',lain:'Lainnya'};
+var TITLES={tim:'Tim Panitia',live:'Live Center',audit:'Riwayat Aktivitas',rekap:'Rekap Musim',home:'Beranda',peserta:'Peserta',jadwal:'Input Skor',klasemen:'Klasemen',ko:'Bagan Gugur',lain:'Lainnya'};
 function head(){var t=cur();$('pTitle').textContent=TITLES[V]||'DominoX';var hs=$('hSub');hs.textContent=t?(t.org?t.org+' · ':'')+t.name:'Turnamen domino';hs.style.display='';requestAnimationFrame(function(){if(hs.clientWidth<48&&hs.scrollWidth>hs.clientWidth)hs.style.display='none';});}
 
 /* ---------------- Logo DOMINOX ---------------- */
@@ -1875,10 +1831,10 @@ function drawDominoIcon(x,cx,cy,h){var k=h/118;x.save();x.translate(cx-37*k,cy-5
  x.lineWidth=3;x.beginPath();x.moveTo(14,59);x.lineTo(60,59);x.stroke();
  x.fillStyle=TC('#781720');PIPA.forEach(function(d){x.beginPath();x.arc(d[0],d[1],d[2],0,7);x.fill();});
  x.fillStyle=TC('#d9a52b');x.beginPath();x.arc(37,59,8,0,7);x.fill();x.restore();}
-/* logo lengkap: ikon + DOMINOX + label OFFLINE. align: 'left' | 'center' | 'right'. kembalikan lebar */
+/* logo lengkap: ikon + DOMINOX + label TURNAMEN. align: 'left' | 'center' | 'right'. kembalikan lebar */
 function drawBrand(x,ax,cy,h,align,alpha,dark){x.save();x.globalAlpha=alpha==null?1:alpha;
  var fs=h*.52,sub=h*.17;x.font='900 '+fs+'px "Barlow Condensed","Arial Narrow",sans-serif';var w1=x.measureText('DOMINO').width,wx=x.measureText('X').width;
- x.font='800 '+sub+'px Inter,sans-serif';var ls=sub*.32,subTxt='OFFLINE',ws=0;for(var i=0;i<subTxt.length;i++)ws+=x.measureText(subTxt[i]).width+ls;ws-=ls;
+ x.font='800 '+sub+'px Inter,sans-serif';var ls=sub*.32,subTxt='TURNAMEN',ws=0;for(var i=0;i<subTxt.length;i++)ws+=x.measureText(subTxt[i]).width+ls;ws-=ls;
  var pad=sub*.5,pw=ws+pad*2,iw=h*74/118,gap=h*.26,tw=Math.max(w1+wx,pw),W=iw+gap+tw,x0=align==='center'?ax-W/2:align==='right'?ax-W:ax;
  drawDominoIcon(x,x0+iw/2,cy,h);
  var tx=x0+iw+gap,by=cy+fs*.08;x.textAlign='left';x.textBaseline='alphabetic';x.font='900 '+fs+'px "Barlow Condensed","Arial Narrow",sans-serif';
@@ -1888,13 +1844,13 @@ function drawBrand(x,ax,cy,h,align,alpha,dark){x.save();x.globalAlpha=alpha==nul
  x.restore();return W;}
 function logoSVG(h){var w=Math.round(h*74/118),pts=PIPA.map(function(d){return '<circle cx="'+d[0]+'" cy="'+d[1]+'" r="'+d[2]+'" fill="'+TC('#781720')+'"/>';}).join('');
  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 74 118" aria-hidden="true"><rect x="3" y="3" width="68" height="112" rx="14" fill="'+TC('#fff8ec')+'" stroke="'+TC('#d9a52b')+'" stroke-width="5"/><line x1="14" y1="59" x2="60" y2="59" stroke="'+TC('#d9a52b')+'" stroke-width="3"/>'+pts+'<circle cx="37" cy="59" r="8" fill="'+TC('#d9a52b')+'"/></svg>';}
-function brandHTML(h){return '<div class="brandmark">'+logoSVG(h)+'<div><div class="bm-t">DOMINO<span>X</span></div><div class="bm-s">OFFLINE</div></div></div>';}
+function brandHTML(h){return '<div class="brandmark">'+logoSVG(h)+'<div><div class="bm-t">DOMINO<span>X</span></div><div class="bm-s">TURNAMEN</div></div></div>';}
 /* panel samping */
 function drawer(){var old=document.getElementById('drawer');if(old){old.remove();return;}
  var d=document.createElement('div');d.id='drawer';d.innerHTML='<div class="dw-bg"></div><aside class="dw"><div class="dw-h">'+brandHTML(56)+'<button class="dw-x" aria-label="Tutup">✕</button></div><div class="dw-b">'+
   '<div class="dw-l">Turnamen · '+esc(orgCurObj().name)+'</div>'+(orgTours().length?orgTours().map(function(t){return '<button class="dw-i'+(t.id===db.cur?' on':'')+'" data-t="'+esc(t.id)+'"><b>'+esc(t.name)+'</b><small>'+esc([t.date,t.parts.length+' pasangan'].filter(Boolean).join(' · '))+'</small></button>';}).join(''):'<p class="mut">Belum ada turnamen.</p>')+
   '<button class="dw-new" data-n>+ Turnamen baru</button><div class="dw-l">Menu</div>'+[['home','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Beranda'],['peserta','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg>Peserta'],['jadwal','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Skor'],['klasemen','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Klasemen'],['ko','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5 2-5h4l-2.5 8"/></svg>Bagan KO'],['lain','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Lainnya']].map(function(x){return '<button class="dw-i" data-v="'+x[0]+'"><b>'+x[1]+'</b></button>';}).join('')+
-  '<div class="dw-f">DominoX Offline · created by Nana</div></div></aside>';
+  '<div class="dw-f">DominoX · created by Nana</div></div></aside>';
  document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add('open');});
  var close=function(){d.classList.remove('open');setTimeout(function(){d.remove();},220);};
  d.querySelector('.dw-bg').onclick=close;d.querySelector('.dw-x').onclick=close;
@@ -1908,19 +1864,19 @@ function switcher(){dialog('<h3 style="margin:0 0 4px">Pilih turnamen</h3><p cla
  b.querySelector('[data-c]').onclick=close;b.querySelector('[data-n]').onclick=function(){close();DX.newTour();};});}
 function needTour(){return '<div class="card empty"><b>Belum ada turnamen dipilih</b>Buat turnamen dulu di menu 🏆 Turnamen.<div style="margin-top:12px"><button onclick="DX.go(\'home\')">Buka Turnamen</button></div></div>';}
 function backupWarn(){var last=+localStorage.getItem(BKEY)||0,days=(Date.now()-last)/864e5,chg=+localStorage.getItem(CKEY)||0,hrs=chg?(Date.now()-chg)/36e5:0;
- if(!db.tours.length)return '';var t=cur(),fin=false;if(t&&chg){var R=t.ko?resolveKO(t):null;fin=!!(R&&R.champ)||(t.format==='league'&&groupStageDone(t)&&(t.matches||[]).length>0);}
+ var t=cur(),fin=false;if(!db.tours.length||onSafe(t))return '';if(t&&chg){var R=t.ko?resolveKO(t):null;fin=!!(R&&R.champ)||(t.format==='league'&&groupStageDone(t)&&(t.matches||[]).length>0);}
  var msg='';if(fin)msg='🏆 Turnamen selesai. Backup sekarang dan kirim filenya ke panitia (WhatsApp / Drive) supaya hasil aman.';
  else if(chg&&hrs>=2)msg='💾 Ada perubahan '+(hrs<24?Math.floor(hrs)+' jam':Math.floor(hrs/24)+' hari')+' terakhir yang belum di-backup.';
  else if(!last&&chg&&hrs>=1)msg='💾 Belum pernah backup. Data hanya tersimpan di perangkat ini.';
  else if(last&&days>=1&&chg)msg='💾 Backup terakhir '+Math.floor(days)+' hari lalu. Data hanya tersimpan di perangkat ini.';
  if(!msg)return '';return '<div class="warn">'+msg+' <a href="#" onclick="DX.backup();return false">Backup sekarang</a></div>';}
 
-function render(){try{thReady(cur());}catch(e){}try{gApply();}catch(e){}head();var t=cur(),h='';
- if(V==='home')h=vHome(t);else if(V==='rekap')h=vRekap();else if(V==='audit')h=vAudit();else if(V==='ops')h=vOps();else if(V==='tim')h=vTim();else if(!t)h=needTour();else if(V==='live')h=vLive(t);
+function render(){try{thReady(cur());}catch(e){}try{gApply();lockUI();}catch(e){}head();var t=cur(),h='';
+ if(V==='home')h=vHome(t);else if(V==='rekap')h=vRekap();else if(V==='audit')h=vAudit();else if(V==='tim')h=vTim();else if(!t)h=needTour();else if(V==='live')h=vLive(t);
  else if(V==='peserta')h=vPeserta(t);else if(V==='jadwal')h=vJadwal(t);else if(V==='klasemen')h=vKlasemen(t);else if(V==='ko')h=vKO(t);else if(V==='rekap')h=vRekap();else h=vLain(t);
  if(V==='lain'&&!t)h=vLain(null);
  if(t&&myZ(t)!=null){if(V==='home')h=vZoneHome(t);else if(V!=='lain')h=zoneBanner(t)+h;}
- if(t&&V!=='ops'&&V!=='audit')h=kfBanner(t)+h;if(OPS.cur&&V!=='ops')h=opBanner()+h;$('view').innerHTML=h;bind();try{audBind();}catch(e){}try{lcBind();}catch(e){}try{opBind();}catch(e){}if(V==='lain'){safeFill();syStatBind();orgBind();}[].forEach.call(document.querySelectorAll('[data-konf]'),function(el){el.onclick=kfDialog;});}
+ if(t&&V!=='audit')h=kfBanner(t)+h;if(OPS.cur)h=opBanner()+h;$('view').innerHTML=h;bind();try{audBind();}catch(e){}try{lcBind();}catch(e){}if(V==='lain'){safeFill();syStatBind();orgBind();}[].forEach.call(document.querySelectorAll('[data-konf]'),function(el){el.onclick=kfDialog;});}
 function vZoneHome(t){var z=myZ(t),gs=zGroups(t,z),Pz=zProg(t,z),h=zoneBanner(t);
  h+='<div class="card"><h2>'+esc(t.name)+'</h2><p class="mut" style="margin-top:0">'+esc(zName(t,z))+' · '+gs.length+' grup · '+t.parts.filter(function(p){return p.zone===z;}).length+' pasangan</p><div class="list">'+gs.map(function(g){var gm=(t.matches||[]).filter(function(m){return m.stage==='group'&&m.group===g;});return '<div class="it"><div class="nm"><b>Grup '+esc(g)+'</b><span class="mut">'+gm.filter(isDone).length+'/'+gm.length+' partai</span></div></div>';}).join('')+'</div>'+
   '<p style="margin:10px 0 0"><b>Bagan zona:</b> '+(Pz.champ?'selesai · Juara '+esc(pname(t,Pz.champ)):Pz.ko?'berjalan ('+koProgK(t,(t.kos||[])[z])+' partai)':'belum dibuat')+'</p>'+
@@ -1964,7 +1920,7 @@ function stepsCard(t){var S=steps(t),cur0=-1;for(var i=0;i<S.length;i++){if(!S[i
  var head=cur0>0?S.slice(0,cur0).map(li).join(''):'',rest=(cur0<0?S:S.slice(cur0)).map(function(x,k){return li(x,cur0<0?k:k+cur0);}).join('');
  return '<div class="card"><div class="row"><h2 class="grow" style="margin:0">Tahapan turnamen</h2><span class="pill'+(all?' ok':'')+'">'+(all?'Selesai 🏆':'Langkah '+(cur0+1)+' dari '+S.length)+'</span></div>'+
   (cur0>0?'<details class="stdone"><summary>'+cur0+' langkah selesai</summary><ol class="steps">'+head+'</ol></details>':'')+'<ol class="steps">'+rest+'</ol></div>';}
-function vHome(t){var h=backupWarn()+(t?ldPanel(t):'');
+function vHome(t){var h=onBanner()+backupWarn()+(t?ldPanel(t):'');
  if(t){var gm=t.matches||[],dn=gm.filter(isDone).length,R=t.ko?resolveKO(t):null;
   h+='<div class="hero"><div class="k">'+esc(t.org||'Turnamen aktif')+'</div><h2>'+esc(t.name)+'</h2><div class="m">'+esc([t.date,t.venue].filter(Boolean).join(' · '))+(t.date||t.venue?' · ':'')+FMT[t.format]+(t.format==='ko'?'':' · '+CYC[t.cycle])+'</div>'+
   '<div class="st"><div><b>'+t.parts.length+'</b><small>Pasangan</small></div><div><b>'+(t.format==='ko'?koProg(t):dn+'/'+gm.length)+'</b><small>'+(t.format==='ko'?'Partai':'Fase grup')+'</small></div><div><b>'+(R&&R.champ?'🏆':(t.ko?'KO':(gm.length?'Grup':'—')))+'</b><small>Tahap</small></div></div></div>';}
@@ -2191,12 +2147,13 @@ function vKO(t){if(t.format==='ko'&&!t.ko)return '<div class="card empty"><b>Bag
  return h+staleBox(t,t.ko,'')+koSection(t,t.ko,'',t.format!=='ko');}
 
 function vLain(t){var all=vLainAll(t),w=all.split('<div class="card"><h2>'),top=w.shift(),G={bagikan:[],data:[],atur:[]},
-  ORD=['Live Center','Komunitas','Bagikan ke grup WA','Technical','ID card','Flyer','Laporan','Layar TV','Rekap','Backup','Sinkron online','Kirim','Terima','Google Drive','Salinan','Riwayat','Suara pemanggil','Wasit','Tema','Tim Panitia','Operator','PIN','Pembaca skor','Mode offline','Tentang'];
- w.forEach(function(c){var tt=c.slice(0,c.indexOf('</h2>')).replace(/<[^>]+>/g,''),k=/Live Center|Bagikan ke grup|Flyer|Laporan|Layar TV|Rekap|Technical|ID card/.test(tt)?'bagikan':/Backup|Kirim|Terima|Google Drive|Sinkron|Riwayat|Salinan/.test(tt)?'data':'atur';
+  ORD=['Live Center','Komunitas','Bagikan ke grup WA','Technical','ID card','Flyer','Laporan','Layar TV','Rekap','Backup','Sinkron online','Undang','Kirim','Terima','Google Drive','Salinan','Riwayat','Tim Panitia','Suara pemanggil','Wasit','Tema','Pembaca skor','Aplikasi di HP','Tentang'];
+ w.forEach(function(c){var tt=c.slice(0,c.indexOf('</h2>')).replace(/<[^>]+>/g,''),k=/Live Center|Bagikan ke grup|Flyer|Laporan|Layar TV|Rekap|Technical|ID card/.test(tt)?'bagikan':/Backup|Kirim|Terima|Google Drive|Sinkron|Riwayat|Salinan|Undang/.test(tt)?'data':'atur';
   var o=ORD.findIndex(function(x){return tt.indexOf(x)>=0;});G[k].push({o:o<0?99:o,h:'<div class="card"><h2>'+c});});
  var ls=F.ls||'bagikan',TABS=[['bagikan','Bagikan & cetak'],['data','Data & backup'],['atur','Pengaturan']];
  return top+'<div class="seg seg3" role="tablist">'+TABS.map(function(x){return '<button role="tab" aria-selected="'+(ls===x[0])+'" class="'+(ls===x[0]?'on':'')+'" data-ls="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'+
-  G[ls].sort(function(a,b){return a.o-b.o;}).map(function(x){return x.h;}).join('');}
+  (function(){var L=G[ls].sort(function(a,b){return a.o-b.o;}),man=function(x){return ls==='data'&&/Backup & Pulihkan|Kirim \/ Terima|Terima dari HP lain|Google Drive|Salinan pengaman/.test(x.h.slice(0,x.h.indexOf('</h2>')));},M=L.filter(man);
+   return L.filter(function(x){return !man(x);}).map(function(x){return x.h;}).join('')+(M.length?'<details class="mansec"'+((F.man==null?!gSess():F.man)?' open':'')+' ontoggle="DX.manT(this.open)"><summary>Cadangan manual <small>'+(gSess()?'tidak wajib — data sudah tersinkron otomatis':'backup file, kirim lewat WA, Google Drive')+'</small></summary>'+M.map(function(x){return x.h;}).join('')+'</details>':'');})();}
 function vLainAll(t){var h=backupWarn();
  if(t){var ws=winners(t);h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.4 1.5-1.4H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r=".8"/><circle cx="10.5" cy="7.5" r=".8"/><circle cx="15.5" cy="8.5" r=".8"/></svg>Flyer & Piagam</h2><p class="mut" style="margin-top:0">Gambar siap kirim ke WA atau dicetak (A4). Isi hadiah, biaya, kontak & penanda tangan dulu.</p><button class="ghost adm" style="width:100%" onclick="DX.flyerSetup()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Atur isi flyer & piagam</button>'+
   '<button class="ghost adm" style="width:100%;margin-top:8px" onclick="DX.sponsors()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l4-4 4 3 3-3 4 1 3 3M7 14l3 3M10 13l3 3M13 12l3 3"/></svg>Logo sponsor ('+((t.sponsors||[]).length)+')</button><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l9 4V6L7 10z"/><path d="M19 9v6"/></svg>Flyer</h3><div class="row"><button class="sec grow" onclick="DX.flyer()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 20h14"/></svg>Bagikan</button><button class="ghost grow" onclick="DX.flyer(\'print\')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6h-3"/><rect x="7" y="14" width="10" height="7"/></svg>Cetak/PDF</button></div>'+
@@ -2211,10 +2168,9 @@ function vLainAll(t){var h=backupWarn();
  if(t)h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Laporan turnamen</h2><p class="mut" style="margin-top:0">Juara, klasemen, semua hasil, bagan, peserta, kas, pelanggaran & tanda tangan — siap cetak A4 / simpan PDF.</p><div class="row"><button class="grow" onclick="DX.report()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6h-3"/><rect x="7" y="14" width="10" height="7"/></svg>Cetak / PDF</button><button class="ghost grow" onclick="DX.report(\'file\')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Unduh .html</button></div></div>';
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5 2-5h4l-2.5 8"/></svg>Rekap pemain & musim</h2><p class="mut" style="margin-top:0">Rekap menang/kalah & gelar lintas turnamen di HP ini, dan klasemen poin musim.</p><button class="sec" style="width:100%" onclick="DX.go(\'rekap\')">Buka rekap</button></div>';
  h+=themeCard();
- h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>PIN admin</h2><p class="mut" style="margin-top:0">'+(pinSet()?'PIN aktif. Tanpa PIN, aplikasi hanya bisa <b>dilihat</b> (skor, klasemen, TV, bagikan) — tidak bisa mengubah data. Ketuk '+(isLocked()?'🔒':'🔓')+' di kanan atas untuk masuk/mengunci.':'Pasang PIN supaya HP yang dipinjam orang lain tidak bisa mengubah skor atau data.')+'</p><button class="sec" style="width:100%" onclick="DX.pinSetup()">'+(pinSet()?'Ganti / hapus PIN':'🔒 Pasang PIN admin')+'</button><p class="leg">Lupa PIN? PIN hanya bisa dihapus dengan PIN lama. Data tetap aman — rutin backup.</p></div>';
- if(t)h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>Kirim / Terima ke HP lain</h2><p class="mut" style="margin-top:0">Kirim turnamen <b>'+esc(t.name)+'</b> sebagai file lewat WA, Bluetooth, atau Quick Share. Panitia lain cukup ketuk <b>Terima</b>. Bisa bolak-balik: hasil dari kedua HP <b>digabung</b>, yang diisi paling akhir dipakai.</p>'+
+ if(t)h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>Kirim / Terima ke HP lain</h2><p class="mut" style="margin-top:0">Kirim turnamen <b>'+esc(t.name)+'</b> sebagai file lewat WA, Bluetooth, atau Quick Share. Hanya diperlukan bila di lokasi tidak ada internet sama sekali. Hasil dari kedua HP <b>digabung</b>.</p>'+
   '<div class="row"><button class="grow" onclick="DX.sendTour()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 20h14"/></svg>Kirim turnamen ini</button><button class="sec grow" onclick="DX.recvTour()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Terima dari file</button></div>'+
-  '<p class="leg">Tips 2 operator: bagi tugas per grup/meja. Setiap selesai beberapa partai, saling kirim file lalu Terima. Hasil yang sama-sama diisi akan memakai yang paling baru.</p></div>';
+  '</div>';
  else h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>Terima dari HP lain</h2><button class="sec" style="width:100%" onclick="DX.recvTour()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Terima turnamen dari file</button></div>';
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live Center</h2><p class="mut" style="margin-top:0">Pantau semua meja dalam satu halaman: partai berjalan, menunggu, selesai, terlambat, antrean, dan progres turnamen.</p><button class="sec" style="width:100%" onclick="DX.go(\'live\')">Buka Live Center</button></div>';
  h+=gdCard();
@@ -2222,16 +2178,15 @@ function vLainAll(t){var h=backupWarn();
  if(t)h+=dnCard(t);
  h+=safeCard();
  h+=syStatCard();
- h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 11l2 2 3-4"/></svg>Operator & hak akses</h2><p class="mut" style="margin-top:0">Buat akun petugas (operator skor, operator peserta, wasit) dengan PIN masing-masing, tanpa membagikan PIN admin.</p><button class="sec" style="width:100%" onclick="DX.go(\'ops\')">Kelola operator</button></div>';
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Riwayat aktivitas</h2><p class="mut" style="margin-top:0">Siapa mengubah apa dan kapan: skor, meja, peserta, jadwal, backup, dan sinkron. Hanya untuk admin.</p><button class="sec" style="width:100%" onclick="DX.go(\'audit\')">Buka riwayat</button></div>';
- h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>Backup & Pulihkan</h2><p class="mut">Semua data hanya ada di perangkat ini. Backup rutin ke file, simpan di Google Drive atau kirim ke WA sendiri.</p>'+
+ h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>Backup & Pulihkan</h2><p class="mut">Simpan semua turnamen di HP ini ke satu file. Turnamen yang sudah tersinkron tetap aman tanpa ini; komunitas, Rekap Musim, dan riwayat belum online, jadi backup sesekali masih berguna.</p>'+
   '<div class="row"><button class="grow" onclick="DX.backup()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Backup semua</button><button class="sec grow" onclick="DX.restorePick()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 20h14"/></svg>Pulihkan dari file</button></div><input id="rFile" type="file" accept=".json,application/json" style="display:none"></div>';
  if(t){h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 20h14"/></svg>Bagikan ke grup WA</h2><button class="sec" style="width:100%;margin-bottom:8px" onclick="DX.shareDraw()">Gambar hasil drawing</button><button class="sec" style="width:100%;margin-bottom:8px" onclick="DX.shareSched()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Gambar jadwal (belum main)</button><div class="row"><button class="sec grow" onclick="DX.shareSt()"'+(t.format==='ko'?' style="display:none"':'')+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Gambar klasemen</button>'+(t.format!=='league'?'<button class="sec grow" onclick="DX.shareKO()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5 2-5h4l-2.5 8"/></svg>Gambar bagan</button>':'')+'</div>'+
   '<div class="row" style="margin-top:8px"><button class="ghost grow" onclick="DX.copySt()">'+(t.format==='ko'?'Salin hasil (teks)':'Salin klasemen (teks)')+'</button><button class="ghost grow" onclick="DX.copySched()">Salin jadwal belum main</button></div></div>';}
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Pembaca skor dari foto</h2><p class="mut" style="margin-top:0">Tombol <b>📸 Foto</b> di setiap pertandingan membaca angka dari screenshot aplikasi penghitung skor atau foto kertas skor, lalu Anda pilih angka yang benar.</p><p class="mut">Status: '+(localStorage.getItem('dxo_ocr_ready')?'✅ siap dipakai tanpa sinyal':'⬇️ belum diunduh (±4 MB, butuh internet sekali)')+'</p><button id="ocrPrepBtn" class="sec" style="width:100%" onclick="DX.ocrPrepare()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'+(localStorage.getItem('dxo_ocr_ready')?'Uji pembaca skor':'Siapkan pembaca skor sekarang')+'</button></div>';
  h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/></svg>Layar TV / Proyektor</h2><p class="mut" style="margin-top:0">Tampilan besar yang berganti otomatis: meja yang sedang main, hasil terbaru, klasemen, bagan & juara.</p><div class="row"><button class="grow" onclick="DX.tv(false)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/></svg>Tampilkan di layar ini</button><button class="sec grow" onclick="DX.tv(true)">🪟 Buka di jendela baru</button></div><p class="leg">Laptop + TV (HDMI): buka di jendela baru, geser ke layar TV, tekan ⛶. Skor yang diisi di jendela utama langsung muncul di TV. HP: pakai Screen Mirroring/Cast ke TV.</p>'+(t?'<h3>Pengumuman di layar TV</h3><textarea id="annT" style="min-height:80px" placeholder="Contoh: Technical meeting pukul 12.30 di panggung utama">'+esc((t.ann&&t.ann.text)||'')+'</textarea><div class="row" style="margin-top:8px"><button class="grow adm" onclick="DX.annSave(true)">Tampilkan di TV</button>'+(t.ann&&t.ann.on?'<button class="ghost adm" onclick="DX.annSave(false)">Sembunyikan</button>':'')+'</div>'+(t.ann&&t.ann.on?'<p class="leg">Sedang tampil di TV sebagai slide pertama dan teks berjalan.</p>':''):'')+'</div>';
- h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Mode offline</h2><div id="swStat" class="mut">'+swText()+'</div>'+(PWA.prompt?'<button style="width:100%;margin-top:10px" onclick="DX.install()">📲 Pasang aplikasi di HP</button>':'')+(PWA.update?'<button style="width:100%;margin-top:10px" onclick="DX.update()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>Versi baru tersedia — muat ulang</button>':'')+'<p class="mut" style="margin-bottom:0">'+(PWA.standalone?'Aplikasi sudah terpasang.':'Bisa juga lewat menu ⋮ Chrome → <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>.')+'</p></div>';
- h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Tentang</h2><p class="mut">DominoX Offline'+(PWA.ver?' v'+PWA.ver:'')+' · created by Nana · tanpa server, tanpa login. Turnamen: '+db.tours.length+'. Ukuran data ±'+Math.round((localStorage.getItem(KEY)||'').length/1024)+' KB.</p>'+(((localStorage.getItem(KEY)||'').length>3500*1024)?'<div class="warn" style="margin:8px 0 0">⚠️ Data mendekati batas penyimpanan browser (±5 MB). Backup, lalu hapus turnamen lama atau logo sponsor yang tidak dipakai.</div>':'')+'</div>';
+ h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Aplikasi di HP</h2><div id="swStat" class="mut">'+swText()+'</div>'+(PWA.prompt?'<button style="width:100%;margin-top:10px" onclick="DX.install()">📲 Pasang aplikasi di HP</button>':'')+(PWA.update?'<button style="width:100%;margin-top:10px" onclick="DX.update()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>Versi baru tersedia — muat ulang</button>':'')+'<p class="mut" style="margin-bottom:0">'+(PWA.standalone?'Aplikasi sudah terpasang.':'Bisa juga lewat menu ⋮ Chrome → <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>.')+'</p></div>';
+ h+='<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Tentang</h2><p class="mut">DominoX'+(PWA.ver?' v'+PWA.ver:'')+' · created by Nana<br>Turnamen tersinkron online lewat akun Google, dan tetap bisa dipakai saat tidak ada sinyal.<br>Turnamen di HP ini: '+db.tours.length+'. Ukuran data ±'+Math.round((localStorage.getItem(KEY)||'').length/1024)+' KB.<br><a href="privasi.html" target="_blank" rel="noopener">Kebijakan Privasi</a></p>'+(((localStorage.getItem(KEY)||'').length>3500*1024)?'<div class="warn" style="margin:8px 0 0">⚠️ Data mendekati batas penyimpanan browser (±5 MB). Backup, lalu hapus turnamen lama atau logo sponsor yang tidak dipakai.</div>':'')+'</div>';
  return h;}
 
 
@@ -2526,7 +2481,7 @@ var DX=window.DX={
   function(b,close){b.querySelector('[data-c]').onclick=close;var fx=function(){var g=$('nF').value;$('nGx').style.display=g==='gko'?'':'none';$('nC').parentNode&&($('nC').style.display=g==='ko'?'none':'');var lb=$('nC').previousElementSibling;if(lb)lb.style.display=g==='ko'?'none':'';};$('nF').onchange=fx;fx();bnBind('n');$('nP').onchange=function(){$('nBnX').style.display=$('nP').checked?'':'none';};
    b.querySelector('[data-s]').onclick=function(){var n=$('nN').value.trim();if(!n){toast('Nama wajib diisi.');return;}
    var t={id:uid(),name:n,date:new Date().toISOString().slice(0,10),venue:'',org:'',format:$('nF').value,cycle:$('nC').value,pts:'3-1-0',groups:Math.max(1,Math.min(512,+$('nG').value||2)),qual:Math.max(1,Math.min(8,+$('nQ').value||2)),pratama:$('nF').value==='gko'&&$('nP').checked,bn:bnRead('n')||undefined,third:true,koSets:'1',parts:[],matches:[],ko:null,created:Date.now()};
-   db.tours.unshift(t);db.cur=t.id;save();close();setView('home');toast('✓ Turnamen dibuat. Mulai dari langkah 1: flyer.',3500);};setTimeout(function(){var n=$('nN');if(n)n.focus();},50);});},
+   db.tours.unshift(t);db.cur=t.id;gApply();save();close();setView('home');toast('✓ Turnamen dibuat. Mulai dari langkah 1: flyer.',3500);acSync();};setTimeout(function(){var n=$('nN');if(n)n.focus();},50);});},
  saveSet:function(){var t=cur();var n=$('sName').value.trim();if(!n){toast('Nama wajib diisi.');return;}
   t.name=n;t.date=$('sDate').value;t.venue=$('sVenue').value.trim();t.org=$('sOrg').value.trim();t.pts=$('sPts').value;t.third=$('sThird').checked;if($('sPrat'))t.pratama=$('sPrat').checked;if(t.pratama&&$('sBnS')){var bn=bnRead('s');if(!bn){toast('Isi dua nama bagan yang berbeda.');return;}t.bn=bn;}if($('sZq'))t.zq=+$('sZq').value;if($('sZNames'))t.zoneNames=$('sZNames').value.split(',').map(function(x){return x.trim();});if($('sLimit'))t.timeLimit=Math.min(180,Math.max(0,+$('sLimit').value||0));if($('sKoSets'))t.koSets=$('sKoSets').value;if($('sOr')){var orx=$('sOr').checked;if(orx||t.orado)t.orado={on:orx,f5:!!($('sOrF5')&&$('sOrF5').checked)};if(orx&&t.format!=='league')t.koSets='bo3';}t.tables=Math.min(300,Math.max(0,+$('sTables').value||0));if($('sImg'))t.imgStyle=$('sImg').value;t.autoCall=$('sAuto').value==='1';
   var o0=[t.format,t.groups,t.zones].join('|');if(!hasSched(t)){t.format=$('sFormat').value;t.cycle=$('sCycle').value;t.groups=Math.min(isZ(t)?64:512,Math.max(1,+$('sGroups').value||2));if($('sZoneSel')&&t.format==='gko')t.zones=+$('sZoneSel').value||0;else if($('sZones'))t.zones=Math.min(32,Math.max(2,+$('sZones').value||2));if(!isZ(t))t.parts.forEach(function(p){if(t.format!=='zona')p.zone=p.zone;});if(t.format==='league')t.parts.forEach(function(p){p.group=null;});}
@@ -2571,7 +2526,7 @@ var DX=window.DX={
   dl(blob,name);done();toast('✓ File backup diunduh');},
  restorePick:function(){var f=$('rFile');f.value='';f.onchange=function(){var file=f.files[0];if(!file)return;var rd=new FileReader();rd.onload=async function(){try{await restoreObj(JSON.parse(rd.result));}catch(e){alert('Gagal memulihkan: '+e.message);}};rd.readAsText(file);};f.click();},
  __restoreOld:function(){var f=$('rFile');f.value='';f.onchange=function(){var file=f.files[0];if(!file)return;var rd=new FileReader();rd.onload=async function(){try{var o=JSON.parse(rd.result),d=o&&o.db;
-   if(!d||!Array.isArray(d.tours))throw new Error('Bukan file backup DominoX Offline.');
+   if(!d||!Array.isArray(d.tours))throw new Error('Bukan file backup DominoX.');
    var mode=await new Promise(function(res){dialog('<h3 style="margin:0 0 8px">Pulihkan '+d.tours.length+' turnamen</h3><p class="mut">Dari backup '+esc(String(o.at||'').slice(0,16).replace('T',' '))+'.</p><div style="display:grid;gap:8px"><button data-m="merge">Gabungkan (turnamen sama ditimpa)</button><button class="danger" data-m="replace">Ganti semua data di perangkat ini</button><button class="ghost" data-m="">Batal</button></div>',
     function(b,close){[].forEach.call(b.querySelectorAll('[data-m]'),function(x){x.onclick=function(){close();res(x.dataset.m);};});});});
    if(!mode)return;
@@ -2869,9 +2824,9 @@ function shareImg(c,base){c.toBlob(function(blob){var name=base+'-'+Date.now()+'
 
 /* ---------------- Mode offline (service worker) ---------------- */
 var PWA={sw:'none',prompt:null,update:false,standalone:(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,waiting:null};
-function swText(){if(!WEB)return '⚠️ Dibuka langsung dari file di HP. Mode offline, pemasangan aplikasi & Google Drive hanya aktif bila dibuka dari situs (https).';
+function swText(){if(!WEB)return '⚠️ Dibuka langsung dari file di HP. Pemakaian tanpa sinyal, pemasangan aplikasi & Google Drive hanya aktif bila dibuka dari situs (https).';
  if(!('serviceWorker' in navigator))return '⚠️ Browser ini tidak mendukung mode offline.';
- return {none:'⏳ Menyiapkan mode offline…',ready:'✅ Siap offline — aplikasi bisa dibuka tanpa sinyal.',err:'⚠️ Mode offline gagal disiapkan. Muat ulang saat ada sinyal.'}[PWA.sw]||'';}
+ return {none:'⏳ Menyiapkan pemakaian tanpa sinyal…',ready:'✅ Aplikasi tetap bisa dibuka tanpa sinyal.',err:'⚠️ Pemakaian tanpa sinyal gagal disiapkan. Muat ulang saat ada sinyal.'}[PWA.sw]||'';}
 /* Pita "Versi baru tersedia" — muncul otomatis, tidak memuat ulang paksa */
 function updBar(){if(document.getElementById('updBar'))return;var el=document.createElement('div');el.id='updBar';el.className='upd-bar';el.setAttribute('role','status');
  el.innerHTML='<span>✨ Versi baru DominoX tersedia</span><button type="button" class="sm upd-go">Muat ulang</button><button type="button" class="upd-x" aria-label="Nanti saja">✕</button>';
@@ -3009,7 +2964,7 @@ DX.__flyer=drawFlyer;DX.__cert=drawCert;DX.__win=winners;
 
 /* ---------------- Pulihkan dari objek backup ---------------- */
 async function restoreObj(o){var d=o&&o.db;if(o&&o.tour)d={tours:[o.tour]};
- if(!d||!Array.isArray(d.tours))throw new Error('Bukan file backup DominoX Offline.');
+ if(!d||!Array.isArray(d.tours))throw new Error('Bukan file backup DominoX.');
  var chk=bkCheck(d,o);if(chk.err.length){bkErr(chk);return false;}
  var mode=await new Promise(function(res){dialog('<h3 style="margin:0 0 8px">Pulihkan '+d.tours.length+' turnamen</h3><p class="mut">Dari backup '+esc(String(o.at||'').slice(0,16).replace('T',' '))+'. Data di HP ini disimpan dulu sebagai salinan pengaman.</p>'+bkSumHTML(d,chk)+'<div style="display:grid;gap:8px"><button data-m="merge">Gabungkan (turnamen sama ditimpa)</button><button class="danger" data-m="replace">Ganti semua data di perangkat ini</button><button class="ghost" data-m="">Batal</button></div>',
   function(b,close){[].forEach.call(b.querySelectorAll('[data-m]'),function(x){x.onclick=function(){close();res(x.dataset.m);};});});});
@@ -3101,7 +3056,7 @@ function mergeTour(L,R){var st={newRes:0,upd:0,parts:0,note:[]};
  if(st.konf)st.note.push(st.konf+' konflik skor — nilai di HP ini dipertahankan. Buka peringatan ⚠ untuk memilih.');return st;}
 DX.sendTour=function(){var t=cur();if(!t)return;var fz=myZ(t),data=JSON.stringify({app:'dominox-offline',type:'tour',v:1,at:new Date().toISOString(),fromZone:fz,tour:t}),name='dominox-'+slug(t.name)+(fz!=null?'-hasil-'+slug(zName(t,fz)):'')+'-'+stamp()+'.json',blob=new Blob([data],{type:'application/json'}),file;
  try{file=new File([blob],name,{type:'application/json'});}catch(e){}
- if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:t.name,text:'Data turnamen '+t.name+' (DominoX Offline). Buka DominoX → Lainnya → Terima dari file.'}).then(function(){toast('✓ Terkirim');}).catch(function(e){if(e&&e.name==='AbortError')return;dl(blob,name);toast('File diunduh. Kirim lewat WA/Bluetooth dari folder Download.',4500);});return;}
+ if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:t.name,text:'Data turnamen '+t.name+' (DominoX). Buka DominoX → Lainnya → Terima dari file.'}).then(function(){toast('✓ Terkirim');}).catch(function(e){if(e&&e.name==='AbortError')return;dl(blob,name);toast('File diunduh. Kirim lewat WA/Bluetooth dari folder Download.',4500);});return;}
  dl(blob,name);toast('File diunduh. Kirim lewat WA/Bluetooth dari folder Download.',4500);};
 /* ---------------- Sinkron online real-time (Supabase) — otomatis untuk format zona ---------------- */
 var API_URL='https://dominox-offline-api.ceper.workers.dev',SB_URL='https://zocclokxegjkkxfarkfl.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpvY2Nsb2t4ZWdqa2t4ZmFya2ZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjIzNDcsImV4cCI6MjExMDU5ODM0N30.ptsXckMnOs_iM2xBHOHaxwiJZO3f1OTefFMOwYnB-nA';
@@ -3111,7 +3066,7 @@ function syOn(t){return !!(t&&t.sync&&t.sync.room&&!localStorage.getItem('dxo_sy
 function syTours(){return (db&&db.tours||[]).filter(syOn);}
 async function rpc(fn,args){var c=new AbortController(),tm=setTimeout(function(){c.abort();},20000);
  try{var r=await fetch(API_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:gHdr({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'}),body:JSON.stringify(args),signal:c.signal});var tx=await r.text();
-  if(!r.ok){var m='';try{m=JSON.parse(tx).message;}catch(e){}if(r.status===401&&gSess()){try{localStorage.removeItem('dxo_gs');}catch(e){}}throw new Error(m||('HTTP '+r.status));}return tx?JSON.parse(tx):null;}finally{clearTimeout(tm);}}
+  if(!r.ok){var m='';try{m=JSON.parse(tx).message;}catch(e){}if(r.status===401&&gSess()){try{localStorage.removeItem('dxo_gs');}catch(e){}toast('Login Google berakhir. Ketuk ikon akun untuk masuk lagi.',6000);lockUI();}throw new Error(m||('HTTP '+r.status));}return tx?JSON.parse(tx):null;}finally{clearTimeout(tm);}}
 function h32(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'.'+s.length;}
 function syMeta(t){var o={};Object.keys(t).forEach(function(k){if(['matches','ko','kop','kos','parts','wait','sync'].indexOf(k)<0)o[k]=t[k];});return o;}
 function syItems(t){var o={};(t.matches||[]).forEach(function(m){o['m:'+m.id]=m;});o['MI']=(t.matches||[]).map(function(m){return m.id;});
@@ -3175,7 +3130,7 @@ async function syRun(){if(SY.busy){SY.again=true;return;}if(SY.tvwin)return;var 
 function syKick(ms){if(SY.tvwin)return;clearTimeout(SY.kick);SY.kick=setTimeout(syRun,ms==null?700:ms);}
 setInterval(function(){if(syTours().length)syRun();},6000);
 window.addEventListener('online',function(){syKick(200);});
-function syBadge(){var t=cur();[].forEach.call(document.querySelectorAll('[data-systat]'),function(el){el.innerHTML=syStatHTML(t);});}
+function syBadge(){onBadge();var t=cur();[].forEach.call(document.querySelectorAll('[data-systat]'),function(el){el.innerHTML=syStatHTML(t);});}
 function syStatHTML(t){if(!syOn(t))return '';var p=0;try{p=Object.keys(syDiff(t).ch).length;}catch(e){}
  if(!navigator.onLine||SY.err==='offline')return '⏳ Tidak ada sinyal'+(p?' · '+p+' perubahan menunggu':'')+' — tersimpan di HP';
  if(SY.err)return '⚠ Sinkron gagal: '+esc(SY.err)+(p?' · '+p+' menunggu':'');
@@ -3195,21 +3150,17 @@ function wsClose(){if(SY.ws){try{SY.ws.onclose=null;SY.ws.close();}catch(e){}SY.
 function rndCode(n,abc){var a=new Uint32Array(n),o='';crypto.getRandomValues(a);for(var i=0;i<n;i++)o+=abc[a[i]%abc.length];return o;}
 var SYMK={};
 function syCreate(t){if(t.sync&&t.sync.room)return Promise.resolve(t.sync.room);var id=t.id;if(!SYMK[id])SYMK[id]=syCreate1(t).then(function(r){delete SYMK[id];return r;},function(e){delete SYMK[id];throw e;});return SYMK[id];}
-async function syCreate1(t){var room='DX'+rndCode(10,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'),adm=rndCode(28,'abcdefghijkmnopqrstuvwxyz23456789'),id=t.id,S=JSON.parse(JSON.stringify(t));
+async function syCreate1(t){if(!gSess())throw new Error('Masuk dengan Google dulu.');var room='DX'+rndCode(10,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'),adm=rndCode(28,'abcdefghijkmnopqrstuvwxyz23456789'),id=t.id,S=JSON.parse(JSON.stringify(t));
  S.sync={room:room,at:Date.now()};await rpc('dxo_room_create',{p_room:room,p_admin:adm,p_tid:id,p_name:t.name||'',p_snap:S});
  try{localStorage.setItem('dxo_adm_'+room,adm);localStorage.setItem('dxo_snapcf_'+room,'0');localStorage.setItem('dxo_snapat_'+room,String(Date.now()));}catch(e){}
- sigInit(S);syLast(room,0);var L=db.tours.find(function(x){return x.id===id;})||t;L.sync=S.sync;t.sync=S.sync;acMark(room);save(true);wsEnsure();return room;}
+ sigInit(S);syLast(room,0);var L=db.tours.find(function(x){return x.id===id;})||t;L.sync=S.sync;t.sync=S.sync;acMark(room);save(true);try{await acClaim(room);}catch(e){}wsEnsure();lockUI();return room;}
 function syAdopt(t){/* perangkat menerima turnamen yang sudah bersinkron (lewat file): mulai dari kondisi file, lalu terapkan semua perubahan di server */
  if(!t||!t.sync)return;sigInit(t);syLast(t.sync.room,0);try{localStorage.removeItem('dxo_syoff_'+t.sync.room);}catch(e){}syKick(300);}
-function syCard(t){if(!t)return '';var on=syOn(t),h='<div class="card"><h2>Sinkron online</h2>';
- if(t.sync){var A=localStorage.getItem('dxo_adm_'+t.sync.room);
-  h+='<p class="mut" style="margin-top:0">'+(on?'Skor, meja, dan bagan terkirim otomatis ke semua perangkat turnamen ini selama ada sinyal. Tanpa sinyal, data tetap tersimpan di HP lalu dikirim saat sinyal kembali.':'Sinkron dimatikan di perangkat ini.')+'</p>'+
-   (on?'<div class="ldp" data-systat style="margin-bottom:10px">'+syStatHTML(t)+'</div>':'')+
-   '<div style="text-align:center;margin:6px 0 10px"><div style="display:inline-block;background:#fff;padding:8px;border-radius:12px">'+qrSVG('DXS:'+t.sync.room,38)+'</div><div style="font:900 22px/1.2 var(--cond);letter-spacing:2px;margin-top:6px">'+esc(t.sync.room)+'</div><div class="mut" style="font-size:12px">Kode gabung untuk laptop TV / HP panitia lain'+(A?' · perangkat ini admin utama':'')+'</div></div>'+
-   '<div class="row"><button class="sec grow" onclick="DX.syCopy()">Salin kode</button>'+(on?'<button class="ghost grow" onclick="DX.syNow()">Sinkron sekarang</button>':'')+'</div>'+
-   '<button class="ghost" style="width:100%;margin-top:8px" onclick="DX.syToggle()">'+(on?'Matikan sinkron di perangkat ini':'Nyalakan lagi sinkron di perangkat ini')+'</button>';}
- else h+='<p class="mut" style="margin-top:0">'+(isZ(t)?'Menyala otomatis saat Anda menekan <b>Kirim</b> ke admin zona (perlu sinyal).':'Sinkron menyala otomatis setelah masuk dengan Google (kartu di atas).')+' Perangkat lain (misalnya laptop layar TV) bisa ikut dengan kode gabung.</p>';
- return h+'<button class="ghost" style="width:100%;margin-top:8px" onclick="DX.syJoin()">Gabung dengan kode</button></div>';}
+function syCard(t){if(!t)return '';var h='<div class="card"><h2>Undang panitia & layar TV</h2>';
+ if(t.sync)h+='<p class="mut" style="margin-top:0">Daftarkan akun Google mereka di <b>Tim Panitia</b>: turnamen muncul sendiri setelah mereka masuk. Yang belum terdaftar bisa memakai kode ini untuk mengajukan akses.</p>'+
+  '<div style="text-align:center;margin:6px 0 10px"><div style="display:inline-block;background:#fff;padding:8px;border-radius:12px">'+qrSVG('DXS:'+t.sync.room,38)+'</div><div style="font:900 22px/1.2 var(--cond);letter-spacing:2px;margin-top:6px">'+esc(t.sync.room)+'</div></div>'+
+  '<div class="row"><button class="sec grow" onclick="DX.syCopy()">Salin kode</button><button class="ghost grow" onclick="DX.syJoin()">Gabung dengan kode</button></div></div>';
+ else h+='<p class="mut" style="margin-top:0">Kode undangan muncul setelah turnamen ini tersimpan online.</p><button class="ghost" style="width:100%" onclick="DX.syJoin()">Gabung ke turnamen lain dengan kode</button></div>';return h;}
 DX.syCopy=function(){var t=cur();if(t&&t.sync)copy(t.sync.room);};
 DX.syNow=function(){SY.due={};toast('Menyinkronkan…');syRun().then(function(){toast(SY.err?'⚠ '+SY.err:'✓ Tersinkron');render();});};
 DX.syToggle=function(){var t=cur();if(!t||!t.sync)return;var k='dxo_syoff_'+t.sync.room;if(localStorage.getItem(k)){localStorage.removeItem(k);syKick(100);toast('Sinkron dinyalakan');}else{localStorage.setItem(k,'1');toast('Sinkron dimatikan di perangkat ini');}render();};
@@ -3225,16 +3176,16 @@ async function syJoinCode(c){if(!navigator.onLine){toast('Butuh sinyal untuk gab
   render();toast('✓ Tergabung · '+R.name);syKick(200);gRefresh(R).catch(function(){});}
  catch(e){var M0=e.message||String(e);if(/belum terdaftar/.test(M0)&&gSess()){panCheck(c);return;}if(/akun Google/.test(M0)&&!gSess()){toast('Turnamen ini dilindungi Tim Panitia — masuk dengan Google dulu.',4000);gLogin(function(){syJoinCode(c);});return;}toast('⚠ Gagal gabung: '+M0,5000);}}
 DX.sendZone=async function(z){var t=cur();if(!t)return;
- if(!t.sync&&navigator.onLine){try{toast('Menyalakan sinkron online…');await syCreate(t);toast('🔄 Sinkron online aktif · kode '+t.sync.room,3500);}catch(e){t.sync=null;toast('Sinkron online gagal ('+(e.message||e)+'). Hasil zona tetap bisa dikirim lewat file.',5000);}}
+ if(!t.sync&&gSess()&&navigator.onLine){try{toast('Menyalakan sinkron online…');await syCreate(t);toast('🔄 Sinkron online aktif · kode '+t.sync.room,3500);}catch(e){t.sync=null;toast('Sinkron online gagal ('+(e.message||e)+'). Hasil zona tetap bisa dikirim lewat file.',5000);}}
  var data=JSON.stringify({app:'dominox-offline',type:'tour',v:1,at:new Date().toISOString(),zone:z,role:'zone',tour:t}),name='dominox-'+slug(t.name)+'-untuk-'+slug(zName(t,z))+'.json',blob=new Blob([data],{type:'application/json'}),file;
  try{file=new File([blob],name,{type:'application/json'});}catch(e){}
- var txt='Untuk Admin '+zName(t,z)+' — '+t.name+'. Buka DominoX Offline → Lainnya → Data & backup → Terima dari file.';
+ var txt='Untuk Admin '+zName(t,z)+' — '+t.name+'. Buka DominoX → Lainnya → Data & backup → Terima dari file.';
  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:t.name,text:txt}).then(function(){toast('✓ Terkirim ke admin '+zName(t,z));}).catch(function(e){if(e&&e.name==='AbortError')return;dl(blob,name);toast('File diunduh. Kirim lewat WA ke admin '+zName(t,z)+'.',4500);});return;}
  dl(blob,name);toast('File diunduh. Kirim lewat WA ke admin '+zName(t,z)+'.',4500);};
 DX.zoneExit=async function(){var t=cur();if(guard())return;if(!(await confirmBox('Keluar dari mode Admin '+zName(t,myZ(t))+'? Perangkat ini kembali bisa mengubah semua bagian turnamen. Lakukan hanya bila perangkat ini akan dipakai sebagai admin utama.','Keluar')))return;try{localStorage.removeItem(ZKEY);}catch(e){}render();toast('Mode zona dimatikan.');};
 DX.recvTour=function(){var inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
  inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;var rd=new FileReader();rd.onload=async function(){try{var o=JSON.parse(rd.result),list=[];
-   if(o&&o.tour)list=[o.tour];else if(o&&o.db&&Array.isArray(o.db.tours))list=o.db.tours;else throw new Error('Bukan file DominoX Offline.');
+   if(o&&o.tour)list=[o.tour];else if(o&&o.db&&Array.isArray(o.db.tours))list=o.db.tours;else throw new Error('Bukan file DominoX.');
    var chk0=bkCheck({tours:list},o);if(chk0.err.length){bkErr(chk0,'File tidak bisa diterima');return;}
    if(!(await safeSnapT('terima_file','Sebelum terima file: '+list.map(function(x){return x.name;}).join(', '))))return;
    var msgs=[];
@@ -3685,7 +3636,7 @@ function tmHTML(t){var e=esc,W=t.pts==='2-1-0'?2:3,h='',TM=tableMap(t),gs=groups
  else if(t.format==='league'||t.parts.some(function(p){return p.group;})){h+=H2('Hasil drawing');drawGroupsList(t).forEach(function(g){h+=(t.format==='league'?'':'<h3>'+e(gLabel(t,g.g))+'</h3>')+tbl(['#','Pasangan','Pemain','Klub'],g.ps.map(function(p,i){return [i+1,e(p.name)+(p.seed?' ★':''),e([p.p1,p.p2].filter(Boolean).join(' & ')),e(p.club||'')];}));});}
  h+=H2('Daftar hadir technical meeting')+tbl(['#','Pasangan','Klub','Nama perwakilan','Tanda tangan'],t.parts.map(function(p,i){return [i+1,e(p.name),e(p.club||''),'',''];}),'sigt');
  var sg=[[t.sign1Role||'Ketua Panitia',t.sign1||''],[t.sign2Role||'',t.sign2||'']].filter(function(q){return q[0]||q[1];});
- h+='<div class="sign">'+sg.map(function(q){return '<div><div>'+e(q[0])+'</div><div class="line"></div><b>'+e(q[1]||'')+'</b></div>';}).join('')+'</div><footer>Dibuat '+new Date().toLocaleString('id-ID')+' · DominoX Offline</footer>';
+ h+='<div class="sign">'+sg.map(function(q){return '<div><div>'+e(q[0])+'</div><div class="line"></div><b>'+e(q[1]||'')+'</b></div>';}).join('')+'</div><footer>Dibuat '+new Date().toLocaleString('id-ID')+' · DominoX</footer>';
  return '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Technical Meeting — '+e(t.name)+'</title><style>'+docCSS()+'</style></head><body>'+h+'</body></html>';}
 DX.tmDoc=async function(how){var t=cur();if(!t)return;await spWait(t);var html=tmHTML(t),nm='technical-meeting-'+slug(t.name)+'.html';
  if(how==='file'){dl(new Blob([html],{type:'text/html'}),nm);toast('Materi TM diunduh (.html). Buka lalu Cetak/Simpan PDF, atau kirim ke WA.',4500);return;}
@@ -4136,7 +4087,7 @@ function reportHTML(t){var e=esc,K=kas(t),gs=groupsOf(t),W=winners(t).concat(win
  if((t.viol||[]).length)h+='<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Pelanggaran</h2>'+tbl(['Waktu','Pasangan','Set/ronde','Kasus','Sanksi'],t.viol.map(function(v){return [new Date(v.at).toLocaleString('id-ID'),e(pname(t,v.pid)),e(v.set||''),e(v.kind),e(SANKSI[v.sanksi]||v.sanksi)];}));
  var subs=[];t.parts.forEach(function(p){(p.subs||[]).forEach(function(x){subs.push([new Date(x.at).toLocaleString('id-ID'),e(p.name),'Pemain '+x.slot,e(x.from)+' → '+e(x.to)+(x.why?' ('+e(x.why)+')':'')]);});});if(subs.length)h+='<h2>🔁 Ganti pemain</h2>'+tbl(['Waktu','Pasangan','Posisi','Perubahan'],subs);
  var sg=[[t.sign1Role||'Ketua Panitia',t.sign1||''],[t.sign2Role||'',t.sign2||'']].filter(function(q){return q[0]||q[1];});
- h+='<div class="sign">'+sg.map(function(q){return '<div><div>'+e(q[0])+'</div><div class="line"></div><b>'+e(q[1]||'')+'</b></div>';}).join('')+'</div><footer>Dibuat '+new Date().toLocaleString('id-ID')+' · DominoX Offline</footer>';
+ h+='<div class="sign">'+sg.map(function(q){return '<div><div>'+e(q[0])+'</div><div class="line"></div><b>'+e(q[1]||'')+'</b></div>';}).join('')+'</div><footer>Dibuat '+new Date().toLocaleString('id-ID')+' · DominoX</footer>';
  var css=docCSS();
  return '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan — '+e(t.name)+'</title><style>'+css+'</style></head><body>'+h+'</body></html>';}
 DX.report=async function(how){var t=cur();if(!t)return;await spWait(t);var html=reportHTML(t);
@@ -4201,17 +4152,13 @@ DX.theme=function(id){applyTheme(id);try{localStorage.setItem('dxo_theme',id);}c
 function themeCard(){return '<div class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.4 1.5-1.4H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r=".8"/><circle cx="10.5" cy="7.5" r=".8"/><circle cx="15.5" cy="8.5" r=".8"/></svg>Tema warna</h2><p class="mut" style="margin-top:0">Berlaku untuk tampilan, layar TV, dan gambar yang dibagikan. Hanya di HP ini.</p><div class="thg">'+Object.keys(THEMES).map(function(k){var T=THEMES[k];
  return '<button class="thb'+(k===curTheme?' on':'')+'" onclick="DX.theme(\''+k+'\')"><span class="sw"><i style="background:'+T.sw[0]+'"></i><i style="background:'+T.sw[1]+'"></i><i style="background:'+T.sw[2]+'"></i></span><b>'+esc(T.name)+'</b><small>'+esc(T.desc)+'</small></button>';}).join('')+'</div></div>';}
 
-/* ---------------- PIN admin (mode lihat) ---------------- */
-var UNLOCKED=false;
-function pinSet(){return !!localStorage.getItem('dxo_pin');}
-function isLocked(){if(OPS.cur||UNLOCKED)return false;var g=gMode();if(g)return g==='lock';return pinSet();}
-async function pinHash(pin){var txt='dxo|'+pin;try{if(window.crypto&&crypto.subtle){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}}catch(e){}
- var h=5381;for(var i=0;i<txt.length;i++)h=((h<<5)+h+txt.charCodeAt(i))|0;return 'f'+(h>>>0).toString(16);}
-var LOCK_I='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',UNLOCK_I='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>',OFF_I='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M14 10.2a10 10 0 0 1 5 2.7M2 9.3a14 14 0 0 1 4.3-2.8M10.7 5a14 14 0 0 1 11.3 4.3"/><circle cx="12" cy="20" r=".8"/></svg>';
-function lockUI(){document.body.classList.toggle('locked',isLocked());var b=document.getElementById('lockBtn');if(b){b.innerHTML=(pinSet()||gOf(cur()))?(isLocked()?LOCK_I:UNLOCK_I):OFF_I;b.title=pinSet()?(isLocked()?'Mode lihat — ketuk untuk masuk':OPS.cur?'Operator '+OPS.cur.name+' — ketuk untuk keluar':'Admin — ketuk untuk mengunci'):'Mode offline';}document.body.classList.toggle('opmode',!!OPS.cur);undoBtn();}
-function askPin(title,cb){dialog('<h3 style="margin:0 0 8px">'+title+'</h3><input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="PIN" style="font-size:24px;text-align:center;letter-spacing:8px"><div class="row" style="margin-top:12px"><button class="ghost grow" data-c>Batal</button><button class="grow" data-ok>OK</button></div>',
- function(b,close){var i=b.querySelector('#pinIn');setTimeout(function(){i.focus();},60);b.querySelector('[data-c]').onclick=close;var go=function(){var v=i.value.trim();close();cb(v);};b.querySelector('[data-ok]').onclick=go;i.addEventListener('keydown',function(e){if(e.key==='Enter')go();});});}
-function guard(){if(isLocked()){toast('🔒 Mode lihat. Ketuk 🔒 di kanan atas dan masukkan PIN admin.',3500);return true;}return false;}
+/* ---------------- Mode lihat & tombol akun ---------------- */
+function isLocked(){return !OPS.cur&&gMode()==='lock';}
+var LOCK_I='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',USER_I='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
+function lockUI(){var s=gSess(),k=isLocked();document.body.classList.toggle('locked',k);var b=document.getElementById('lockBtn');
+ if(b){b.innerHTML=s?'<span class="acb">'+esc((s.name||s.email||'?').charAt(0).toUpperCase())+'</span>':k?LOCK_I:USER_I;b.title=s?'Akun: '+s.email+(k?' (mode lihat)':OPS.cur?' · '+OP_ROLES[OPS.cur.role].n:''):'Masuk dengan Google';}
+ document.body.classList.toggle('opmode',!!OPS.cur);undoBtn();onBadge();}
+function guard(){if(isLocked()){toast('🔒 Mode lihat. Ketuk ikon akun di kanan atas untuk masuk.',3500);return true;}return false;}
 /* ================= T28: akun Google & Tim Panitia ================= */
 var GCID='645626025742-ht6p0bnrqh0lvtocnqe84upo8gderk13.apps.googleusercontent.com';/* Google OAuth Client ID (Web) untuk https://nanaluck1.github.io */
 var G_ROLES={owner:{n:'Super Admin',d:'Semua hak admin + mengatur Tim Panitia (siapa boleh apa).'},admin:{n:'Admin',d:'Semua hak admin turnamen: skor, peserta, bagan, pengaturan. Tidak bisa mengatur Tim Panitia.'},zona:{n:'Admin Zona',d:'Admin untuk satu zona.'},skor:{n:'Operator Skor',d:OP_ROLES.skor.d},peserta:{n:'Operator Peserta',d:OP_ROLES.peserta.d},wasit:{n:'Wasit',d:OP_ROLES.wasit.d},tv:{n:'Layar TV',d:'Hanya melihat (laptop/TV), tidak bisa mengubah.'}};
@@ -4221,9 +4168,9 @@ function gInfo(room){try{return JSON.parse(localStorage.getItem('dxo_gr_'+room)|
 function gInfoSet(room,o){try{localStorage.setItem('dxo_gr_'+room,JSON.stringify(o));}catch(e){}}
 /* peran perangkat ini di turnamen t (null = turnamen tanpa Tim Panitia) */
 function gOf(t){if(!t||!t.sync||!t.sync.room)return null;var i=gInfo(t.sync.room);if(!i||!i.owned)return null;var s=gSess();if(!s||i.email!==s.email)return {owned:true,owner:i.owner,role:null};return i;}
-function gMode(){if(UNLOCKED||(OPS.cur&&!OPS.cur.g))return null;var g=gOf(cur());if(!g)return null;var r=g.role;return r==='owner'||r==='admin'||r==='zona'?'admin':(r==='skor'||r==='peserta'||r==='wasit')?'op':'lock';}
+function gMode(){var g=gOf(cur());if(!g)return null;var r=g.role;return r==='owner'||r==='admin'||r==='zona'?'admin':(r==='skor'||r==='peserta'||r==='wasit')?'op':'lock';}
 function gNums(a){return (a||[]).map(Number).filter(function(x){return x>0;}).sort(function(a,b){return a-b;});}
-function gApply(){if(UNLOCKED||(OPS.cur&&!OPS.cur.g))return;var t=cur(),g=gOf(t),m=gMode(),s=gSess();
+function gApply(){var t=cur(),g=gOf(t),m=gMode(),s=gSess();
  if(m==='op'){var o={id:'g:'+s.email,g:1,name:g.name||s.name||s.email,role:g.role,tables:gNums(g.tables),groups:(g.groups||[]).slice(),active:true};if(!OPS.cur||JSON.stringify(OPS.cur)!==JSON.stringify(o))OPS.cur=o;}
  else if(OPS.cur&&OPS.cur.g)OPS.cur=null;
  if(g&&g.role==='zona'&&g.z!=null&&t){var z=zDev();if(!z||z.tid!==t.id||z.z!==g.z){try{localStorage.setItem(ZKEY,JSON.stringify({tid:t.id,z:g.z}));}catch(e){}}}
@@ -4248,25 +4195,22 @@ DX.gLogin=function(){gLogin();};
 DX.gOut=async function(){var s=gSess();if(!s)return;if(!(await confirmBox('Keluar dari akun Google '+s.email+'? Di turnamen yang dilindungi Tim Panitia, HP ini kembali ke mode lihat.','Keluar')))return;
  try{await fetch(API_URL+'/auth/logout',{method:'POST',headers:{'x-dxo-sesi':s.token}});}catch(e){}try{localStorage.removeItem('dxo_gs');}catch(e){}AC.list=null;AC.err='';try{google.accounts.id.disableAutoSelect();}catch(e){}
  if(OPS.cur&&OPS.cur.g)OPS.cur=null;try{audEvent('google_keluar','Keluar dari akun Google: '+s.email,{module:'akun'});}catch(e){}toast('Keluar dari akun Google');render();lockUI();};
-function gPin(){if(OPS.cur&&OPS.cur.g)OPS.cur=null;var act=opList().filter(function(o){return o.active;});if(!act.length){adminLogin();return;}
- dialog('<h3 style="margin:0 0 8px">Masuk dengan PIN</h3><div style="display:grid;gap:8px"><button data-who="">Admin utama</button>'+act.map(function(o){return '<button class="sec" data-who="'+esc(o.id)+'">'+esc(o.name)+' · '+esc(OP_ROLES[o.role].n)+'</button>';}).join('')+'<button class="ghost" data-c>Batal</button></div>',
-  function(b,close){b.querySelector('[data-c]').onclick=close;[].forEach.call(b.querySelectorAll('[data-who]'),function(x){x.onclick=function(){close();var id=x.dataset.who;if(!id)adminLogin();else opLogin(act.find(function(o){return o.id===id;}));};});});}
 DX.gAcct=function(){var t=cur(),g=gOf(t),s=gSess();
- dialog('<h3 style="margin:0 0 6px">Akun & hak akses</h3><p class="mut" style="margin-top:0">'+(s?'Masuk sebagai <b>'+esc(s.email)+'</b><br>Peran di turnamen ini: <b>'+esc(g&&g.role?G_ROLES[g.role].n:'tidak terdaftar')+'</b>':'Turnamen ini dilindungi <b>Tim Panitia</b>. Masuk dengan akun Google yang didaftarkan Super Admin.')+'</p><div style="display:grid;gap:8px">'+
+ dialog('<h3 style="margin:0 0 6px">Akun & hak akses</h3><p class="mut" style="margin-top:0">'+(s?'Masuk sebagai <b>'+esc(s.email)+'</b>'+(g?'<br>Peran di turnamen ini: <b>'+esc(g.role?G_ROLES[g.role].n:'tidak terdaftar')+'</b>':''):g?'Turnamen ini dilindungi <b>Tim Panitia</b>. Masuk dengan akun Google yang didaftarkan Super Admin.':'Masuk dengan Google supaya turnamen tersimpan online dan bisa dibuka di HP lain.')+'</p><div style="display:grid;gap:8px">'+
   (s?'<button class="sec" data-a="sw">Ganti akun Google</button><button class="ghost" data-a="out">Keluar dari akun Google</button>':'<button data-a="in">Masuk dengan Google</button>')+
-  (pinSet()&&gMode()!=='admin'?'<button class="ghost" data-a="pin">Pakai PIN (cadangan tanpa sinyal)</button>':'')+'<button class="ghost" data-a="x">Tutup</button></div>',
-  function(b,close){[].forEach.call(b.querySelectorAll('[data-a]'),function(x){x.onclick=function(){close();var a=x.dataset.a;if(a==='in'||a==='sw')gLogin();else if(a==='out')DX.gOut();else if(a==='pin')gPin();};});});};
+  ''+'<button class="ghost" data-a="x">Tutup</button></div>',
+  function(b,close){[].forEach.call(b.querySelectorAll('[data-a]'),function(x){x.onclick=function(){close();var a=x.dataset.a;if(a==='in'||a==='sw')gLogin();else if(a==='out')DX.gOut();};});});};
 function gAvatar(s){return '<span style="flex:none;width:38px;height:38px;border-radius:50%;background:#4285f4;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:17px">'+esc((s.name||s.email||'?').charAt(0).toUpperCase())+'</span>';}
 function gCard(t){var s=gSess(),h='<div class="card"><h2>👑 Tim Panitia & akun Google</h2>';
  h+=s?'<div class="it" style="align-items:center;gap:10px;margin-bottom:10px">'+gAvatar(s)+'<div class="nm grow" style="min-width:0"><b>'+esc(s.name||s.email)+'</b><span class="mut" style="font-size:12px">'+esc(s.email)+'</span></div><button class="sm ghost" onclick="DX.gOut()">Keluar</button></div>'
-  :'<p class="mut" style="margin-top:0">Masuk dengan akun Google supaya hak akses Anda mengikuti daftar Tim Panitia di semua HP — tanpa berbagi PIN.</p><button style="width:100%;margin-bottom:10px" onclick="DX.gLogin()">Masuk dengan Google</button>';
+  :'<p class="mut" style="margin-top:0">Masuk dengan akun Google supaya turnamen tersimpan online dan hak akses Anda mengikuti daftar Tim Panitia di semua HP.</p><button style="width:100%;margin-bottom:10px" onclick="DX.gLogin()">Masuk dengan Google</button>';
  if(!t)return h+'<p class="mut" style="margin:0">Buka sebuah turnamen untuk mengatur Tim Panitia-nya.</p></div>';
  var info=t.sync?gInfo(t.sync.room):null,g=gOf(t);
  if(g){h+='<p class="mut" style="margin:0 0 10px">Turnamen ini dilindungi Tim Panitia. Super Admin: <b>'+esc(g.owner)+'</b>'+(s?'<br>Peran Anda: <b>'+esc(g.role?G_ROLES[g.role].n:'tidak terdaftar')+'</b>':'')+'</p>';
   if(g.role==='owner')h+='<button style="width:100%" onclick="DX.go(\'tim\')">Kelola Tim Panitia'+(g.pending?' · 📥 '+g.pending+' pengajuan':'')+'</button>';
   else if(!s)h+='<p class="mut" style="margin:0">Masuk dengan akun Google yang terdaftar untuk bisa mengubah data.</p>';}
  else if(t.sync&&!localStorage.getItem('dxo_adm_'+t.sync.room)&&!(info&&info.acct))h+='<p class="mut" style="margin:0">Tim Panitia hanya bisa diaktifkan dari HP pembuat turnamen (admin utama).</p>';
- else if(isAdmin())h+='<p class="mut" style="margin:0 0 10px">Aktifkan supaya hanya akun Google yang Anda daftarkan yang bisa melihat dan mengubah turnamen ini di HP lain, sesuai perannya (Admin, Admin Zona, Operator Skor, Operator Peserta, Wasit, Layar TV). Akun Anda menjadi <b>Super Admin</b>. PIN tetap bisa dipakai sebagai cadangan di HP ini saat tidak ada sinyal.'+(t.sync?'':' Sinkron online ikut dinyalakan.')+'</p><button style="width:100%" onclick="DX.gClaim()">Aktifkan Tim Panitia</button>';
+ else if(isAdmin())h+='<p class="mut" style="margin:0 0 10px">Aktifkan supaya hanya akun Google yang Anda daftarkan yang bisa melihat dan mengubah turnamen ini di HP lain, sesuai perannya (Admin, Admin Zona, Operator Skor, Operator Peserta, Wasit, Layar TV). Akun Anda menjadi <b>Super Admin</b>.'+(t.sync?'':' Sinkron online ikut dinyalakan.')+'</p><button style="width:100%" onclick="DX.gClaim()">Aktifkan Tim Panitia</button>';
  return h+'</div>';}
 DX.gClaim=async function(){var t=cur();if(!t)return;if(!navigator.onLine){toast('Butuh sinyal untuk mengaktifkan Tim Panitia.');return;}
  if(!gSess()){gLogin(function(){DX.gClaim();});return;}
@@ -4289,8 +4233,7 @@ function vTim(){var back='<button class="ghost" style="margin-bottom:10px" oncli
   (TIM.err?'<p style="color:#c0392b;margin:0 0 8px">⚠ '+esc(TIM.err)+'</p>':'')+
   (TIM.list===null?'<p class="mut">Memuat…</p>':L.length?'<div class="list">'+L.map(function(m,i){var sc=timScope(t,m);return '<div class="it" style="align-items:flex-start"><div class="nm grow" style="min-width:0"><b>'+esc(m.name||m.email)+'</b><span class="mut" style="font-size:12px">'+esc(m.email)+' · '+esc((G_ROLES[m.role]||{n:m.role}).n)+(sc?' · '+esc(sc):'')+'</span></div><button class="sm sec" onclick="DX.timEdit('+i+')">Ubah</button></div>';}).join('')+'</div>':'<p class="mut">Belum ada anggota. Tambahkan email Gmail panitia lain.</p>')+
   '<button style="width:100%;margin-top:10px" onclick="DX.timEdit(-1)">+ Tambah anggota</button><button class="ghost" style="width:100%;margin-top:8px" onclick="DX.timLoad()">Muat ulang</button></div>';
- h+='<div class="card"><h2>Peran</h2><div class="list">'+Object.keys(G_ROLES).map(function(k){return '<div class="it" style="align-items:flex-start"><div class="nm grow"><b>'+esc(G_ROLES[k].n)+'</b><span class="mut" style="font-size:12px">'+esc(G_ROLES[k].d)+'</span></div></div>';}).join('')+'</div><p class="mut" style="margin:10px 0 0;font-size:12px">PIN admin & operator di masing-masing HP tetap bisa dipakai sebagai cadangan saat tidak ada sinyal; perubahannya terkirim setelah HP itu masuk dengan akun Google yang terdaftar.</p></div>';
- h+='<div class="card"><h2>Nonaktifkan Tim Panitia</h2><p class="mut" style="margin-top:0">Turnamen kembali terbuka untuk siapa pun yang tahu kode gabung, seperti sebelumnya. Daftar anggota tetap tersimpan bila diaktifkan lagi.</p><button class="ghost" style="width:100%" onclick="DX.timOff()">Nonaktifkan</button></div>';
+ h+='<div class="card"><h2>Peran</h2><div class="list">'+Object.keys(G_ROLES).map(function(k){return '<div class="it" style="align-items:flex-start"><div class="nm grow"><b>'+esc(G_ROLES[k].n)+'</b><span class="mut" style="font-size:12px">'+esc(G_ROLES[k].d)+'</span></div></div>';}).join('')+'</div><p class="mut" style="margin:10px 0 0;font-size:12px">Cukup masuk sekali saat ada sinyal. Setelah itu peran tersimpan di HP dan tetap berlaku tanpa sinyal.</p></div>';
  return h;}
 function timRange(v){var o=[];String(v||'').split(/[,\s]+/).forEach(function(p){var m=p.match(/^(\d+)(?:[-–](\d+))?$/);if(!m)return;var a=+m[1],b=m[2]?+m[2]:a;if(b<a){var x=a;a=b;b=x;}for(var k=a;k<=b&&o.length<300;k++)if(o.indexOf(k)<0)o.push(k);});return o.sort(function(a,b){return a-b;});}
 DX.timEdit=function(i){var t=cur(),m=i>=0&&TIM.list?TIM.list[i]:null,ZN=isZ(t)?zCount(t):0;
@@ -4307,8 +4250,6 @@ DX.timEdit=function(i){var t=cur(),m=i>=0&&TIM.list?TIM.list[i]:null,ZN=isZ(t)?z
    q('[data-s]').onclick=async function(){var e=q('#tmE').value.trim().toLowerCase(),r=q('#tmR').value;if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(e)){toast('Email tidak valid.');return;}
     var a={p_room:t.sync.room,p_email:e,p_role:r,p_name:q('#tmN').value.trim(),p_z:r==='zona'?+q('#tmZ').value:null,p_tables:r==='skor'||r==='wasit'?timRange(q('#tmT').value):[],p_groups:r==='skor'||r==='wasit'?q('#tmG').value.split(/[,\s]+/).map(function(x){return x.trim().toUpperCase();}).filter(Boolean):[]};
     q('[data-s]').disabled=true;try{await rpc('dxo_team_set',a);try{audEvent('tim_atur','Tim Panitia: '+e+' → '+G_ROLES[r].n,{module:'akun'});}catch(x){}close();toast('✓ Tersimpan: '+e+' · '+G_ROLES[r].n,3000);DX.timLoad();}catch(x){q('[data-s]').disabled=false;toast('⚠ '+(x.message||x),5000);}};});};
-DX.timOff=async function(){var t=cur();if(!t||!t.sync)return;if(!(await confirmBox('Nonaktifkan Tim Panitia? Siapa pun yang tahu kode gabung bisa ikut lagi seperti sebelumnya.','Nonaktifkan')))return;
- try{await rpc('dxo_room_release',{p_room:t.sync.room});await gRefresh(t);try{audEvent('tim_nonaktif','Tim Panitia dinonaktifkan',{module:'akun'});}catch(e){}toast('Tim Panitia dinonaktifkan');setView('lain');}catch(e){toast('⚠ '+(e.message||e),5000);}};
 /* ================= T30: sinkron otomatis lewat akun Google =================
    Setelah masuk Google: turnamen yang belum selesai di HP ini diunggah otomatis, dan semua turnamen milik akun
    (atau tempat akun terdaftar di Tim Panitia) diambil otomatis. Data tetap tersimpan di HP; tanpa sinyal tetap jalan.
@@ -4334,14 +4275,15 @@ function acSync(){if(AC.busy)return AC.busy;if(!acOn()||!navigator.onLine||SY.tv
  AC.busy=acRun().catch(function(e){AC.err=e.message||String(e);return 0;}).then(function(n){AC.busy=null;return n;});return AC.busy;}
 async function acRun(){var me=gSess().email,L=await rpc('dxo_my_rooms',{})||[],got=0,up=0,bad='',i,same=function(){var s=gSess();return !!s&&s.email===me;};
  if(!same())return 0;AC.list=L;AC.at=Date.now();AC.err='';db.tours.forEach(function(t){if(t.sync&&t.sync.room)acMark(t.sync.room);});
+ for(i=0;i<L.length;i++)if(L[i].role==='acct'&&same())try{if((await acClaim(L[i].room)).role==='owner')L[i].role='owner';}catch(e){}
  /* 1) ambil turnamen akun yang belum pernah ada di HP ini */
  for(i=0;i<L.length;i++){if(!same())return got;if(acSeen()[L[i].room])continue;try{if(await acFetch(L[i]))got++;}catch(e){bad=e.message||String(e);}}
  /* 2) turnamen yang sudah tersinkron sebelum login: catat ke akun ini (hanya HP pembuat) */
  var T=db.tours.slice();
  for(i=0;i<T.length;i++){var t=T[i],rm=t.sync&&t.sync.room,A=rm&&localStorage.getItem('dxo_adm_'+rm),k=me+'|'+rm;if(!A||acMine(rm)||AC.tried[k]||!same())continue;
-  try{var ok=await rpc('dxo_room_link',{p_room:rm,p_admin:A});AC.tried[k]=1;if(ok)AC.list.push({room:rm,name:t.name,tid:t.id,role:'acct',updated:Date.now()});}catch(e){}}
+  try{var ok=await rpc('dxo_room_link',{p_room:rm,p_admin:A});AC.tried[k]=1;if(ok){AC.list.push({room:rm,name:t.name,tid:t.id,role:'owner',updated:Date.now()});await acClaim(rm);}}catch(e){}}
  /* 3) unggah turnamen HP ini yang belum tersinkron dan belum selesai */
- if(!OPS.cur&&!isLocked())for(i=0;i<T.length;i++){var u=db.tours.find(function(x){return x.id===T[i].id;}),z=zDev();
+ for(i=0;i<T.length;i++){var u=db.tours.find(function(x){return x.id===T[i].id;}),z=zDev();
   if(!u||u.sync||acDone(u)||(z&&z.tid===u.id)||L.some(function(r){return r.tid===u.id;})||!same())continue;
   try{var c=await syCreate(u);AC.list.push({room:c,name:u.name,tid:u.id,role:'acct',updated:Date.now()});up++;}catch(e){bad=e.message||String(e);}}
  AC.err=bad;if(got||up){toast('☁️ '+[got?got+' turnamen diambil dari akun':'',up?up+' turnamen diunggah ke akun':''].filter(Boolean).join(' · '),4000);syKick(200);
@@ -4351,15 +4293,44 @@ function acCard(){var s=gSess(),h='<div class="card"><h2><span id="acCard">☁�
  if(!s)return h+'<p class="mut" style="margin-top:0">Masuk dengan Google supaya turnamen di HP ini otomatis tersimpan online dan muncul juga di HP lain yang memakai akun yang sama.</p><button style="width:100%" onclick="DX.gLogin()">Masuk dengan Google</button></div>';
  var on=acOn(),L=(AC.list||[]).filter(function(r){return !db.tours.some(function(t){return t.sync&&t.sync.room===r.room;});});
  h+='<p class="mut" style="margin-top:0">'+(on?'Sinkron otomatis <b>menyala</b> untuk '+esc(s.email)+'. Turnamen yang belum selesai diunggah sendiri; tanpa sinyal data tetap aman di HP dan dikirim saat sinyal kembali.':'Sinkron otomatis <b>dimatikan</b> di HP ini. Turnamen baru tidak diunggah.')+'</p>'+
-  (AC.err?'<p style="color:#c0392b;margin:0 0 8px">⚠ '+esc(AC.err)+'</p>':'')+
+  onCardStat()+
   (L.length?'<p class="mut" style="margin:0 0 6px">Ada di akun, tidak ada di HP ini:</p><div class="list" style="margin-bottom:10px">'+L.map(function(r){return '<div class="it"><div class="nm grow"><b>'+esc(r.name||r.room)+'</b><span class="mut" style="font-size:12px">'+esc(r.room)+'</span></div><button class="sm sec" onclick="DX.acGet(\''+esc(r.room)+'\')">Ambil</button></div>';}).join('')+'</div>':'')+
   '<div class="row">'+(on?'<button class="ghost grow" onclick="DX.acNow()">Periksa sekarang</button>':'')+'<button class="ghost grow" onclick="DX.acToggle()">'+(on?'Matikan otomatis':'Nyalakan otomatis')+'</button></div>';
  return h+'</div>';}
-DX.acNow=function(){if(!navigator.onLine){toast('Tidak ada sinyal.');return;}toast('Memeriksa akun…');return acSync().then(function(n){if(!n)toast(AC.err?'⚠ '+AC.err:'✓ Semua turnamen sudah sinkron');render();});};
+DX.acNow=function(){if(!navigator.onLine){toast('Tidak ada sinyal.');return;}toast('Memeriksa akun…');SY.due={};syRun();return acSync().then(function(n){if(!n)toast(AC.err?'⚠ '+AC.err:'✓ Semua turnamen sudah sinkron');render();});};
 DX.acToggle=function(){try{if(localStorage.getItem('dxo_acoff'))localStorage.removeItem('dxo_acoff');else localStorage.setItem('dxo_acoff','1');}catch(e){}render();if(acOn())acSync();};
 DX.acGet=async function(room){var r=(AC.list||[]).find(function(x){return x.room===room;});if(!r)return;if(!navigator.onLine){toast('Tidak ada sinyal.');return;}
  try{toast(await acFetch(r)?'✓ Diambil: '+(r.name||room):'Turnamen ini sudah ada di HP.');render();syKick(200);}catch(e){toast('⚠ '+(e.message||e),5000);}};
 setTimeout(acSync,1500);setInterval(acSync,300000);window.addEventListener('online',function(){setTimeout(acSync,1000);});
+/* ================= T31: login Google sebagai pintu utama, status online terlihat ================= */
+/* PIN & daftar operator per HP (sebelum 2.59) tidak dipakai lagi */
+(function(){try{if(localStorage.getItem('dxo_pin')||localStorage.getItem('dxo_ops'))localStorage.setItem('dxo_panitia','1');localStorage.removeItem('dxo_pin');localStorage.removeItem('dxo_ops');}catch(e){}})();
+/* keadaan sinkron turnamen yang dibuka: k = ok | wait | warn | off */
+function onState(){var t=cur(),s=gSess(),on=navigator.onLine;
+ if(!t)return !s?{k:'warn',b:'BELUM LOGIN'}:on?{k:'ok',b:'ONLINE'}:{k:'off',b:'TANPA SINYAL'};
+ var g=gOf(t);
+ if(g&&!g.role)return s?{k:'warn',b:'TIDAK TERDAFTAR',m:'Akun <b>'+esc(s.email)+'</b> belum terdaftar di turnamen ini, jadi hanya bisa melihat data yang sudah ada di HP ini.',a:'req',l:'Ajukan akses'}:{k:'warn',b:'PERLU LOGIN',m:'Turnamen ini terkunci sampai Anda masuk dengan akun Google yang terdaftar.',a:'in',l:'Masuk dengan Google'};
+ if(syOn(t)){var n=0;try{n=Object.keys(syDiff(t).ch).length;}catch(e){}
+  if(!on||SY.err==='offline')return {k:'off',b:n?'MENUNGGU SINYAL':'TANPA SINYAL'};
+  if(SY.err)return {k:'warn',b:'GAGAL SINKRON',m:'Data belum terkirim: '+esc(SY.err)+'. Data tetap tersimpan di HP dan dicoba lagi otomatis.',a:'now',l:'Coba sekarang'};
+  return n||!SY.lastOk?{k:'wait',b:'MENGIRIM…'}:{k:'ok',b:'TERSINKRON'};}
+ if(t.sync)return {k:'warn',b:'SINKRON MATI',m:'Sinkron dimatikan untuk turnamen ini di HP ini. Perubahan tidak terkirim ke HP lain.',a:'on',l:'Nyalakan'};
+ if(!s)return {k:'warn',b:'BELUM LOGIN',m:'Turnamen ini hanya tersimpan di HP ini. Masuk dengan Google supaya tersimpan online dan bisa dibuka di HP lain.',a:'in',l:'Masuk dengan Google'};
+ if(!on)return {k:'off',b:'TANPA SINYAL'};
+ if(AC.busy)return {k:'wait',b:'MENGUNGGAH…'};
+ return {k:'warn',b:'BELUM ONLINE',m:AC.err?'Turnamen ini gagal diunggah: '+esc(AC.err):acDone(t)?'Turnamen ini sudah selesai, jadi tidak diunggah otomatis.':'Turnamen ini belum tersimpan online.',a:'up',l:'Unggah sekarang'};}
+function onBadge(){var el=document.getElementById('onPill');if(!el)return;var o=onState();if(el.textContent!==o.b)el.textContent=o.b;el.className='tb-off on-'+o.k;var d=document.getElementById('onMsg');if(d&&d.dataset.b!==o.b)d.outerHTML=onBanner();}
+function onBanner(){var o=onState();return o.m?'<div class="warn" id="onMsg" data-b="'+o.b+'">☁️ '+o.m+'<div style="margin-top:8px"><button class="sm" onclick="DX.onAct(\''+o.a+'\')">'+o.l+'</button></div></div>':'<div id="onMsg" data-b="'+o.b+'"></div>';}
+/* data turnamen ini sudah aman di server? (peringatan backup tidak diperlukan) */
+function onSafe(t){return !!(t&&gSess()&&syOn(t)&&onState().k==='ok');}
+DX.onAct=function(a){var t=cur();if(a==='in')gLogin();else if(a==='req'){if(t&&t.sync)panCheck(t.sync.room);}else if(a==='now')DX.syNow();else if(a==='on')DX.syToggle();else if(a==='up')DX.onUp();};
+DX.onUp=async function(){var t=cur();if(!t||t.sync)return;if(!navigator.onLine){toast('Tidak ada sinyal.');return;}if(!gSess()){gLogin();return;}toast('Mengunggah…');
+ try{if(AC.busy)await AC.busy;var r=(AC.list||[]).find(function(x){return x.tid===t.id;});if(r&&!cur().sync)await acFetch(r);else await syCreate(cur());AC.err='';toast('✓ Tersimpan online');render();syKick(200);}catch(e){AC.err=e.message||String(e);toast('⚠ '+AC.err,5000);render();}};
+/* pemilik turnamen langsung menjadi Super Admin: kode gabung saja tidak cukup untuk mengubah data */
+async function acClaim(room){var r=await rpc('dxo_room_claim',{p_room:room,p_admin:localStorage.getItem('dxo_adm_'+room)||''});if(r&&r.owned){r.at=Date.now();gInfoSet(room,r);}return r;}
+DX.manT=function(o){F.man=o;};
+/* status turnamen yang dibuka, di kartu Sinkron online */
+function onCardStat(){var t=cur();if(!t)return AC.err?'<p style="color:#c0392b;margin:0 0 8px">⚠ '+esc(AC.err)+'</p>':'';return syOn(t)&&!onState().m?'<div class="ldp" data-systat style="margin-bottom:10px">'+syStatHTML(t)+'</div>':onBanner();}
 /* ================= T29: Login panitia & pengajuan akses ================= */
 var GLOGO='<svg width="18" height="18" viewBox="0 0 48 48" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 function panReqLocal(){try{return JSON.parse(localStorage.getItem('dxo_greq')||'null');}catch(e){return null;}}
@@ -4368,10 +4339,10 @@ function panChip(s){return '<div style="display:flex;align-items:center;gap:10px
 function panLab(x){return '<label class="mut" style="display:block;margin:10px 0 4px;font-size:13px">'+x+'</label>';}
 /* 1) pilihan login */
 function panLogin(){var s=gSess();
- dialog('<h3 style="margin:0 0 4px">Login panitia</h3><p class="mut" style="margin:0 0 12px">Untuk Super Admin, admin, operator, wasit, dan layar TV turnamen.</p>'+
+ dialog('<h3 style="margin:0 0 4px">Login panitia</h3><p class="mut" style="margin:0 0 12px">Untuk penyelenggara, admin, operator, wasit, dan layar TV turnamen. Cukup sekali; setelah itu tetap bisa dipakai tanpa sinyal.</p>'+
   (s?panChip(s)+'<button style="width:100%" data-a="go">Lanjut sebagai '+esc(s.name||s.email)+'</button><button class="ghost" style="width:100%;margin-top:8px" data-a="sw">Ganti akun Google</button>'
     :'<button data-a="g" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;box-shadow:none;font-weight:600">'+GLOGO+'Masuk dengan Google</button><p class="mut" style="font-size:12px;margin:10px 0 0;text-align:center">Akun yang belum terdaftar bisa langsung <b>mengajukan akses</b> setelah masuk.</p>')+
-  '<div style="border-top:1px dashed #e3d6bf;margin-top:14px;padding-top:12px"><button class="ghost" style="width:100%" data-a="self">Buat / kelola turnamen sendiri di HP ini ›</button><p class="mut" style="font-size:12px;margin:8px 0 0;text-align:center">Tanpa akun — data tersimpan di HP ini (bisa diberi PIN).</p></div><button class="ghost" style="width:100%;margin-top:10px" data-a="x">Batal</button>',
+  '<div style="border-top:1px dashed #e3d6bf;margin-top:14px;padding-top:12px"><button class="ghost" style="width:100%" data-a="self">Buat / kelola turnamen sendiri tanpa akun ›</button><p class="mut" style="font-size:12px;margin:8px 0 0;text-align:center">Data hanya tersimpan di HP ini dan tidak bisa dibuka di HP lain sampai Anda masuk dengan Google.</p></div><button class="ghost" style="width:100%;margin-top:10px" data-a="x">Batal</button>',
   function(b,close){[].forEach.call(b.querySelectorAll('[data-a]'),function(x){x.onclick=function(){close();var a=x.dataset.a;
    if(a==='g'||a==='sw')gLogin(panAfter);else if(a==='go')panAfter();else if(a==='self')visLeave();};});});}
 /* 2) setelah masuk: kode turnamen */
@@ -4380,14 +4351,14 @@ function panAfter(){var q=panReqLocal();if(q){panWait(q.room);return;}
  if(!vis){render();return;}
  if(T.length&&!document.getElementById('visC').value){visLeave();return;}
  dialog('<h3 style="margin:0 0 4px">Gabung sebagai panitia</h3><p class="mut" style="margin:0 0 6px">Masukkan kode turnamen dari panitia (kode gabung <b>DX…</b>).</p>'+panChip(gSess())+panLab('Kode turnamen')+'<input id="pnC" placeholder="DX……" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:2px;font-weight:800"><div id="pnE" class="mut" style="font-size:12px;margin-top:4px;color:#c0392b"></div>'+
-  '<div class="row" style="margin-top:14px"><button class="ghost grow" data-c>Batal</button><button class="grow" data-y>Lanjut</button></div><button class="ghost" style="width:100%;margin-top:10px" data-self>Buat / kelola turnamen sendiri di HP ini ›</button>',
+  '<div class="row" style="margin-top:14px"><button class="ghost grow" data-c>Batal</button><button class="grow" data-y>Lanjut</button></div><button class="ghost" style="width:100%;margin-top:10px" data-self>Buat / kelola turnamen sendiri ›</button>',
   function(b,close){b.querySelector('[data-c]').onclick=close;b.querySelector('[data-self]').onclick=function(){close();visLeave();};
    b.querySelector('[data-y]').onclick=function(){var c=b.querySelector('#pnC').value.trim().toUpperCase().replace(/^DXS:/,'').replace(/[^A-Z0-9]/g,'');if(!/^DX[A-Z2-9]{10}$/.test(c)){b.querySelector('#pnE').textContent='Kode tidak valid. Kode gabung diawali DX, 12 huruf/angka.';return;}close();panCheck(c);};});}
 /* 3) periksa kode: anggota → gabung, belum → ajukan */
 async function panCheck(c){if(!navigator.onLine){toast('Butuh sinyal.');return;}toast('Memeriksa…');var i;
  try{i=await rpc('dxo_req_info',{p_room:c});}catch(e){toast('⚠ '+(e.message||e),5000);return;}
  if(i.role){panReqSet(null);if(document.getElementById('vis'))visLeave();syJoinCode(c);return;}
- if(!i.owned){dialog('<h3 style="margin:0 0 6px">'+esc(i.name||'Turnamen')+'</h3><p class="mut" style="margin-top:0">Turnamen ini belum memakai <b>Tim Panitia</b>, jadi tidak perlu pengajuan. Anda bisa langsung gabung dengan kode ini (minta PIN ke penyelenggara bila HP dikunci).</p><div class="row"><button class="ghost grow" data-c>Batal</button><button class="grow" data-y>Gabung</button></div>',function(b,close){b.querySelector('[data-c]').onclick=close;b.querySelector('[data-y]').onclick=function(){close();if(document.getElementById('vis'))visLeave();syJoinCode(c);};});return;}
+ if(!i.owned){dialog('<h3 style="margin:0 0 6px">'+esc(i.name||'Turnamen')+'</h3><p class="mut" style="margin-top:0">Turnamen ini belum memakai <b>Tim Panitia</b>, jadi tidak perlu pengajuan. Anda bisa langsung gabung dengan kode ini.</p><div class="row"><button class="ghost grow" data-c>Batal</button><button class="grow" data-y>Gabung</button></div>',function(b,close){b.querySelector('[data-c]').onclick=close;b.querySelector('[data-y]').onclick=function(){close();if(document.getElementById('vis'))visLeave();syJoinCode(c);};});return;}
  if(i.req&&i.req.status==='pending'){panReqSet({room:c,name:i.name});panWait(c);return;}
  panReq(i);}
 /* 4) formulir pengajuan */
@@ -4419,32 +4390,21 @@ DX.rqDo=async function(i,ok){var t=cur(),q=(TIM.reqs||[])[i];if(!t||!q)return;va
  if(!ok&&!(await confirmBox('Tolak pengajuan '+(q.name||q.email)+'?','Tolak')))return;
  try{await rpc('dxo_req_decide',{p_room:t.sync.room,p_email:q.email,p_ok:!!ok,p_role:role});try{audEvent(ok?'pengajuan_setuju':'pengajuan_tolak','Pengajuan '+q.email+(ok?' disetujui sebagai '+G_ROLES[role].n:' ditolak'),{module:'akun'});}catch(e){}
   toast(ok?'✓ '+(q.name||q.email)+' disetujui sebagai '+G_ROLES[role].n:'Pengajuan ditolak',3500);try{await gRefresh(t);}catch(e){}}catch(e){toast('⚠ '+(e.message||e),5000);}DX.timLoad();};
-function lockTap0(){if(!pinSet()){toast('PIN admin belum dipasang. Atur di ☰ Lainnya → PIN admin.');return;}
- if(OPS.cur){opMenu();return;}
- if(!isLocked()){UNLOCKED=false;lockUI();render();toast('🔒 Terkunci — mode lihat');return;}
- var act=opList().filter(function(o){return o.active;});if(!act.length){adminLogin();return;}
- dialog('<h3 style="margin:0 0 8px">Masuk sebagai</h3><div style="display:grid;gap:8px"><button data-who="">Admin utama</button>'+act.map(function(o){return '<button class="sec" data-who="'+esc(o.id)+'">'+esc(o.name)+' · '+esc(OP_ROLES[o.role].n)+'</button>';}).join('')+'<button class="ghost" data-c>Batal</button></div>',
-  function(b,close){b.querySelector('[data-c]').onclick=close;[].forEach.call(b.querySelectorAll('[data-who]'),function(x){x.onclick=function(){close();var id=x.dataset.who;if(!id)adminLogin();else opLogin(act.find(function(o){return o.id===id;}));};});});};
-DX.lockTap=function(){if(gOf(cur())&&!UNLOCKED&&!(OPS.cur&&!OPS.cur.g)){DX.gAcct();return;}lockTap0();};
-DX.pinSetup=function(){if(OPS.cur){toast('🚫 Hanya admin utama.');return;}var has=pinSet();
- var doSet=function(){askPin('PIN baru (4–8 angka)',function(a){if(!/^\d{4,8}$/.test(a)){toast('PIN harus 4–8 angka.');return;}askPin('Ulangi PIN baru',async function(b2){if(a!==b2){toast('PIN tidak sama.');return;}localStorage.setItem('dxo_pin',await pinHash(a));UNLOCKED=true;lockUI();render();toast('✓ PIN dipasang. Ketuk 🔓 untuk mengunci.',4000);});});};
- if(!has){doSet();return;}
- askPin('Masukkan PIN lama',async function(v){if(await pinHash(v)!==localStorage.getItem('dxo_pin')){toast('PIN salah.');return;}
-  dialog('<h3 style="margin:0 0 10px">PIN admin</h3><div style="display:grid;gap:8px"><button data-a="ch">Ganti PIN</button><button class="danger" data-a="rm">Hapus PIN</button><button class="ghost" data-a="">Batal</button></div>',function(b,close){[].forEach.call(b.querySelectorAll('[data-a]'),function(x){x.onclick=function(){close();if(x.dataset.a==='ch')doSet();else if(x.dataset.a==='rm'){localStorage.removeItem('dxo_pin');UNLOCKED=false;lockUI();render();toast('PIN dihapus.');}};});});});};
+DX.lockTap=function(){DX.gAcct();};
 /* tombol pengubah data dikunci saat mode lihat */
 DX.safeRestore=safeRestore;
 DX.orgEdit=function(){if(!orgAdmin())return;var o=orgCurObj();orgForm(o,function(v){Object.assign(o,v);audEvent('komunitas','Profil komunitas diubah: '+o.name,{module:'komunitas'});save();render();});};
 DX.orgNew=function(){if(!orgAdmin())return;orgForm({},function(v){var o=Object.assign({id:'org'+uid(),created:Date.now()},v);db.orgs.push(o);audEvent('komunitas','Komunitas baru: '+o.name,{module:'komunitas'});orgSwitch(o.id);});};
-['syJoin','syToggle','__zone__','koRebuild','liveDraw','ldNext','ldAuto','ldAll','ldEnd','refAdd','refTb','refEdit','unwaitAll','scan','tmRules','annSave','stepSkip','stepDone','unwait','delWait','tableSetup','drawLots','addLate','koEdit','woAbsent','roundTimes','sponsors','seasonEdit','gdRestore','gdSetup','newTour','saveSet','delTour','addPart','bulk','draw','makeSched','resetSched','makeKOD','makeKO','resetKO','restorePick','recvTour','importFile','setTables','callAll','flyerSetup'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(guard()||zoneDeny(k)||opDeny(k))return;return f.apply(this,arguments);};});
+['syToggle','__zone__','koRebuild','liveDraw','ldNext','ldAuto','ldAll','ldEnd','refAdd','refTb','refEdit','unwaitAll','scan','tmRules','annSave','stepSkip','stepDone','unwait','delWait','tableSetup','drawLots','addLate','koEdit','woAbsent','roundTimes','sponsors','seasonEdit','gdRestore','gdSetup','saveSet','delTour','addPart','bulk','draw','makeSched','resetSched','makeKOD','makeKO','resetKO','restorePick','recvTour','importFile','setTables','callAll','flyerSetup'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(guard()||zoneDeny(k)||opDeny(k))return;return f.apply(this,arguments);};});
 ['backup','gdNow','sendTour','sendZone','pubOn','pubOff','pubNow','zoneExit','theme','themeSetup','syNow','gdSetup','restorePick','recvTour'].forEach(function(k){var f=DX[k];if(typeof f!=='function')return;DX[k]=function(){if(opDeny(k))return;return f.apply(this,arguments);};});
 var _saveScore=saveScore;saveScore=function(){if(guard())return;return _saveScore.apply(this,arguments);};
-$('lockBtn').onclick=function(){DX.lockTap();};$('undoBtn').onclick=doUndo;
+$('lockBtn').onclick=function(){DX.lockTap();};$('onPill').onclick=function(){F.ls='data';setView('lain');};window.addEventListener('offline',syBadge);window.addEventListener('online',syBadge);$('undoBtn').onclick=doUndo;
 
 /* T25: halaman pengunjung — HP yang belum pernah dipakai panitia langsung melihat turnamen, bukan layar panitia */
 function visCode(v){v=String(v||'').trim();var m=v.match(/[?&]c=([A-Za-z0-9]+)/);if(m)v=m[1];v=v.toUpperCase().replace(/[^A-Z0-9]/g,'');return v.length>=4&&v.length<=16?v:'';}
 function visURL(c){return new URL('k.html',location.href).href.split('?')[0].split('#')[0]+'?c='+c;}
 function visFresh(){try{if(!/^https?:$/.test(location.protocol)||(/^(localhost|127\.)/.test(location.hostname)&&!localStorage.getItem('dxo_vis_uji')))return false;
- if(localStorage.getItem('dxo_panitia')||localStorage.getItem('dxo_pin')||localStorage.getItem('dxo_ops'))return false;}catch(e){return false;}
+ if(localStorage.getItem('dxo_panitia'))return false;}catch(e){return false;}
  return !(db&&db.tours&&db.tours.length)&&!location.hash;}
 function visRecent(){try{var a=JSON.parse(localStorage.getItem('dxo_vis')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
 function visShow(){var el=document.createElement('div');el.id='vis';var R=visRecent().filter(function(r){return r&&visCode(r.c);});
