@@ -59,6 +59,7 @@ tr.hit td{background:#fff3b0!important}
 .mc.lv .sd .sc{color:#e63946}.sd .nm.tbd{color:var(--mut);font-weight:500;font-style:italic}
 .tbb{background:#d9a52b;color:#2b070b;font-size:12px;font-weight:900;letter-spacing:.5px;border-radius:8px;padding:3px 9px;white-space:nowrap}
 .mc.cl{border:2px solid #d9a52b}.mf.go{color:#8a5a00;font-weight:800}.hr{display:flex;gap:6px;align-items:center}
+.sts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.sts span{border:1px solid var(--ln);border-radius:8px;padding:3px 8px;font-size:13px;color:var(--ink)}.sts span.on{border-color:#e63946;color:#e63946}.mf .sts b{color:inherit}
 .mf{font-size:12px;color:var(--mut);padding:0 12px 8px;font-weight:600}.mf b{color:#b7791f}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.chips button{font:700 13px system-ui,sans-serif;padding:7px 11px;border-radius:10px;border:1px solid var(--ln);background:#fff;color:var(--ink);cursor:pointer}
 .chips button.on{background:var(--k);border-color:var(--k);color:#fff}
@@ -137,8 +138,10 @@ function card(m,q,head){if(!m)return '';if(m.bye)return '<div class="mc"><div cl
  var lv=m.s===1,L=m.lv,sa=lv?(L?L[0]:''):m.sa,sb=lv?(L?L[1]:''):m.sb,ca=m.s===2?(m.w===1?'w':m.w===2?'l':''):'',cb=m.s===2?(m.w===2?'w':m.w===1?'l':''):'';
  var cl=m.s===0&&m.tb,h=[head||m.l||'',m.s===2&&m.tb?'Meja '+m.tb:''].filter(Boolean).join(' · '),f='';
  if(cl)f='<span class="go">▶ Silakan menuju Meja '+m.tb+'</span>';else if(m.s===0&&m.a&&m.b&&D.tbs)f='Menunggu meja';
- if(lv&&L&&L[2])f='Set '+L[2]+' · kedudukan set '+L[3]+'–'+L[4];
- if(m.s===2&&m.dt&&m.dt!==m.sa+'–'+m.sb)f=esc(m.dt).replace(/MENANG POIN ([0-9–]+)/,'<b>MENANG POIN $1</b>');
+ if(lv&&!L)f='Skor berjalan belum dicatat panitia';
+ /* poin tiap set: yang sudah selesai + yang sedang dimainkan */
+ if(lv&&L&&L[2]&&(L[6]||L[3]||L[4])){var H=(L[5]||[]).concat([[L[0],L[1]]]);f='<div class="sts">'+H.map(function(z,i){var c=i===H.length-1;return '<span'+(c?' class="on"':'')+'>Set '+(L[2]-H.length+i+1)+' <b>'+esc(z[0])+'–'+esc(z[1])+'</b></span>';}).join('')+'</div>Menang set '+(+L[3])+'–'+(+L[4])+(L[6]?' · Best of '+(+L[6]):'');}
+ if(m.s===2&&m.dt&&m.dt!==m.sa+'–'+m.sb)f=(/^\d/.test(m.dt)?'Poin per set: ':'')+esc(m.dt).replace(/MENANG POIN ([0-9–]+)/,'<b>MENANG POIN $1</b>');
  var bd=(lv||cl)&&m.tb?'<span class="tbb">MEJA '+m.tb+'</span>':'';
  return '<div class="mc'+(lv?' lv':'')+(cl?' cl':'')+(q&&mHit(m,q)?' hit':'')+'"><div class="mh"><span>'+esc(h)+'</span><span class="hr">'+bd+(lv?'<span class="lvb">● LIVE</span>':m.s===2?'<span>Selesai</span>':'')+'</span></div>'+side(m.a,sa,ca)+side(m.b,sb,cb)+(f?'<div class="mf'+(cl?' go':'')+'">'+f+'</div>':'<div style="height:6px"></div>')+'</div>';}
 function qv(){return norm($('q').value.trim());}

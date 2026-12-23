@@ -1171,7 +1171,7 @@ function skxDraw(){if(!SKX||!$('skx'))return;var d=SKX.d,r=d.r,A=skxSum(r,'a'),B
  if(!SKX.or)skxBcDraw(skxBkNext(r),r.length+1);orDraw();dnDraw();var sn=$('sktSnd');if(sn)sn.textContent=skxPref().snd?'🔔 Suara ON':'🔕 Suara OFF';skxLive();}
 function skxLive(){if(!SKX)return;var t=cur();if(!t||t.id!==SKX.t)return;var m=(t.matches||[]).find(function(z){return z.id===SKX.id;})||findKO(t,SKX.id);if(!m||isDone(m))return;
  var r=SKX.d.r,v=null;
- if(SKX.or){var C=orNow();if(C){var s0=C.sets[C.cur]||{A:0,B:0};if(r.length||orViol(t,SKX.id).length)v={a:s0.A,b:s0.B,s:C.cur+1,wa:C.wins.a,wb:C.wins.b,n:r.length};}}
+ if(SKX.or){var C=orNow();if(C){var s0=C.sets[C.cur]||{A:0,B:0};if(r.length||orViol(t,SKX.id).length){v={a:s0.A,b:s0.B,s:C.cur+1,wa:C.wins.a,wb:C.wins.b,n:r.length};if(SKX.or!=='one'){v.bo=C.need*2-1;v.h=C.sets.slice(0,C.cur).map(function(o){return [o.A,o.B];});}}}}
  else if(r.length)v={a:skxSum(r,'a'),b:skxSum(r,'b'),n:r.length};
  var o1=m.lv?JSON.stringify(Object.assign({},m.lv,{at:0})):'',o2=v?JSON.stringify(Object.assign({},v,{at:0})):'';if(o1===o2)return;
  if(v){v.at=Date.now();m.lv=v;}else delete m.lv;save(true);}
@@ -2702,7 +2702,7 @@ function pubArg(t,o){o.p_code=t.pub.code;o.p_admin=pubKey(t)||'';if(pubBoss(t)){
 function pubSide(t,id){return id?[pname(t,id),clubOf(t,id)||'']:null;}
 function pubM(t,m,a,b,done,label){var live=!done&&a&&b&&isLiveM(m),v=live?lvOf(m):null,w=done?mWin(m):null,
   sa=done?(m.st==='done'?String(m.sa):(w==='a'?'WO':'–')):'',sb=done?(m.st==='done'?String(m.sb):(w==='b'?'WO':'–')):'';
- return {l:label||'',a:pubSide(t,a),b:pubSide(t,b),s:done?2:live?1:0,sa:sa,sb:sb,w:w==='a'?1:w==='b'?2:0,lv:v?[v.a,v.b,v.s||0,v.wa||0,v.wb||0]:null,
+ return {l:label||'',a:pubSide(t,a),b:pubSide(t,b),s:done?2:live?1:0,sa:sa,sb:sb,w:w==='a'?1:w==='b'?2:0,lv:v?[v.a,v.b,v.s||0,v.wa||0,v.wb||0,Array.isArray(v.h)?v.h:[],v.bo||0]:null,
   dt:done&&m.st==='done'&&m.sets?tvScoreTxt(m):(m.st==='wo2'?'WO ganda':''),tb:m.tb||0,at:m.at||0};}
 function pubMs(t){var out=[];tvItems(t).forEach(function(x){out.push(pubM(t,x.m,x.a,x.b,x.done,x.label));});return out;}
 function pubKO(t){var out=[];try{koList(t).forEach(function(o){var R=resolveKO(t,o.K);if(!R)return;
@@ -2725,7 +2725,8 @@ async function pubPush(t,force,act){if(!pubCan(t)||!t.pub.on)return 0;var c=t.pu
 async function pubRun(force){if(PUB.busy||SY.tvwin)return;var T=(db&&db.tours||[]).filter(function(t){return t.pub&&t.pub.on&&pubCan(t);});if(!T.length)return;
  if(!navigator.onLine){PUB.err='offline';pubBadge();return;}PUB.busy=true;
  var c0=cur(),er='';try{for(var i=0;i<T.length;i++){var pc=T[i].pub.code;if(PUB.no[pc]&&!force)continue;try{await pubPush(T[i],force);delete PUB.no[pc];}catch(e){if(e.status===403&&!pubKey(T[i]))PUB.no[pc]=1;else if(T[i]===c0||!er)er=e.message||String(e);}}PUB.err=er;}finally{PUB.busy=false;}pubBadge();}
-setInterval(function(){pubRun();},12000);window.addEventListener('online',function(){setTimeout(pubRun,800);});
+setInterval(function(){pubRun();},12000);
+function pubKick(){if(PUB.kick)return;PUB.kick=setTimeout(function(){PUB.kick=null;PUB.kat=Date.now();pubRun();},Math.max(400,5000-(Date.now()-(PUB.kat||0))));}window.addEventListener('online',function(){setTimeout(pubRun,800);});
 function pubBadge(){var t=cur();[].forEach.call(document.querySelectorAll('[data-pubstat]'),function(el){el.innerHTML=pubStatHTML(t);});}
 setInterval(pubBadge,10000);
 function pubStatHTML(t){if(!t||!t.pub||!t.pub.on)return '';if(!pubCan(t))return 'Diperbarui otomatis oleh HP Super Admin dan Admin.';
@@ -3161,11 +3162,11 @@ async function syPull(t){var room=t.sync.room,last=syLast(room),got=0,agg={};
  if(got)sigSave(room);return got;}
 async function syRun(){if(SY.busy){SY.again=true;return;}if(SY.tvwin)return;var T=syTours();if(!T.length){wsClose();return;}
  if(!navigator.onLine){SY.err='offline';syBadge();return;}SY.busy=true;SY.ranAt=Date.now();var changed=0,er='';SY.due=SY.due||{};
- try{for(var i=0;i<T.length;i++){var t=T[i],rm=t.sync.room,isC=t.id===db.cur;if(!isC&&Date.now()-(SY.due[rm]||0)<(acDone(t)?600000:60000)&&!Object.keys(syDiff(t).ch).length)continue;SY.due[rm]=Date.now();try{await gTick(t);try{kfInitBase(t);syPBase(t);}catch(e){}var np=await syPush(t);if(np)SY.act=Date.now();var ct=SY.cut&&SY.cut[rm];if(ct){delete SY.cut[rm];t=await syReset(t,ct.filter(function(x,q){return ct.indexOf(x)===q;}));}if(!np){SY.hb2=SY.hb2||{};if(Date.now()-(SY.hb2[t.sync.room]||0)>180000){SY.hb2[t.sync.room]=Date.now();await rpc('dxo_push',{p_room:t.sync.room,p_dev:devId(),p_payload:{v:1,fz:myZ(t),dn:devName()||undefined,dg:syDigest(t),ping:1}});}}changed+=await syPull(t);await sySnap(t);}catch(e){if(e.status===410&&t.sync){await syGone(t);continue;}if(isC||T.length===1)er=e.message||String(e);}}SY.err=er;if(!er)SY.lastOk=Date.now();}
+ try{for(var i=0;i<T.length;i++){var t=T[i],rm=t.sync.room,isC=t.id===db.cur;if(!isC&&Date.now()-(SY.due[rm]||0)<(acDone(t)?600000:60000)&&!Object.keys(syDiff(t).ch).length)continue;SY.due[rm]=Date.now();try{await gTick(t);try{kfInitBase(t);syPBase(t);}catch(e){}var np=await syPush(t);if(np){SY.act=Date.now();pubKick();}var ct=SY.cut&&SY.cut[rm];if(ct){delete SY.cut[rm];t=await syReset(t,ct.filter(function(x,q){return ct.indexOf(x)===q;}));}if(!np){SY.hb2=SY.hb2||{};if(Date.now()-(SY.hb2[t.sync.room]||0)>180000){SY.hb2[t.sync.room]=Date.now();await rpc('dxo_push',{p_room:t.sync.room,p_dev:devId(),p_payload:{v:1,fz:myZ(t),dn:devName()||undefined,dg:syDigest(t),ping:1}});}}changed+=await syPull(t);await sySnap(t);}catch(e){if(e.status===410&&t.sync){await syGone(t);continue;}if(isC||T.length===1)er=e.message||String(e);}}SY.err=er;if(!er)SY.lastOk=Date.now();}
  catch(e){SY.err=e.message||String(e);}
  finally{SY.busy=false;}
  if(SY.redraw){SY.redraw=0;changed=changed||1;}
- if(changed)SY.act=Date.now();
+ if(changed){SY.act=Date.now();pubKick();}
  if(changed){audSrc('sinkron_masuk','Sinkron masuk: '+changed+' item dari perangkat lain',{module:'sinkron',force:false});save(true);var ae=document.activeElement;if(!document.querySelector('.dlg')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){var y=window.scrollY;if(TV.on)tvDraw(true);else render();window.scrollTo(0,y);}}
  wsEnsure();syBadge();if(SY.again){SY.again=false;syKick(300);}}
 function syKick(ms){if(SY.tvwin)return;clearTimeout(SY.kick);SY.kick=setTimeout(syRun,ms==null?700:ms);}
