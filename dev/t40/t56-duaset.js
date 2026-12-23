@@ -1,5 +1,5 @@
 // T40: KO format "2 set" dengan Aturan ORADO: Pengaturan, penghitung, dan kartu input. Tanpa server.
-const { chromium } = require('/opt/npm-tools/node_modules/playwright');const FILE=process.env.F||'index-t40-duaset.html',SHOT=process.env.SHOT||'',W=(p,m)=>p.waitForTimeout(m);
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');const FILE=process.env.F||'index-t41-satuset.html',SHOT=process.env.SHOT||'',W=(p,m)=>p.waitForTimeout(m);
 let n=0,ok=0;const T=(c,m,x)=>{n++;if(c)ok++;console.log((c?'OK   ':'FAIL ')+m+(c||x===undefined?'':' — '+JSON.stringify(x).slice(0,400)));};
 (async()=>{const b=await chromium.launch(),errs=[],p=await(await b.newContext({serviceWorkers:'block',viewport:{width:412,height:840},deviceScaleFactor:1.5})).newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:8765/'+FILE);await W(p,400);
 const siap=(k,r)=>p.evaluate(([k,r])=>{const e=document.getElementById('skx');if(e)e.remove();document.body.classList.remove('skx-on');document.querySelectorAll('.dlg,.kp-bg').forEach(z=>z.remove());const D=window.__dxo,db=D.db;db.tours=[{id:'O',name:'O',format:'ko',orado:{on:true,f5:false},koSets:k,pts:'3-1-0',tables:0,parts:[1,2,3,4].map(i=>({id:'P'+i,name:'Pas '+i})),matches:[],viol:[],ko:{size:4,direct:true,rounds:[[{id:'k1',a0:'P1',b0:'P2',st:'pending'},{id:'k2',a0:'P3',b0:'P4',st:'pending'}],[{id:'k3',st:'pending'}]],third:null}}];db.cur='O';D.save();localStorage.setItem('dxo_skor',JSON.stringify(r?{'O|k1':{v:1,a:'P1',b:'P2',bk:true,bka:true,r,at:Date.now()}}:{}));D.render();window.DX.go('ko');},[k,r]);
@@ -8,7 +8,7 @@ const buka=async(k,r)=>{await siap(k,r);await W(p,150);await p.click('[data-calc
 // Pengaturan
 await siap('bo3');await p.evaluate(()=>window.DX.go('home'));await W(p,150);
 const atur=async k=>{await p.evaluate(()=>window.DX.settings?window.DX.settings():0);await W(p,200);await p.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));const dis=await p.$eval('#sKoSets option[value="1"]',o=>o.disabled);await p.selectOption('#sKoSets',k);await p.evaluate(()=>{const x=[...document.querySelectorAll('button')].filter(z=>/DX\.saveSet|Simpan pengaturan|SIMPAN PENGATURAN/i.test((z.getAttribute('onclick')||'')+z.textContent));(x.pop()).click();});await W(p,300);return {dis,k:await p.evaluate(()=>window.__dxo.db.tours[0].koSets)};};
-let r=await atur('2');T(r.k==='2'&&r.dis,'Pengaturan: pilihan 2 set tersimpan walau Aturan ORADO aktif',r);r=await atur('bo3');T(r.k==='bo3','kembali ke Best of 3 tetap bisa',r);
+let r=await atur('2');T(r.k==='2'&&!r.dis,'Pengaturan: pilihan 2 set tersimpan walau Aturan ORADO aktif (1 set bisa dipilih sejak T41)',r);r=await atur('bo3');T(r.k==='bo3','kembali ke Best of 3 tetap bisa',r);
 // penghitung
 r=await buka('2',[R(101,57,0)]);T(/2 set · Set 2/.test(r.s),'penghitung: tertulis 2 set',r);
 r=await buka('2',[R(101,57,0),R(80,103,1)]);T(/PARTAI SELESAI · MERAH MENANG · set 1–1, jumlah poin 181–160/.test(r.h)&&!/Set 3/.test(r.s),'1–1: selesai tanpa set 3, menang jumlah poin',r);if(SHOT)await p.screenshot({path:SHOT+'t40-hitung.png'});
