@@ -31,7 +31,7 @@ async function init(db) {
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
   for (const a of ["ALTER TABLE rooms ADD COLUMN owner TEXT", "ALTER TABLE events ADD COLUMN who TEXT",
     "ALTER TABLE rooms ADD COLUMN acct TEXT", "CREATE INDEX IF NOT EXISTS rooms_acct ON rooms (acct)", "CREATE INDEX IF NOT EXISTS rooms_owner ON rooms (owner)", "CREATE INDEX IF NOT EXISTS team_email ON team (email)",
-    "ALTER TABLE rooms ADD COLUMN deleted INTEGER", "ALTER TABLE pubs ADD COLUMN room TEXT", "ALTER TABLE pubs ADD COLUMN ev INTEGER DEFAULT 0", "CREATE INDEX IF NOT EXISTS pubs_room ON pubs (room)"]) {
+    "ALTER TABLE rooms ADD COLUMN deleted INTEGER", "ALTER TABLE pubs ADD COLUMN room TEXT", "ALTER TABLE pubs ADD COLUMN ev INTEGER DEFAULT 0", "ALTER TABLE pubs ADD COLUMN listed INTEGER", "ALTER TABLE pubs ADD COLUMN info TEXT", "CREATE INDEX IF NOT EXISTS pubs_room ON pubs (room)"]) {
     try { await db.prepare(a).run(); } catch (e) { /* kolom sudah ada */ }
   }
   ready = true;
@@ -208,6 +208,13 @@ async function pubMay(db, ex, admin, room, S) {
     return { e: err("Hanya Super Admin atau Admin turnamen yang bisa mengubah link ini.", 403) };
   }
   return own || (!ex && key) ? { room: null } : { e: err(ex ? "Bukan pemilik link ini." : "Kode link tidak valid.", ex ? 403 : 400) };
+}
+
+// Ringkasan untuk daftar: s 0 belum mulai · 1 berjalan · 2 selesai; d tanggal, v tempat, o penyelenggara, n pasangan, lv sedang main, dn/tt partai, ch juara
+function pubInfo(o) {
+  if (!obj(o)) return null;
+  const num = (v, m) => Math.max(0, Math.min(m, Number(v) | 0));
+  return JSON.stringify({ s: num(o.s, 2), d: str(o.d, 40), v: str(o.v, 80), o: str(o.o, 80), n: num(o.n, 9999), lv: num(o.lv, 9999), dn: num(o.dn, 99999), tt: num(o.tt, 99999), ch: str(o.ch, 100) });
 }
 
 const RPC = {
@@ -438,9 +445,15 @@ const RPC = {
     const ex = await db.prepare("SELECT admin,room,ev,closed FROM pubs WHERE code=?").bind(code).first(), a = await pubMay(db, ex, admin, room, S);
     if (a.e) return a.e;
     if (ex && !ex.closed && a.room && ex.room === a.room && ev < (ex.ev || 0)) return json({ old: true });
-    await db.prepare("INSERT INTO pubs (code,admin,name,data,at,closed,room,ev) VALUES (?,?,?,?,?,0,?,?) ON CONFLICT(code) DO UPDATE SET name=excluded.name,data=excluded.data,at=excluded.at,closed=0,room=COALESCE(excluded.room,pubs.room),ev=excluded.ev")
-      .bind(code, ex ? ex.admin : KEY.test(admin) ? admin : rndHex(16), str(p.p_name, 200), data, now(), a.room, ev).run();
+    await db.prepare("INSERT INTO pubs (code,admin,name,data,at,closed,room,ev,listed,info) VALUES (?,?,?,?,?,0,?,?,?,?) ON CONFLICT(code) DO UPDATE SET listed=COALESCE(excluded.listed,pubs.listed),info=COALESCE(excluded.info,pubs.info),name=excluded.name,data=excluded.data,at=excluded.at,closed=0,room=COALESCE(excluded.room,pubs.room),ev=excluded.ev")
+      .bind(code, ex ? ex.admin : KEY.test(admin) ? admin : rndHex(16), str(p.p_name, 200), data, now(), a.room, ev, p.p_list == null ? null : p.p_list && a.room ? 1 : 0, pubInfo(p.p_info)).run();
     return json(null);
+  },
+  // Daftar turnamen untuk peserta (tanpa login): hanya yang ditampilkan panitia, terhubung ke turnamen ber-Super Admin, dan tidak dihapus.
+  // Paling banyak 20 per akun supaya satu akun tidak bisa memenuhi daftar.
+  async dxo_pub_list(db) {
+    const { results } = await db.prepare("SELECT code,name,info,at FROM (SELECT p.code,p.name,p.info,max(p.at) at,row_number() OVER (PARTITION BY r.owner ORDER BY max(p.at) DESC) n FROM pubs p JOIN rooms r ON r.room=p.room WHERE p.listed=1 AND p.closed=0 AND r.deleted IS NULL AND r.owner IS NOT NULL GROUP BY p.room) WHERE n<=20 ORDER BY at DESC LIMIT 100").all();
+    return json(results.map((r) => ({ code: r.code, name: r.name || "", at: r.at, ...JSON.parse(r.info || "{}") })));
   },
   async dxo_pub_get(db, p) {
     const code = str(p.p_code, 20);
