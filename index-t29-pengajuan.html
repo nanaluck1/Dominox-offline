@@ -4204,7 +4204,7 @@ function askPin(title,cb){dialog('<h3 style="margin:0 0 8px">'+title+'</h3><inpu
  function(b,close){var i=b.querySelector('#pinIn');setTimeout(function(){i.focus();},60);b.querySelector('[data-c]').onclick=close;var go=function(){var v=i.value.trim();close();cb(v);};b.querySelector('[data-ok]').onclick=go;i.addEventListener('keydown',function(e){if(e.key==='Enter')go();});});}
 function guard(){if(isLocked()){toast('🔒 Mode lihat. Ketuk 🔒 di kanan atas dan masukkan PIN admin.',3500);return true;}return false;}
 /* ================= T28: akun Google & Tim Panitia ================= */
-var GCID='';/* Google OAuth Client ID (Web) untuk https://nanaluck1.github.io */
+var GCID='645626025742-ht6p0bnrqh0lvtocnqe84upo8gderk13.apps.googleusercontent.com';/* Google OAuth Client ID (Web) untuk https://nanaluck1.github.io */
 var G_ROLES={owner:{n:'Super Admin',d:'Semua hak admin + mengatur Tim Panitia (siapa boleh apa).'},admin:{n:'Admin',d:'Semua hak admin turnamen: skor, peserta, bagan, pengaturan. Tidak bisa mengatur Tim Panitia.'},zona:{n:'Admin Zona',d:'Admin untuk satu zona.'},skor:{n:'Operator Skor',d:OP_ROLES.skor.d},peserta:{n:'Operator Peserta',d:OP_ROLES.peserta.d},wasit:{n:'Wasit',d:OP_ROLES.wasit.d},tv:{n:'Layar TV',d:'Hanya melihat (laptop/TV), tidak bisa mengubah.'}};
 function gSess(){try{var o=JSON.parse(localStorage.getItem('dxo_gs')||'null');return o&&o.token?o:null;}catch(e){return null;}}
 function gHdr(h){var s=gSess();if(s)h['x-dxo-sesi']=s.token;return h;}

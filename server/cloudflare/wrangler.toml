@@ -9,3 +9,7 @@ database_id = "ea695a60-e605-4d8b-9e51-09779988283a"
 
 [triggers]
 crons = ["17 3 * * *"]
+
+[vars]
+# Google OAuth Client ID (Web) — bukan rahasia
+GOOGLE_CLIENT_ID = "645626025742-ht6p0bnrqh0lvtocnqe84upo8gderk13.apps.googleusercontent.com"
