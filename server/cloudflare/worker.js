@@ -22,6 +22,7 @@ const SCHEMA = [
   "CREATE INDEX IF NOT EXISTS events_room_id ON events (room, id)",
   "CREATE TABLE IF NOT EXISTS pubs (code TEXT PRIMARY KEY, admin TEXT NOT NULL, name TEXT, data TEXT, at INTEGER, closed INTEGER DEFAULT 0)",
   "CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT, pic TEXT, exp INTEGER NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS reqs (room TEXT NOT NULL, email TEXT NOT NULL, name TEXT, role TEXT, note TEXT, status TEXT NOT NULL, at INTEGER, decided_at INTEGER, decided_role TEXT, PRIMARY KEY (room, email))",
   "CREATE TABLE IF NOT EXISTS team (room TEXT NOT NULL, email TEXT NOT NULL, role TEXT NOT NULL, z INTEGER, tbl TEXT, grp TEXT, name TEXT, at INTEGER, PRIMARY KEY (room, email))",
 ];
 let ready = false;
@@ -53,6 +54,8 @@ async function gate(db, room, S, write) {
   if (write && m.role === "tv") return err("Akun " + S.email + " hanya untuk layar TV (lihat saja).", 403);
   return null;
 }
+const mask = (e) => { const [u, d] = String(e || "").split("@"); return u ? u.slice(0, Math.min(4, u.length)) + "…@" + (d || "") : ""; };
+async function reqOf(db, room, email) { return email ? await db.prepare("SELECT role,note,name,status,at,decided_at,decided_role FROM reqs WHERE room=? AND email=?").bind(room, email).first() : null; }
 function meOf(r, S, m) {
   if (!r || !r.owner) return { owned: false, email: S ? S.email : null };
   const o = { owned: true, owner: r.owner, email: S ? S.email : null, role: null };
@@ -119,7 +122,10 @@ const RPC = {
     const room = str(p.p_room, 20);
     if (!ROOM.test(room)) return err("Kode ruang tidak valid.");
     const r = await roomOf(db, room);
-    return json(meOf(r, S, S && r && r.owner ? await memberOf(db, room, S.email) : null));
+    const o = meOf(r, S, S && r && r.owner ? await memberOf(db, room, S.email) : null);
+    if (o.role === "owner") o.pending = (await db.prepare("SELECT count(*) n FROM reqs WHERE room=? AND status='pending'").bind(room).first()).n;
+    else if (o.owned && S && !o.role) o.req = await reqOf(db, room, S.email);
+    return json(o);
   },
   // HP pembuat turnamen (pemegang kunci admin) mengaktifkan Tim Panitia; akunnya menjadi Super Admin.
   async dxo_room_claim(db, p, S) {
@@ -167,6 +173,61 @@ const RPC = {
     if (!r || !r.owner) return json(null);
     if (!S || S.email !== r.owner) return err("Hanya Super Admin.", 403);
     await db.prepare("DELETE FROM team WHERE room=? AND email=?").bind(room, str(p.p_email, 254).toLowerCase()).run();
+    return json(null);
+  },
+  // ---- Pengajuan akses (akun Google yang belum terdaftar) ----
+  async dxo_req_info(db, p, S) {
+    const room = str(p.p_room, 20).toUpperCase();
+    if (!S) return err("Masuk dengan akun Google dulu.", 401);
+    if (!ROOM.test(room)) return err("Kode turnamen tidak valid.");
+    const r = await db.prepare("SELECT room,name,owner FROM rooms WHERE room=?").bind(room).first();
+    if (!r) return err("Kode turnamen tidak ditemukan.", 404);
+    const o = meOf(r, S, r.owner ? await memberOf(db, room, S.email) : null);
+    return json({ room, name: r.name || "", owned: !!r.owner, owner: r.owner ? mask(r.owner) : null, role: o.role || null, req: r.owner && !o.role ? await reqOf(db, room, S.email) : null });
+  },
+  async dxo_req_send(db, p, S) {
+    const room = str(p.p_room, 20).toUpperCase(), role = str(p.p_role, 10);
+    if (!S) return err("Masuk dengan akun Google dulu.", 401);
+    const r = await roomOf(db, room);
+    if (!r) return err("Kode turnamen tidak ditemukan.", 404);
+    if (!r.owner) return err("Turnamen ini belum memakai Tim Panitia. Minta kode gabung / PIN langsung ke penyelenggara.", 409);
+    if (S.email === r.owner || await memberOf(db, room, S.email)) return err("Akun Anda sudah terdaftar di Tim Panitia.", 409);
+    if (!ROLES.includes(role)) return err("Peran tidak dikenal.");
+    const n = await db.prepare("SELECT count(*) n FROM reqs WHERE room=? AND status='pending'").bind(room).first();
+    const ex = await reqOf(db, room, S.email);
+    if ((!ex || ex.status !== "pending") && n.n >= 100) return err("Terlalu banyak pengajuan menunggu di turnamen ini. Hubungi panitia.", 429);
+    if (ex && ex.status === "rejected" && now() - (ex.decided_at || 0) < 10 * 60e3) return err("Pengajuan Anda baru saja ditolak. Coba lagi nanti atau hubungi panitia.", 429);
+    await db.prepare("INSERT INTO reqs (room,email,name,role,note,status,at) VALUES (?,?,?,?,?,'pending',?) ON CONFLICT(room,email) DO UPDATE SET name=excluded.name,role=excluded.role,note=excluded.note,status='pending',at=excluded.at,decided_at=NULL,decided_role=NULL")
+      .bind(room, S.email, str(p.p_name, 60) || S.name || "", role, str(p.p_note, 200), now()).run();
+    return json(await reqOf(db, room, S.email));
+  },
+  async dxo_req_cancel(db, p, S) {
+    const room = str(p.p_room, 20).toUpperCase();
+    if (!S) return err("Masuk dengan akun Google dulu.", 401);
+    await db.prepare("UPDATE reqs SET status='cancelled',decided_at=? WHERE room=? AND email=? AND status='pending'").bind(now(), room, S.email).run();
+    return json(null);
+  },
+  async dxo_req_list(db, p, S) {
+    const room = str(p.p_room, 20), r = await roomOf(db, room);
+    if (!r || !r.owner) return json([]);
+    if (!S || S.email !== r.owner) return err("Hanya Super Admin.", 403);
+    const { results } = await db.prepare("SELECT email,name,role,note,at FROM reqs WHERE room=? AND status='pending' ORDER BY at").bind(room).all();
+    return json(results);
+  },
+  async dxo_req_decide(db, p, S) {
+    const room = str(p.p_room, 20), r = await roomOf(db, room);
+    if (!r || !r.owner) return err("Tim Panitia belum aktif.");
+    if (!S || S.email !== r.owner) return err("Hanya Super Admin.", 403);
+    const email = str(p.p_email, 254).toLowerCase(), q = await reqOf(db, room, email);
+    if (!q || q.status !== "pending") return err("Pengajuan tidak ditemukan atau sudah diputuskan.", 404);
+    if (!p.p_ok) { await db.prepare("UPDATE reqs SET status='rejected',decided_at=? WHERE room=? AND email=?").bind(now(), room, email).run(); return json(null); }
+    const role = str(p.p_role || q.role, 10);
+    if (!ROLES.includes(role)) return err("Peran tidak dikenal.");
+    await db.batch([
+      db.prepare("INSERT INTO team (room,email,role,z,tbl,grp,name,at) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(room,email) DO UPDATE SET role=excluded.role,z=excluded.z,tbl=excluded.tbl,grp=excluded.grp,name=excluded.name")
+        .bind(room, email, role, p.p_z == null || p.p_z === "" ? null : Number(p.p_z) | 0, JSON.stringify(arr(p.p_tables)), JSON.stringify(arr(p.p_groups)), q.name || "", now()),
+      db.prepare("UPDATE reqs SET status='approved',decided_at=?,decided_role=? WHERE room=? AND email=?").bind(now(), role, room, email),
+    ]);
     return json(null);
   },
   // Link publik peserta.

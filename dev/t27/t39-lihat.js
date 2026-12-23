@@ -12,7 +12,7 @@ const T=(c,m)=>{n++;if(c)ok++;console.log((c?'OK   ':'FAIL ')+m);};
  T(!(await p.$('#vis')),'HP panitia membuka alamat biasa → aplikasi panitia (bukan halaman pengunjung)');
  await p.goto(BASE+FILE+'?lihat');await p.waitForTimeout(500);
  T(!!(await p.$('#vis')),'"Lihat turnamen lain" (?lihat) → halaman Lihat Turnamen tampil di HP panitia');
- await p.click('#visAdm');await p.waitForTimeout(400);
+ await p.click('#visAdm');await p.waitForTimeout(400);if(await p.$('.dlg [data-a="self"]')){await p.click('.dlg [data-a="self"]');await p.waitForTimeout(400);}
  T(!(await p.$('#vis'))&&!/\?lihat/.test(p.url()),'"Saya panitia" → kembali ke aplikasi, ?lihat dibuang dari alamat');
  const n1=await p.evaluate(()=>window.__dxo.db.tours.length);T(n1===1,'data turnamen panitia tetap utuh');
  const k=require('fs').readFileSync(__dirname+'/../../k-t27-lihat.html','utf8');T(/href="\.\/\?lihat">Lihat turnamen lain/.test(k),'halaman peserta: tautan memakai ./?lihat');

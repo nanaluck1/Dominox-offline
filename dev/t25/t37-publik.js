@@ -24,7 +24,7 @@ async function fake(ctx){await ctx.route('**/rest/v1/rpc/*',async r=>{const fn=r
  await p.goto(B+F+'?c=zz99yy88');await p.waitForTimeout(500);
  T(/\/k\.html\?c=ZZ99YY88$/.test(p.url()),'index.html?c=KODE langsung dialihkan ke halaman peserta');
  await p.goto(B+F);await p.waitForTimeout(400);
- await p.click('#visAdm');await p.waitForTimeout(300);
+ await p.click('#visAdm');await p.waitForTimeout(300);if(await p.$('.dlg [data-a="self"]')){await p.click('.dlg [data-a="self"]');await p.waitForTimeout(300);}
  T(!(await p.$('#vis')),'"Saya panitia" → aplikasi panitia terbuka');
  await p.reload();await p.waitForTimeout(500);T(!(await p.$('#vis')),'setelah memilih panitia, halaman pengunjung tidak muncul lagi');
  await v.close();
