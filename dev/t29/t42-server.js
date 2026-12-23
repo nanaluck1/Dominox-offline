@@ -1,0 +1,30 @@
+// T29: uji server pengajuan akses (server lokal TEST_GOOGLE=1)
+const B=process.env.API||'http://127.0.0.1:8787';let n=0,ok=0;
+const T=(c,m,x)=>{n++;if(c)ok++;console.log((c?'OK   ':'FAIL ')+m+(c||x===undefined?'':' — '+JSON.stringify(x)));};
+async function call(path,body,tok){const r=await fetch(B+path,{method:'POST',headers:Object.assign({'content-type':'application/json'},tok?{'x-dxo-sesi':tok}:{}),body:JSON.stringify(body)});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null;}catch(e){}return {s:r.status,j};}
+const rpc=(fn,a,tok)=>call('/rest/v1/rpc/'+fn,a,tok);const login=async e=>(await call('/auth/google',{credential:'uji:'+e})).j.token;
+(async()=>{const room='DXPENGAJU222',adm='kunciadminutama2',R={p_room:room};
+ await rpc('dxo_room_create',{p_room:room,p_admin:adm,p_tid:'t1',p_name:'Piala Uji',p_snap:{id:'t1',name:'Piala Uji'}});
+ const A=await login('owner@gmail.com'),P=await login('pemohon@gmail.com'),Q=await login('kedua@gmail.com');
+ let r=await rpc('dxo_req_info',R);T(r.s===401,'info pengajuan butuh login Google');
+ r=await rpc('dxo_req_info',R,P);T(r.s===200&&r.j.name==='Piala Uji'&&!r.j.owned,'kode dikenali (nama turnamen), Tim Panitia belum aktif',r.j);
+ r=await rpc('dxo_req_send',{p_room:room,p_role:'wasit'},P);T(r.s===409&&/belum memakai Tim Panitia/.test(r.j.message),'turnamen tanpa Tim Panitia: pengajuan diarahkan ke penyelenggara');
+ await rpc('dxo_room_claim',{p_room:room,p_admin:adm},A);
+ r=await rpc('dxo_req_info',{p_room:room.toLowerCase()},P);T(r.j.owned&&r.j.owner==='owne…@gmail.com'&&r.j.role===null&&r.j.req===null,'setelah aktif: Super Admin tampil tersamar, belum ada pengajuan',r.j);
+ r=await rpc('dxo_req_info',{p_room:'DXTIDAKADA22'},P);T(r.s===404,'kode tidak dikenal → tidak ditemukan');
+ r=await rpc('dxo_req_send',{p_room:room,p_role:'wasit',p_name:'Rudi',p_note:'Wasit meja 3-5'},P);T(r.s===200&&r.j.status==='pending','pengajuan terkirim (menunggu)');
+ await rpc('dxo_req_send',{p_room:room,p_role:'admin',p_name:'Sari'},Q);
+ r=await rpc('dxo_me',R,A);T(r.j.pending===2,'Super Admin melihat 2 pengajuan menunggu',r.j);
+ r=await rpc('dxo_req_list',R,P);T(r.s===403,'pemohon tidak bisa melihat daftar pengajuan');
+ r=await rpc('dxo_req_list',R,A);T(r.j.length===2&&r.j[0].email==='pemohon@gmail.com'&&r.j[0].note==='Wasit meja 3-5','daftar pengajuan (nama, peran, catatan)',r.j);
+ r=await rpc('dxo_pull',{p_room:room,p_after:0},P);T(r.s===403,'selama menunggu, pemohon belum bisa melihat data');
+ r=await rpc('dxo_req_decide',{p_room:room,p_email:'pemohon@gmail.com',p_ok:true},P);T(r.s===403,'pemohon tidak bisa menyetujui dirinya sendiri');
+ r=await rpc('dxo_req_decide',{p_room:room,p_email:'pemohon@gmail.com',p_ok:true,p_role:'wasit',p_tables:[3,4,5]},A);T(r.s===200,'Super Admin menyetujui sebagai Wasit meja 3–5');
+ r=await rpc('dxo_me',R,P);T(r.j.role==='wasit'&&r.j.tables.join()==='3,4,5','pemohon langsung jadi Wasit',r.j);
+ r=await rpc('dxo_pull',{p_room:room,p_after:0},P);T(r.s===200,'setelah disetujui bisa menarik data');
+ r=await rpc('dxo_req_decide',{p_room:room,p_email:'pemohon@gmail.com',p_ok:true},A);T(r.s===404,'pengajuan yang sudah diputuskan tidak bisa diputuskan ulang');
+ r=await rpc('dxo_req_decide',{p_room:room,p_email:'kedua@gmail.com',p_ok:false},A);r=await rpc('dxo_me',R,Q);T(r.j.role===null&&r.j.req.status==='rejected','pengajuan ditolak → status "ditolak" terlihat pemohon',r.j);
+ r=await rpc('dxo_req_send',{p_room:room,p_role:'admin'},Q);T(r.s===429,'baru ditolak → tidak bisa langsung mengajukan ulang (10 menit)');
+ r=await rpc('dxo_req_send',{p_room:room,p_role:'skor'},P);T(r.s===409,'yang sudah terdaftar tidak perlu mengajukan');
+ const Z=await login('batal@gmail.com');await rpc('dxo_req_send',{p_room:room,p_role:'tv'},Z);await rpc('dxo_req_cancel',R,Z);r=await rpc('dxo_me',R,A);T(r.j.pending===0,'pemohon membatalkan → hilang dari daftar menunggu',r.j);
+ console.log('HASIL: '+ok+'/'+n+' lulus');})();
