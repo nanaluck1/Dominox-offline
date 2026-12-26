@@ -1,0 +1,17 @@
+// T45: tombol Umumkan bolak-balik. Mesin ucapan tiruan: tiap ucapan 1,5 detik.
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');const FILE=process.env.F||'index-t46-pilihmeja.html',SHOT=process.env.SHOT||'',W=(p,m)=>p.waitForTimeout(m);
+let n=0,ok=0;const T=(c,m,x)=>{n++;if(c)ok++;console.log((c?'OK   ':'FAIL ')+m+(c||x===undefined?'':' — '+JSON.stringify(x).slice(0,400)));};
+(async()=>{const b=await chromium.launch(),errs=[],c=await b.newContext({serviceWorkers:'block',viewport:{width:412,height:840}});
+await c.addInitScript(()=>{window.UT=[];window.CX=0;window.BISU=false;let cur=null,tm=null;const S={getVoices:()=>[],speaking:false,pending:false,cancel(){window.CX++;clearTimeout(tm);S.speaking=false;const u=cur;cur=null;if(u&&u.onerror)setTimeout(()=>u.onerror({error:'canceled'}),5);},speak(u){window.UT.push(u.text);cur=u;S.speaking=true;tm=setTimeout(()=>{S.speaking=false;cur=null;if(!window.BISU&&u.onend)u.onend();},1500);}};Object.defineProperty(window,'speechSynthesis',{value:S});
+ window.NS=0;const f=AudioScheduledSourceNode.prototype.stop;AudioScheduledSourceNode.prototype.stop=function(t){if(t===undefined)window.NS++;return f.apply(this,arguments);};});
+const p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:8765/'+FILE);await W(p,300);
+const siap=(x={})=>p.evaluate(x=>{localStorage.setItem('dxo_voice',JSON.stringify({chime:'tanpa'}));const D=window.__dxo;D.db.tours=[Object.assign({id:'O',name:'O',format:'gko',groups:2,tables:2,pts:'3-1-0',parts:[1,2,3,4,5,6,7,8].map(i=>({id:'P'+i,name:'Pas '+i,group:i<5?'A':'B'})),matches:[['m1','P1','P2','A'],['m2','P3','P4','A'],['m3','P1','P3','A'],['m4','P5','P6','B'],['m5','P7','P8','B']].map((a,i)=>({id:a[0],stage:'group',group:a[3],round:1,no:i+1,a:a[1],b:a[2],st:'pending'})),viol:[]},x)];D.db.cur='O';D.save();window.DX.go('jadwal');const e=document.querySelector('[data-sk="meja"]');if(e)e.click();window.UT.length=0;},x);
+const pick=async k=>{await p.locator('[data-tpick="'+k+'"]').click();await W(p,200);},row=id=>p.locator('.dlg [data-p="'+id+'"]'),m=id=>p.evaluate(id=>window.__dxo.db.tours[0].matches.find(q=>q.id===id),id);
+await siap();T(await p.locator('[data-tpick]').count()===2,'tiap meja kosong punya tombol Pilih');
+await pick(2);T(await p.locator('.dlg [data-p]').first().getAttribute('data-p')==='m4','grup meja itu di atas');if(SHOT)await p.screenshot({path:SHOT+'t46.png'});
+await row('m5').click();await W(p,300);T((await m('m5')).tb===2&&(await p.evaluate(()=>window.UT[0]||'')).includes('meja 2'),'pilihan dipanggil ke meja 2 dan bersuara');
+await pick(1);await row('m2').click();await W(p,300);T((await m('m2')).tb===1,'meja 1 terisi pilihan sendiri');
+await siap();await pick(2);await row('m1').click();await W(p,200);T(!(await m('m1')).live,'grup lain: minta konfirmasi dulu');await p.locator('.dlg [data-y]').click();await W(p,300);T((await m('m1')).tb===2,'setelah Ya: dipanggil');
+await pick(1);T(await row('m3').isDisabled()&&!await row('m2').isDisabled(),'pasangan sedang main tidak bisa dipilih');
+await p.fill('.dlg [data-q]','Pas 7');T(await p.locator('.dlg [data-p]').count()===1,'cari nama');await p.locator('.dlg [data-c]').click();T(await p.locator('.dlg').count()===0,'Batal menutup');
+T(!errs.length,'tanpa error JS',errs);console.log('HASIL: '+ok+'/'+n+' lulus');await b.close();process.exit(ok===n?0:1);})().catch(e=>{console.log(String(e).slice(0,600));process.exit(1);});
