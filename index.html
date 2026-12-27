@@ -198,6 +198,7 @@ body.tvmode>header,body.tvmode>main,body.tvmode>nav{display:none!important}
 .sg .sgh,.sg .sgr{display:grid;grid-template-columns:64px 1fr 1fr;gap:6px;align-items:center}
 .sg .sgh b{font-size:13px;text-align:center;color:var(--ink);word-break:break-word}.sg .sgh b.w{color:var(--ok)}
 .sg .sgr span{font-size:12.5px;font-weight:800;color:var(--mr);line-height:1.1}.sg .sgr span small{display:block;font-size:10px;font-weight:600;color:var(--mut)}
+.sg input[data-k]::placeholder{color:#c9b58f;-webkit-text-fill-color:#c9b58f;opacity:1;font-weight:500;font-size:13px}
 .sg .sgr input{text-align:center;font-weight:800;font-size:17px;min-height:42px;padding:6px}
 .sg .sgr.s3 input{background:#fbf6ea}
 .tmr{font-variant-numeric:tabular-nums;font-weight:800;color:var(--mut)}
@@ -2074,7 +2075,7 @@ function setPair(t,m){if(!m.set||m.stage!=='group')return null;var o=(t.matches|
 function pairCard(t,pr,label){var cr=pr.find(function(m){return !isDone(m);})||pr[0],other=pr[0]===cr?pr[1]:pr[0],all=isDone(pr[0])&&isDone(pr[1]),live=pr.find(function(m){return m.live&&!isDone(m);}),a=cr.a,b=cr.b;
  var woT=function(m){return m.st==='wo2'?'WO ganda':m.st==='woa'?'WO: '+pname(t,m.a):m.st==='wob'?'WO: '+pname(t,m.b):'';};
  var pill=live?'<span class="pill gold">🎯 Meja '+live.tb+' · Set '+live.set+'</span>':all?'<span class="pill ok">Selesai</span>':isDone(pr[0])?'<span class="pill ok">Set 1 selesai</span>':'<span class="pill">Belum</span>';
- var row=function(m){var i=m.set,c=m===cr,w=woT(m);return '<div class="sgr"><span>Set '+i+'</span>'+['a','b'].map(function(k){var v=m.st==='done'?m['s'+k]:null;return '<input inputmode="numeric" pattern="[0-9]*" data-k="'+i+k+'"'+(c?' data-s'+k:'')+' value="'+(v==null?'':esc(v))+'" placeholder="'+(w?'WO':'0')+'" aria-label="Set '+i+' '+esc(pname(t,m[k]))+'">';}).join('')+'</div>'+(w?'<div class="leg">'+esc(w)+' tidak hadir</div>':'')+skxCardLine(t,m,m.a,m.b)+dnCardLine(t,m,m.a,m.b);};
+ var row=function(m){var i=m.set,c=m===cr,w=woT(m);return '<div class="sgr"><span>Set '+i+'</span>'+['a','b'].map(function(k){var v=m.st==='done'?m['s'+k]:null;return '<input inputmode="numeric" pattern="[0-9]*" data-k="'+i+k+'"'+(c?' data-s'+k:'')+' value="'+(v==null?'':esc(v))+'" placeholder="'+(w?'WO':'isi skor')+'" aria-label="Set '+i+' '+esc(pname(t,m[k]))+'">';}).join('')+'</div>'+(w?'<div class="leg">'+esc(w)+' tidak hadir</div>':'')+skxCardLine(t,m,m.a,m.b)+dnCardLine(t,m,m.a,m.b);};
  return '<div class="match'+(all?' done':'')+(live?' live':'')+'" data-pair="'+esc(pr[0].id+'|'+pr[1].id)+'" data-mid="'+esc(cr.id)+'" data-also="'+esc(other.id)+'"><div class="hd"><span>'+label+'</span><span>'+pill+'</span></div>'+
   '<div class="sg"><div class="sgh"><span></span><b class="tmR">'+skxTeam(t,a,'r')+'</b><b class="tmB">'+skxTeam(t,b,'b')+'</b></div>'+row(pr[0])+row(pr[1])+'</div>'+
   '<button class="sec" data-calc style="width:100%;margin-top:10px;min-height:46px">🧮 Penghitung skor · Set '+cr.set+' · timer</button><div class="act"><button class="grow" data-save>Simpan</button><button class="sec ic" data-ocr title="Baca skor Set '+cr.set+' dari foto" aria-label="Baca skor dari foto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button class="ghost" data-wo>WO</button>'+(isDone(pr[0])||isDone(pr[1])?'<button class="ghost" data-clear>Kosongkan</button>':'')+'</div></div>';}
@@ -2091,7 +2092,7 @@ function bindPair(card){var sb=card.querySelector('[data-save]');
    if(m.st==='done'&&+a===m.sa&&+b===m.sb)continue;
    if(+a>SKOR_MAKS||+b>SKOR_MAKS)big=true;
    list.push({id:m.id,set:i+1,patch:{st:'done',sa:+a,sb:+b,sets:null,w:null,agg:false}});}
-  if(!list.length){toast('Belum ada skor baru yang diisi.');return;}
+  if(!list.length){toast('Belum ada skor baru. Ketik skor Set '+(isDone(pr[0])?2:1)+' di kedua kotak, lalu Simpan.',4500);return;}
   if(!isDone(pr[0])&&list[0].set!==1){toast('Isi Set 1 dulu.');return;}
   if(big&&!(await confirmBox('Ada skor di atas '+SKOR_MAKS+'. Yakin tidak salah ketik?','Ya, benar')))return;
   saveSets(list,card);};

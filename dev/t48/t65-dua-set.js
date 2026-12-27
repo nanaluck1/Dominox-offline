@@ -1,0 +1,22 @@
+// T45: tombol Umumkan bolak-balik. Mesin ucapan tiruan: tiap ucapan 1,5 detik.
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');const FILE=process.env.F||'index-t48-kotakkosong.html',SHOT=process.env.SHOT||'',W=(p,m)=>p.waitForTimeout(m);
+let n=0,ok=0;const T=(c,m,x)=>{n++;if(c)ok++;console.log((c?'OK   ':'FAIL ')+m+(c||x===undefined?'':' — '+JSON.stringify(x).slice(0,400)));};
+(async()=>{const b=await chromium.launch(),errs=[],c=await b.newContext({serviceWorkers:'block',viewport:{width:412,height:840}});
+await c.addInitScript(()=>{window.UT=[];window.CX=0;window.BISU=false;let cur=null,tm=null;const S={getVoices:()=>[],speaking:false,pending:false,cancel(){window.CX++;clearTimeout(tm);S.speaking=false;const u=cur;cur=null;if(u&&u.onerror)setTimeout(()=>u.onerror({error:'canceled'}),5);},speak(u){window.UT.push(u.text);cur=u;S.speaking=true;tm=setTimeout(()=>{S.speaking=false;cur=null;if(!window.BISU&&u.onend)u.onend();},1500);}};Object.defineProperty(window,'speechSynthesis',{value:S});
+ window.NS=0;const f=AudioScheduledSourceNode.prototype.stop;AudioScheduledSourceNode.prototype.stop=function(t){if(t===undefined)window.NS++;return f.apply(this,arguments);};});
+const p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:8765/'+FILE);await W(p,300);
+const siap=(x={})=>p.evaluate(x=>{const D=window.__dxo;D.db.tours=[Object.assign({id:'O',name:'O',format:'gko',groups:1,cycle:'2s',tables:1,pts:'3-1-0',parts:[1,2,3,4].map(i=>({id:'P'+i,name:'Pas '+i,group:'A'})),matches:[['m1','P1','P2',1],['m2','P1','P2',2],['m3','P3','P4',1],['m4','P3','P4',2]].map((a,i)=>({id:a[0],stage:'group',group:'A',round:1,no:i+1,set:a[3],a:a[1],b:a[2],sa:null,sb:null,st:'pending'})),viol:[]},x)];D.db.cur='O';D.save();window.DX.go('jadwal');const e=document.querySelector('[data-sk="partai"]');if(e)e.click();},x);
+const card=(n=0)=>p.locator('.match[data-pair]').nth(n),inp=(k,n)=>card(n).locator('[data-k="'+k+'"]'),m=id=>p.evaluate(id=>window.__dxo.db.tours[0].matches.find(q=>q.id===id),id),save=async(n)=>{await card(n).locator('[data-save]').click();await W(p,300);};
+await siap();T(await p.locator('.match[data-pair]').count()===2&&await card().locator('input').count()===4,'satu kartu per pertemuan, 4 kolom');if(SHOT)await p.screenshot({path:SHOT+'t47.png'});
+await inp('2a').fill('50');await inp('2b').fill('40');await save();T((await m('m2')).st==='pending','Set 2 tidak bisa mendahului Set 1');
+await inp('2a').fill('');await inp('2b').fill('');await inp('1a').fill('101');await inp('1b').fill('85');await save();T((await m('m1')).sa===101&&(await m('m2')).st==='pending','simpan Set 1 saja');
+T(/Set 1 selesai/.test(await card().textContent())&&/Set 2/.test(await card().locator('[data-calc]').textContent()),'status Set 1 selesai, penghitung ke Set 2');
+const at=(await m('m1')).at;await inp('2a').fill('60');await inp('2b').fill('101');await save();T((await m('m2')).sb===101&&(await m('m1')).at===at,'Set 2 menyusul, Set 1 tidak disentuh');
+await inp('1a',1).fill('101');await inp('1b',1).fill('10');await inp('2a',1).fill('20');await inp('2b',1).fill('101');await save(1);T((await m('m3')).sa===101&&(await m('m4')).sb===101,'dua set sekaligus');
+await card().locator('[data-clear]').click();await p.locator('.dlg [data-x="1"]').click();await W(p,300);T((await m('m2')).st==='pending'&&(await m('m1')).st==='done','kosongkan Set 2 saja');
+await siap();await card().locator('[data-wo]').click();await p.locator('.dlg [data-w="woa"]').click();await W(p,300);T((await m('m1')).st==='woa'&&(await m('m2')).st==='woa','WO kedua set');
+await siap({matches:[['m1',1],['m2',2]].map((a,i)=>({id:a[0],stage:'group',group:'A',round:1,no:i+1,set:a[1],a:'P1',b:'P2',st:'pending',live:!i,tb:i?undefined:1})),autoCall:true});
+await p.evaluate(()=>{window.DX.go('jadwal');document.querySelector('[data-sk="meja"]').click();});await W(p,200);await p.locator('[data-tsc]').click();await W(p,200);
+const d=p.locator('.dlg');T(await d.locator('input[data-k]').count()===4,'Isi skor dari meja: kartu gabungan');
+await d.locator('[data-k="1a"]').fill('101');await d.locator('[data-k="1b"]').fill('5');await d.locator('[data-save]').click();await W(p,400);T(await p.locator('.dlg').count()===0&&(await m('m2')).live&&(await m('m2')).tb===1,'simpan Set 1: Set 2 lanjut di meja sama');
+T(!errs.length,'tanpa error JS',errs);console.log('HASIL: '+ok+'/'+n+' lulus');await b.close();process.exit(ok===n?0:1);})().catch(e=>{console.log(String(e).slice(0,600));process.exit(1);});
