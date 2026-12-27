@@ -792,7 +792,7 @@ function lcDetail(t,id){var x=lcItems(t).find(function(y){return y.m.id===id;});
   (lcScore(x)?'<p style="margin:4px 0">Skor: <b>'+esc(lcScore(x))+'</b></p>':'')+(x.live&&st0?'<p style="margin:4px 0">Durasi: '+mmss((Date.now()-st0)/1000)+'</p>':'')+(x.done&&m.dur?'<p style="margin:4px 0">Durasi: '+Math.round(m.dur/60000)+' mnt</p>':'')+(m.ref?'<p style="margin:4px 0">Wasit: '+esc(m.ref)+'</p>':'')+(!x.live&&!x.done&&queueIdx(t,m)?'<p style="margin:4px 0">Antrean ke-'+queueIdx(t,m)+'</p>':'')+
   '<div style="display:grid;gap:8px;margin-top:10px">'+(canScore?'<button class="adm" data-sc>✍️ Isi skor</button>':'')+'<button class="sec" data-go>Buka di tab '+(x.ko?'Bagan KO':'Skor')+'</button><button class="ghost" data-c>Tutup</button></div>',
   function(b,close){b.querySelector('[data-c]').onclick=close;var sc=b.querySelector('[data-sc]');if(sc)sc.onclick=function(){close();scoreDialog(id,x.ko);};
-   b.querySelector('[data-go]').onclick=function(){close();setView(x.ko?'ko':'jadwal');setTimeout(function(){var el=document.querySelector('[data-mid="'+id+'"]');if(el){el.scrollIntoView({block:'center'});el.style.outline='3px solid var(--gd,#d9a52b)';setTimeout(function(){el.style.outline='';},2500);}else toast('Partai tidak tampil karena filter di tab tersebut.');},120);};});}
+   b.querySelector('[data-go]').onclick=function(){close();setView(x.ko?'ko':'jadwal');setTimeout(function(){var el=document.querySelector('[data-mid="'+id+'"]')||document.querySelector('[data-also="'+id+'"]');if(el){el.scrollIntoView({block:'center'});el.style.outline='3px solid var(--gd,#d9a52b)';setTimeout(function(){el.style.outline='';},2500);}else toast('Partai tidak tampil karena filter di tab tersebut.');},120);};});}
 function lcBind(){if(V!=='live')return;var t=cur();if(!t)return;
  [['lcG','g'],['lcZ','z'],['lcR','r']].forEach(function(p){var el=$(p[0]);if(el)el.onchange=function(){LC[p[1]]=el.value;LC.lim=30;render();};});
  var rs=$('lcReset');if(rs)rs.onclick=function(){LC.g='';LC.z='';LC.r='';render();};
@@ -2069,6 +2069,46 @@ function setGrid(t,m,nA,nB,wa,wb){var S=m.st==='done'&&m.sets?m.sets:[null,null,
  for(var i=0;i<nS;i++){var x=S[i]||[null,null];h+='<div class="sgr'+(i>=2?' s3':'')+'"'+(mode==='2'&&i===2&&x[0]==null?' style="display:none"':'')+'><span>Set '+(i+1)+(i>=2?'<small>'+(mode==='bo5'?'bila perlu':mode==='bo3'?'bila 1–1':'penentu')+'</small>':'')+'</span><input inputmode="numeric" pattern="[0-9]*" data-s'+i+'a value="'+(x[0]==null?'':x[0])+'"><input inputmode="numeric" pattern="[0-9]*" data-s'+i+'b value="'+(x[1]==null?'':x[1])+'"></div>';}
  if(m.st==='done'&&m.sets)h+='<div class="leg" style="margin-top:4px">Set '+m.sa+'–'+m.sb+(m.agg?' · menang jumlah poin '+aggTxt(m):decTxt(m,t)?' · jumlah poin sama '+aggTxt(m)+' · <b>menang set penentu '+decTxt(m,t)+'</b>':' · jumlah poin '+aggTxt(m))+'</div>';
  return h+'</div>';}
+/* format 2 set: dua partai (Set 1, Set 2) ditampilkan sebagai satu kartu; datanya tetap terpisah */
+function setPair(t,m){if(!m.set||m.stage!=='group')return null;var o=(t.matches||[]).find(function(q){return q.set===3-m.set&&q.stage==='group'&&q.group===m.group&&q.round===m.round&&q.a===m.a&&q.b===m.b;});return o?(m.set===1?[m,o]:[o,m]):null;}
+function pairCard(t,pr,label){var cr=pr.find(function(m){return !isDone(m);})||pr[0],other=pr[0]===cr?pr[1]:pr[0],all=isDone(pr[0])&&isDone(pr[1]),live=pr.find(function(m){return m.live&&!isDone(m);}),a=cr.a,b=cr.b;
+ var woT=function(m){return m.st==='wo2'?'WO ganda':m.st==='woa'?'WO: '+pname(t,m.a):m.st==='wob'?'WO: '+pname(t,m.b):'';};
+ var pill=live?'<span class="pill gold">🎯 Meja '+live.tb+' · Set '+live.set+'</span>':all?'<span class="pill ok">Selesai</span>':isDone(pr[0])?'<span class="pill ok">Set 1 selesai</span>':'<span class="pill">Belum</span>';
+ var row=function(m){var i=m.set,c=m===cr,w=woT(m);return '<div class="sgr"><span>Set '+i+'</span>'+['a','b'].map(function(k){var v=m.st==='done'?m['s'+k]:null;return '<input inputmode="numeric" pattern="[0-9]*" data-k="'+i+k+'"'+(c?' data-s'+k:'')+' value="'+(v==null?'':esc(v))+'" placeholder="'+(w?'WO':'0')+'" aria-label="Set '+i+' '+esc(pname(t,m[k]))+'">';}).join('')+'</div>'+(w?'<div class="leg">'+esc(w)+' tidak hadir</div>':'')+skxCardLine(t,m,m.a,m.b)+dnCardLine(t,m,m.a,m.b);};
+ return '<div class="match'+(all?' done':'')+(live?' live':'')+'" data-pair="'+esc(pr[0].id+'|'+pr[1].id)+'" data-mid="'+esc(cr.id)+'" data-also="'+esc(other.id)+'"><div class="hd"><span>'+label+'</span><span>'+pill+'</span></div>'+
+  '<div class="sg"><div class="sgh"><span></span><b class="tmR">'+skxTeam(t,a,'r')+'</b><b class="tmB">'+skxTeam(t,b,'b')+'</b></div>'+row(pr[0])+row(pr[1])+'</div>'+
+  '<button class="sec" data-calc style="width:100%;margin-top:10px;min-height:46px">🧮 Penghitung skor · Set '+cr.set+' · timer</button><div class="act"><button class="grow" data-save>Simpan</button><button class="sec ic" data-ocr title="Baca skor Set '+cr.set+' dari foto" aria-label="Baca skor dari foto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button class="ghost" data-wo>WO</button>'+(isDone(pr[0])||isDone(pr[1])?'<button class="ghost" data-clear>Kosongkan</button>':'')+'</div></div>';}
+/* simpan beberapa set: yang sedang di meja paling akhir, supaya meja baru dilepas setelah semuanya tercatat */
+function saveSets(list,card){var f=afterSave;afterSave=null;var T=cur().matches;
+ var lv=function(o){var m=T.find(function(z){return z.id===o.id;});return m&&m.live?1:0;};
+ list.sort(function(a,b){return lv(a)-lv(b);}).forEach(function(o){saveScore(o.id,'',o.patch,card);});if(f)f();}
+function pairMatches(card){var t=cur();return card.dataset.pair.split('|').map(function(id){return (t.matches||[]).find(function(z){return z.id===id;});});}
+function bindPair(card){var sb=card.querySelector('[data-save]');
+ sb.onclick=async function(){var pr=pairMatches(card),list=[],big=false;if(!pr[0]||!pr[1])return;
+  for(var i=0;i<2;i++){var m=pr[i],a=card.querySelector('[data-k="'+(i+1)+'a"]').value.trim(),b=card.querySelector('[data-k="'+(i+1)+'b"]').value.trim();
+   if(a===''&&b===''){if(m.st==='done'){toast('Untuk menghapus skor Set '+(i+1)+', pakai tombol Kosongkan.',4000);return;}continue;}
+   if(!/^\d+$/.test(a)||!/^\d+$/.test(b)){toast(a===''||b===''?'Isi kedua skor Set '+(i+1)+'.':'Skor harus angka bulat, tanpa minus atau koma.',4000);return;}
+   if(m.st==='done'&&+a===m.sa&&+b===m.sb)continue;
+   if(+a>SKOR_MAKS||+b>SKOR_MAKS)big=true;
+   list.push({id:m.id,set:i+1,patch:{st:'done',sa:+a,sb:+b,sets:null,w:null,agg:false}});}
+  if(!list.length){toast('Belum ada skor baru yang diisi.');return;}
+  if(!isDone(pr[0])&&list[0].set!==1){toast('Isi Set 1 dulu.');return;}
+  if(big&&!(await confirmBox('Ada skor di atas '+SKOR_MAKS+'. Yakin tidak salah ketik?','Ya, benar')))return;
+  saveSets(list,card);};
+ card.querySelector('[data-wo]').onclick=function(){pairWo(card);};
+ var oc=card.querySelector('[data-ocr]');if(oc)oc.onclick=function(){ocrPick(card);};
+ var cl=card.querySelector('[data-clear]');if(cl)cl.onclick=function(){var pr=pairMatches(card),d=pr.filter(isDone);
+  var go=function(L){saveSets(L.map(function(m){return {id:m.id,patch:{st:'pending',sa:null,sb:null,sets:null,w:null,agg:false,aggA:null,aggB:null}};}),card);};
+  if(d.length<2){go(d);return;}
+  dialog('<h3 style="margin:0 0 10px">Kosongkan hasil</h3><div style="display:grid;gap:8px"><button class="sec" data-x="0">Set 1 saja</button><button class="sec" data-x="1">Set 2 saja</button><button class="danger" data-x="2">Kedua set</button><button class="ghost" data-x="">Batal</button></div>',function(box,close){
+   [].forEach.call(box.querySelectorAll('[data-x]'),function(btn){btn.onclick=function(){close();var v=btn.dataset.x;if(v!=='')go(v==='2'?d:[d[+v]]);};});});};
+ [].forEach.call(card.querySelectorAll('input'),function(inp){inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();sb.click();}});});}
+function pairWo(card){if(guard())return;var t=cur(),pr=pairMatches(card),nA=pname(t,pr[0].a),nB=pname(t,pr[0].b);
+ var opt=[];if(!isDone(pr[0]))opt.push(['2','Kedua set']);opt.push(['0','Set 1 saja']);if(isDone(pr[0]))opt.push(['1','Set 2 saja'],['2','Kedua set']);
+ dialog('<h3 style="margin:0 0 10px">Walkover (WO)</h3><label>Berlaku untuk</label><select data-sc>'+opt.map(function(o){return '<option value="'+o[0]+'"'+(isDone(pr[0])&&o[0]==='1'?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select><p class="mut">Pilih pasangan yang <b>tidak hadir</b>. Skor WO tidak dihitung ke SM/SK.</p><div style="display:grid;gap:8px"><button class="sec" data-w="woa">'+esc(nA)+' tidak hadir</button><button class="sec" data-w="wob">'+esc(nB)+' tidak hadir</button><button class="danger" data-w="wo2">Keduanya tidak hadir (sama-sama kalah)</button><button class="ghost" data-viol>Catat pelanggaran…</button><button class="ghost" data-w="">Batal</button></div>',function(box,close){
+  box.querySelector('[data-viol]').onclick=function(){close();violDialog([pr[0].a,pr[0].b],card.dataset.mid,nA+' vs '+nB);};
+  [].forEach.call(box.querySelectorAll('[data-w]'),function(btn){btn.onclick=function(){var v=box.querySelector('[data-sc]').value;close();if(!btn.dataset.w)return;
+   saveSets((v==='2'?pr:[pr[+v]]).map(function(m){return {id:m.id,patch:{st:btn.dataset.w,sa:null,sb:null,sets:null,w:null,agg:false}};}),card);};});});}
 function matchCard(t,m,label,a,b,ko){var w=ko?null:setWinner(m),wo=m.st==='woa'||m.st==='wob'||m.st==='wo2';
  var nA=a!==undefined?a:m.a,nB=b!==undefined?b:m.b;
  var wa=ko?(m._res&&m._res.w===nA):w==='a',wb=ko?(m._res&&m._res.w===nB):w==='b';
@@ -2102,7 +2142,11 @@ function vJadwal(t){if(t.format==='ko'){if(!t.ko)return '<div class="card empty"
   if(F.st==='open'&&isDone(m))return false;if(F.st==='done'&&!isDone(m))return false;
   if(q&&(pname(t,m.a)+' '+pname(t,m.b)).toLowerCase().indexOf(q)<0)return false;return true;});
  if(!list.length)h+='<div class="card empty"><b>Tidak ada pertandingan</b>Ubah filter.</div>';
- h+=list.map(function(m){return matchCard(t,m,'R'+m.round+(roundTime(t,m.round)?' 🕒'+roundTime(t,m.round):'')+' · #'+m.no+(isG(t)?' · '+esc(gLabel(t,m.group)):'')+(m.set?' · <b>Set '+m.set+'</b>':''));}).join('');
+ var seen={};
+ h+=list.map(function(m){var pr=setPair(t,m);if(pr){if(seen[pr[0].id])return '';seen[pr[0].id]=1;
+   if(F.st==='done'&&!(isDone(pr[0])&&isDone(pr[1])))return '';
+   return pairCard(t,pr,'R'+m.round+(roundTime(t,m.round)?' 🕒'+roundTime(t,m.round):'')+' · #'+pr[0].no+'–'+pr[1].no+(isG(t)?' · '+esc(gLabel(t,m.group)):''));}
+  return matchCard(t,m,'R'+m.round+(roundTime(t,m.round)?' 🕒'+roundTime(t,m.round):'')+' · #'+m.no+(isG(t)?' · '+esc(gLabel(t,m.group)):'')+(m.set?' · <b>Set '+m.set+'</b>':''));}).join('');
  return h;}
 
 function stTable(t,g,showQual){var rows=standings(t,g),Q=isG(t)?(t.qual||2):0,C=stDefs(t);
@@ -2363,8 +2407,8 @@ function tableSetupFn(){var t=cur();if(!t||guard())return;var T=t.tables|0,gs=gr
     if(diff){t.tableMap=m;t.tableMapManual=true;}else{t.tableMap=null;t.tableMapManual=false;}}
    save();close();render();toast('✓ Pembagian meja disimpan');};});}
 function scoreDialog(id,ko){var t=cur(),x=playables(t).find(function(y){return y.m.id===id;});if(!x)return;
- var mm=Object.assign({},x.m);mm._res=null;
- dialog('<h3 style="margin:0 0 8px">Meja '+x.m.tb+'</h3>'+matchCard(t,mm,x.label,x.a,x.b,!!ko).replace('data-mid="',(ko?'data-ko="'+ko+'" ':'')+'data-mid="')+'<button class="ghost" style="width:100%" data-c>Tutup</button>',function(b,close){
+ var mm=Object.assign({},x.m);mm._res=null;var pr=!ko&&setPair(t,x.m);
+ dialog('<h3 style="margin:0 0 8px">Meja '+x.m.tb+'</h3>'+(pr?pairCard(t,pr,esc(x.label.replace(/ · Set \d/,''))):matchCard(t,mm,x.label,x.a,x.b,!!ko).replace('data-mid="',(ko?'data-ko="'+ko+'" ':'')+'data-mid="'))+'<button class="ghost" style="width:100%" data-c>Tutup</button>',function(b,close){
   bindCards(b);afterSave=close;b.querySelector('[data-c]').onclick=function(){afterSave=null;close();};var i=b.querySelector('[data-sa]');if(i)setTimeout(function(){i.focus();},60);});}
 /* pilih sendiri partai untuk satu meja kosong: grup meja itu di atas, yang belum bisa main tampil redup */
 function pickDialog(k){var t=cur();if(!t||guard())return;var TM=tableMap(t),mg=TM&&TM[k],ok=queue(t),b0=busySet(t),hq=hereOn(t);
@@ -2460,6 +2504,7 @@ function bindMore(){
 function bindCards(root){
  [].forEach.call(root.querySelectorAll('.match[data-mid]'),function(card){var id=card.dataset.mid,ko=card.dataset.ko;
   var sb=card.querySelector('[data-save]');if(!sb)return;
+  if(card.dataset.pair){bindPair(card);return;}
   sb.onclick=async function(){var sg=card.querySelector('[data-sets]');
    if(sg){var sets=(sg.dataset.mode==='bo5'?[0,1,2,3,4]:[0,1,2]).map(function(i){var x=card.querySelector('[data-s'+i+'a]').value.trim(),y=card.querySelector('[data-s'+i+'b]').value.trim();if(x===''&&y==='')return null;if(!/^\d+$/.test(x)||!/^\d+$/.test(y))return 'bad';return [+x,+y];});
     if(sets.indexOf('bad')>=0){toast('Isi kedua skor di setiap set yang dimainkan dengan angka bulat (tanpa minus).',4000);return;}
