@@ -1,6 +1,6 @@
 {
- "name": "DominoX",
- "short_name": "DominoX",
+ "name": "DominoX Arena",
+ "short_name": "DominoX Arena",
  "description": "Aplikasi turnamen domino: tersinkron online, tetap jalan tanpa sinyal",
  "start_url": "./",
  "scope": "./",

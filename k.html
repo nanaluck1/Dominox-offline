@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Turnamen · DominoX</title>
+<title>Turnamen · DominoX Arena</title>
 <meta name="theme-color" content="#781720">
 <link rel="icon" href="icon-192-v2.png">
 <style>
@@ -75,7 +75,7 @@ tr.hit td{background:#fff3b0!important}
  <div class="bar" id="bar" hidden><div class="tabs" id="tabs" style="flex:1 1 100%"></div><input id="q" type="search" placeholder="Cari nama pasangan / klub…" autocomplete="off"><select id="z" hidden></select></div>
  <div class="st" id="st"></div>
  <div id="out"><div class="empty">Memuat…</div></div>
- <div class="foot">Dibuat dengan DominoX · hanya untuk dilihat<a class="oth" href="./?lihat">Lihat turnamen lain</a><a class="oth" href="./?login" style="font-weight:600;opacity:.75;font-size:12px">🔑 Login panitia</a></div>
+ <div class="foot">Dibuat dengan DominoX Arena · hanya untuk dilihat<a class="oth" href="./?lihat">Lihat turnamen lain</a><a class="oth" href="./?login" style="font-weight:600;opacity:.75;font-size:12px">🔑 Login panitia</a></div>
 </div>
 <script>
 (function(){
@@ -100,7 +100,7 @@ var first=true;
 function paint(){var d=D,p=d.pal||{},R=document.documentElement.style;
  [['--band',p.band],['--hd',p.hd],['--ht',p.ht],['--k',p.k],['--rq',p.rq]].forEach(function(x){var c=okColor(x[1]);if(c)R.setProperty(x[0],c);});
  var mt=document.querySelector('meta[name=theme-color]');if(okColor(p.hd))mt.content=p.hd;
- $('org').textContent=d.org||'';$('nm').textContent=d.name||'Turnamen';$('sub').textContent=[d.date,d.venue].filter(Boolean).join(' · ');document.title=(d.name||'Turnamen')+' · DominoX';
+ $('org').textContent=d.org||'';$('nm').textContent=d.name||'Turnamen';$('sub').textContent=[d.date,d.venue].filter(Boolean).join(' · ');document.title=(d.name||'Turnamen')+' · DominoX Arena';
  remember(d.name);tabs();
  var zs=[];(d.g||[]).forEach(function(g){if(g.z&&zs.indexOf(g.z)<0)zs.push(g.z);});var zSel=$('z');
  if(zs.length>1){var cv=zSel.value;zSel.innerHTML='<option value="">Semua zona</option>'+zs.map(function(z){return '<option'+(z===cv?' selected':'')+'>'+esc(z)+'</option>';}).join('');zSel.hidden=false;}else zSel.hidden=true;
